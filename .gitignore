@@ -1,6 +1,7 @@
 # === Environment Variables ===
 .env
 .env.*
+!.env.example
 *.local
 
 # === Dependencies ===
@@ -56,7 +57,9 @@ backend/.env
 .pytest_cache/
 exports/
 *.db
+*.sqlite
 *.sqlite3
+backup*.json
 *serviceAccount*.json
 *service_account*.json
 *firebase-adminsdk*.json
