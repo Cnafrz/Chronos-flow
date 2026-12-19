@@ -145,6 +145,7 @@ export default function DailyView() {
                             item={item}
                             onToggle={t.toggleTask}
                             onPin={t.pinTask}
+                            onToggleVisibility={t.toggleTaskVisibility}
                             onRemove={t.removeFlexibleFromToday}
                           />
                         )}

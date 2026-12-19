@@ -86,6 +86,7 @@ export function useTasks() {
     streak,
     toggleTask: store.toggleTask,
     pinTask: store.toggleFocus, // Map pinTask to toggleFocus
+    toggleTaskVisibility: store.toggleTaskVisibility,
     addFlexibleToToday: store.addFlexibleToToday,
     removeFlexibleFromToday: store.removeFlexibleFromToday,
     toggleTemplateInToday: (templateId) => {

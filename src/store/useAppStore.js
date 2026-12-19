@@ -318,6 +318,15 @@ export const useAppStore = create((set, get) => ({
     TaskService.updateTask(id, { is_focus: !task.is_focus });
   },
 
+  toggleTaskVisibility: (id) => {
+    const state = get();
+    const task = state.tasks.find((t) => t.id === id);
+    if (!task) return;
+    const nextVis = task.visibility === "shared" ? "private" : "shared";
+    set({ tasks: state.tasks.map((t) => (t.id === id ? { ...t, visibility: nextVis } : t)) });
+    TaskService.updateTask(id, { visibility: nextVis });
+  },
+
   addFlexibleToToday: (templateId) => {
     const tpl = get().templates.find((t) => t.id === templateId);
     if (!tpl) return;

@@ -1,6 +1,6 @@
 import { forwardRef, memo } from "react";
 import { motion } from "framer-motion";
-import { Check, Clock, X, GripVertical, Timer, Target } from "lucide-react";
+import { Check, Clock, X, GripVertical, Timer, Target, Lock, Users } from "lucide-react";
 import CategoryBadge from "@/components/CategoryBadge";
 import { formatDuration } from "@/lib/categories";
 
@@ -20,7 +20,7 @@ function fmt(t) {
 }
 
 const ChecklistRow = memo(forwardRef(function ChecklistRow(
-  { item, draggableProps, dragHandleProps, onToggle, onPin, onRemove },
+  { item, draggableProps, dragHandleProps, onToggle, onPin, onToggleVisibility, onRemove },
   ref
 ) {
   const computedEnd = formatEndTime(item.startTime, item.endTime, item.duration);
@@ -122,6 +122,28 @@ const ChecklistRow = memo(forwardRef(function ChecklistRow(
             <Timer className="w-3 h-3 shrink-0" />
             {formatDuration(item.duration)}
           </span>
+        )}
+        {onToggleVisibility && item.type !== "calendar_event" && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleVisibility(item.id);
+            }}
+            title={item.visibility === "shared" ? "Shared with partner (click to make private)" : "Private (click to share with partner)"}
+            className={`p-1.5 rounded-[8px] transition-colors duration-150 touch-manipulation cursor-pointer ${
+              item.visibility === "shared"
+                ? "text-[var(--cf-mint)] bg-[var(--cf-mint-soft)]"
+                : "text-muted-foreground/45 hover:text-foreground hover:bg-[var(--cf-surface-3)] opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+            }`}
+            aria-label={item.visibility === "shared" ? "Make task private" : "Share task with partner"}
+          >
+            {item.visibility === "shared" ? (
+              <Users className="w-3.5 h-3.5" />
+            ) : (
+              <Lock className="w-3.5 h-3.5" />
+            )}
+          </button>
         )}
         <button
           type="button"
