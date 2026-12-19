@@ -52,10 +52,16 @@ lerna-debug.log*
 # === Backend & Exports ===
 backend/.venv/
 backend/.pytest_cache/
+backend/.env
 .pytest_cache/
 exports/
 *.db
 *.sqlite3
+*serviceAccount*.json
+*service_account*.json
+*firebase-adminsdk*.json
+*.jks
+*.keystore
 
 # === OS & Editor ===
 .DS_Store

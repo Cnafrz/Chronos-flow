@@ -7,6 +7,7 @@ class Settings(BaseSettings):
 
     APP_NAME: str = "ChronosFlow API"
     ENVIRONMENT: str = "development"
+    ENABLE_DOCS: bool = False
     DATABASE_URL: str = "sqlite:///./chronosflow.db"
 
     JWT_SECRET: str = "change-me-in-production-super-secret-key"

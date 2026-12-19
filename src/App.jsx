@@ -20,9 +20,10 @@ import PricingSurveyView from "./pages/PricingSurveyView";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
+import ForcePasswordChange from "./pages/ForcePasswordChange";
 
 const AuthenticatedApp = () => {
-  const { isAuthenticated, isLoadingAuth } = useAuth();
+  const { isAuthenticated, isLoadingAuth, user } = useAuth();
 
   if (isLoadingAuth) {
     return (
@@ -66,6 +67,11 @@ const AuthenticatedApp = () => {
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     );
+  }
+
+  // Force password change for migrated users on first login
+  if (user?.must_change_password) {
+    return <ForcePasswordChange />;
   }
 
   // Authenticated → show main app

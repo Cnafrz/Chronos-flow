@@ -17,6 +17,7 @@ from ..core.security import (
 )
 from ..models.models import User
 from ..schemas.schemas import (
+    ChangePasswordRequest,
     ForgotPasswordRequest,
     LoginRequest,
     RefreshRequest,
@@ -46,6 +47,7 @@ def _to_user_out(user: User) -> UserOut:
         subscription_plan=user.subscription_plan,
         subscription_expires_at=user.subscription_expires_at,
         has_active_access=has_active_subscription(user),
+        must_change_password=bool(user.must_change_password),
         last_active_at=user.last_active_at,
     )
 
@@ -185,5 +187,24 @@ def reset_password(payload: ResetPasswordRequest, db: Session = Depends(get_db))
     user.password_hash = hash_password(payload.new_password)
     user.reset_token = None
     user.reset_token_expires_at = None
+    user.must_change_password = False
     db.commit()
     return {"message": "Password updated successfully"}
+
+
+@router.post("/change-password", response_model=UserOut)
+def change_password(
+    payload: ChangePasswordRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if not verify_password(payload.current_password, current_user.password_hash):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Current password is incorrect")
+    if payload.new_password == payload.current_password:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="New password must differ from current password")
+    current_user.password_hash = hash_password(payload.new_password)
+    current_user.must_change_password = False
+    current_user.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(current_user)
+    return _to_user_out(current_user)

@@ -65,6 +65,12 @@ export const AuthProvider = ({ children }) => {
     setIsAuthenticated(false);
   }, []);
 
+  const changePassword = useCallback(async (currentPassword, newPassword) => {
+    const nextUser = await AuthService.changePassword(currentPassword, newPassword);
+    setUser(nextUser);
+    return nextUser;
+  }, []);
+
   return (
     <AuthContext.Provider value={{
       user,
@@ -74,6 +80,7 @@ export const AuthProvider = ({ children }) => {
       login,
       register,
       resetPassword,
+      changePassword,
       logout,
     }}>
       {children}

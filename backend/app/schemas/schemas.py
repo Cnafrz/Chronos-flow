@@ -30,6 +30,11 @@ class ResetPasswordRequest(BaseModel):
     new_password: str = Field(min_length=6, max_length=128)
 
 
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8, max_length=128)
+
+
 class UserProfileUpdate(BaseModel):
     display_name: Optional[str] = None
     profile_picture: Optional[str] = None
@@ -54,6 +59,7 @@ class UserOut(BaseModel):
     subscription_plan: str
     subscription_expires_at: Optional[datetime] = None
     has_active_access: bool = True
+    must_change_password: bool = False
     last_active_at: Optional[datetime] = None
 
     model_config = {"from_attributes": True}

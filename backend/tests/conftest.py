@@ -1,5 +1,9 @@
+import os
 import sys
 from pathlib import Path
+
+os.environ.setdefault("ENVIRONMENT", "test")
+os.environ.setdefault("JWT_SECRET", "test-only-random-secret-key-for-pytest-suite-123456")
 
 import pytest
 from fastapi.testclient import TestClient

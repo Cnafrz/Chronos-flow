@@ -5,6 +5,7 @@ Usage:
     python backend/scripts/import_firebase.py exports/sample-export.json
 """
 import json
+import secrets
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -44,16 +45,20 @@ def import_export_file(path_str: str) -> dict[str, int]:
     imported: dict[str, int] = {}
 
     try:
-        # 1. Users
+        # 1. Users (random one-time temporary password per user, never written to disk)
         u_count = 0
+        generated_credentials: list[tuple[str, str]] = []
         for u in cols.get("users", []):
             if db.query(User).filter(User.id == u["id"]).first():
                 continue
+            temp_password = secrets.token_urlsafe(12)
+            email = u.get("email") or f"{u['id']}@migrated.local"
             db.add(
                 User(
                     id=u["id"],
-                    email=u.get("email") or f"{u['id']}@migrated.local",
-                    password_hash=hash_password("TempMigrate123!"),
+                    email=email,
+                    password_hash=hash_password(temp_password),
+                    must_change_password=True,
                     display_name=u.get("displayName") or "User",
                     profile_picture=u.get("profilePicture") or "",
                     time_zone=u.get("timeZone") or "Asia/Tehran",
@@ -61,13 +66,14 @@ def import_export_file(path_str: str) -> dict[str, int]:
                     theme_preference=u.get("themePreference") or "system",
                     partner_id=u.get("partner_id"),
                     settings=u.get("settings") or {},
-                    trial_ends_at=datetime.now(timezone.utc) + timedelta(days=14),
+                    trial_ends_at=datetime.now(timezone.utc) + timedelta(days=3),
                     subscription_status="trial",
                     subscription_plan="trial",
                     created_at=parse_dt(u.get("createdAt")),
                     updated_at=parse_dt(u.get("updatedAt")),
                 )
             )
+            generated_credentials.append((email, temp_password))
             u_count += 1
         imported["users"] = u_count
 
@@ -138,6 +144,11 @@ def import_export_file(path_str: str) -> dict[str, int]:
         imported["partner_invites"] = inv_cnt
 
         db.commit()
+        if generated_credentials:
+            print("\n=== ONE-TIME TEMPORARY PASSWORDS (SHOWN ONCE, NOT SAVED TO DISK) ===")
+            for email, temp_pw in generated_credentials:
+                print(f"  {email} -> {temp_pw}")
+            print("Users will be required to change their password on first login.\n")
     finally:
         db.close()
 

@@ -15,9 +15,30 @@ async def lifespan(_app: FastAPI):
     yield
 
 
+DEFAULT_JWT_SECRET = "change-me-in-production-super-secret-key"
+
+
 def create_app() -> FastAPI:
     settings = get_settings()
-    app = FastAPI(title=settings.APP_NAME, version="2.2.0", lifespan=lifespan)
+    if settings.ENVIRONMENT != "test" and (
+        not settings.JWT_SECRET or settings.JWT_SECRET == DEFAULT_JWT_SECRET
+    ):
+        raise RuntimeError(
+            "Refusing to start with default JWT_SECRET. Set a random JWT_SECRET in backend/.env."
+        )
+
+    docs_url = "/docs" if settings.ENABLE_DOCS else None
+    redoc_url = "/redoc" if settings.ENABLE_DOCS else None
+    openapi_url = "/openapi.json" if settings.ENABLE_DOCS else None
+
+    app = FastAPI(
+        title=settings.APP_NAME,
+        version="2.2.0",
+        lifespan=lifespan,
+        docs_url=docs_url,
+        redoc_url=redoc_url,
+        openapi_url=openapi_url,
+    )
 
     app.add_middleware(
         CORSMiddleware,

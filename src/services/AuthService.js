@@ -133,6 +133,17 @@ export class AuthService {
     return user;
   }
 
+  static async changePassword(currentPassword, newPassword) {
+    const updated = await apiRequest("/auth/change-password", {
+      method: "POST",
+      body: { current_password: currentPassword, new_password: newPassword },
+    });
+    const user = normalizeUser(updated);
+    this._cacheUser(user);
+    this._notify(user);
+    return user;
+  }
+
   static async logout() {
     tokenStorage.clear();
     this._cacheUser(null);

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Debug-only: allow HTTP cleartext ONLY to the local PC LAN IP during Wi-Fi testing -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">172.20.10.2</domain>
+    </domain-config>
+</network-security-config>
