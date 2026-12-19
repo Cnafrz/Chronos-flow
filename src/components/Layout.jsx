@@ -127,9 +127,17 @@ export default function Layout() {
 
   const displayName = userProfile?.displayName || user?.displayName || user?.email?.split("@")[0] || "User";
   const initials = getInitials(displayName, user?.email);
+  const planDisplay =
+    subscriptionStatus?.status === "active"
+      ? subscriptionStatus.plan === "monthly"
+        ? "Spark"
+        : subscriptionStatus.plan === "yearly"
+        ? "Flow"
+        : subscriptionStatus.plan
+      : "Demo";
   const subLabel = subscriptionStatus
-    ? `${subscriptionStatus.status === "trial" ? "Demo" : subscriptionStatus.plan} · ${subscriptionStatus.days_remaining}d left`
-    : "Demo";
+    ? `${planDisplay} · ${subscriptionStatus.days_remaining}d left`
+    : "Demo · 3d left";
 
   const closeSheet = () => setMoreOpen(false);
 

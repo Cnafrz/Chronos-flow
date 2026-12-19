@@ -66,7 +66,19 @@ export default function AccountBillingView() {
   const isWeb = SubscriptionService.isWebPlatform();
 
   const daysLeft = subscriptionStatus?.days_remaining ?? PRICING_META.trialDays;
-  const statusLabel = subscriptionStatus?.status === "active" ? "Active plan" : "Trial access";
+  const isSubActive = subscriptionStatus?.status === "active";
+  const activePlanId = isSubActive
+    ? subscriptionStatus?.plan === "monthly"
+      ? "spark"
+      : subscriptionStatus?.plan === "yearly"
+      ? "flow"
+      : subscriptionStatus?.plan
+    : null;
+  const activePlanObj = PLANS.find((p) => p.id === activePlanId) || null;
+  const activePlanLabel = isSubActive
+    ? activePlanObj?.nameEn || subscriptionStatus?.plan || "Active"
+    : `${PRICING_META.trialDays}-day demo`;
+  const statusLabel = isSubActive ? `Active plan · ${activePlanLabel}` : "Demo access";
   const pct = Math.min(100, Math.max(8, Math.round(((PRICING_META.trialDays - daysLeft) / PRICING_META.trialDays) * 100)));
 
   const selectedPlan = PLANS.find((p) => p.id === selectedId) || PLANS[1];
@@ -271,9 +283,9 @@ export default function AccountBillingView() {
                 {daysLeft} days left
               </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-2)] px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--cf-mint-border)] bg-[var(--cf-mint-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--cf-mint)]">
               <Calendar className="w-3 h-3" />
-              {PRICING_META.trialDays}-day free trial
+              {activePlanLabel}
             </span>
           </div>
           <div className="space-y-2">
@@ -332,6 +344,7 @@ export default function AccountBillingView() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {PLANS.map((plan) => {
             const isSelected = selectedId === plan.id;
+            const isCurrentActive = activePlanId === plan.id;
             const isRec = plan.recommended;
             const price = getDisplayPrice(plan);
             return (
@@ -358,17 +371,24 @@ export default function AccountBillingView() {
                   <div dir="ltr" className="text-start">
                     <h3 className="font-heading text-[18px] font-semibold text-foreground">{plan.nameEn}</h3>
                   </div>
-                  {plan.badgeFa && (
-                    <span
-                      className={`rounded-[6px] px-2 py-0.5 text-[11px] font-medium ${
-                        isRec
-                          ? "bg-[var(--cf-mint-soft)] text-[var(--cf-mint)] border border-[var(--cf-mint-border)]"
-                          : "bg-[var(--cf-surface-2)] text-muted-foreground border border-[var(--cf-border-subtle)]"
-                      }`}
-                    >
-                      {plan.badgeFa}
-                    </span>
-                  )}
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {isCurrentActive && (
+                      <span className="rounded-[6px] bg-[var(--cf-mint)] px-2 py-0.5 text-[11px] font-semibold text-[var(--cf-mint-ink)]">
+                        فعال
+                      </span>
+                    )}
+                    {plan.badgeFa && !isCurrentActive && (
+                      <span
+                        className={`rounded-[6px] px-2 py-0.5 text-[11px] font-medium ${
+                          isRec
+                            ? "bg-[var(--cf-mint-soft)] text-[var(--cf-mint)] border border-[var(--cf-mint-border)]"
+                            : "bg-[var(--cf-surface-2)] text-muted-foreground border border-[var(--cf-border-subtle)]"
+                        }`}
+                      >
+                        {plan.badgeFa}
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 {/* Real text price */}
@@ -406,18 +426,24 @@ export default function AccountBillingView() {
 
                 <button
                   type="button"
-                  disabled={loading}
+                  disabled={loading || isCurrentActive}
                   onClick={(e) => {
                     e.stopPropagation();
                     handleCheckout(plan);
                   }}
-                  className={`w-full rounded-[8px] py-2.5 text-[13px] font-semibold transition-colors disabled:opacity-50 ${
-                    isRec
+                  className={`w-full rounded-[8px] py-2.5 text-[13px] font-semibold transition-colors disabled:opacity-70 ${
+                    isCurrentActive
+                      ? "bg-[var(--cf-mint-soft)] text-[var(--cf-mint)] border border-[var(--cf-mint-border)] cursor-default"
+                      : isRec
                       ? "bg-[var(--cf-mint)] text-[var(--cf-mint-ink)] hover:opacity-90"
                       : "bg-[var(--cf-surface-2)] text-foreground border border-[var(--cf-border-default)] hover:bg-[var(--cf-surface-3)]"
                   }`}
                 >
-                  {loading && selectedId === plan.id ? "در حال اتصال..." : plan.ctaFa}
+                  {isCurrentActive
+                    ? `پلن فعال: ${plan.nameEn}`
+                    : loading && selectedId === plan.id
+                    ? "در حال اتصال..."
+                    : plan.ctaFa}
                 </button>
               </article>
             );
