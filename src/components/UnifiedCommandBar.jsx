@@ -5,7 +5,7 @@ import { useAppStore } from "@/store/useAppStore";
 import toast from "react-hot-toast";
 
 const NATURAL_PATTERN =
-  /(\b\d{1,2}:\d{2}\b|\d{1,2}\s*(?:تا|to|-|–)\s*\d{1,2}|[۰-۹]|\b\d+\s*(?:min|mins|minute|minutes|m|h|hr|hour|hours)\b|دقیقه|ساعت|شنبه|جمعه|urgent|important|فوری|مهم|مهمونی|مهمانی|جلسه|هر |هفتگی|weekly|every )/i;
+  /(\b\d{1,2}:\d{2}\b|\d{1,2}\s*(?:تا|to|-|–)\s*\d{1,2}|[۰-۹]|\b\d+\s*(?:min|mins|minute|minutes|m|h|hr|hour|hours|am|pm)\b|دقیقه|ساعت|ربع|نیم|شنبه|جمعه|فردا|امروز|امشب|صبح|ظهر|عصر|شب|بعدازظهر|urgent|important|asap|فوری|مهم(?:\s|$)|مهمونی|مهمانی|جلسه|میتینگ|قرار|دکتر|کلاس|تولد|شام|ناهار|امتحان|سفر|هر(?:\s|$)|هفتگی|weekly|every|tomorrow|tonight|today|morning|afternoon|evening|night|meeting|party|dinner|lunch|appointment|monday|tuesday|wednesday|thursday|friday|saturday|sunday)/i;
 
 function getShortcutLabel() {
   if (typeof navigator === "undefined") return "Ctrl K";
