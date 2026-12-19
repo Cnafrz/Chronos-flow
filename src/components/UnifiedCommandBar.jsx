@@ -74,20 +74,17 @@ export default function UnifiedCommandBar() {
   };
 
   return (
-    <section
-      aria-label="Chronos AI"
-      className="rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-4 mb-5"
-    >
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.06em] text-[var(--cf-mint)]">
-          <Sparkles className="w-3.5 h-3.5" />
-          CHRONOS AI
-        </span>
+    <section aria-label="Quick add and AI suggestions">
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <h2 className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground">
+          <Sparkles className="w-3.5 h-3.5 text-[var(--cf-mint)]" />
+          <span>Quick add</span>
+        </h2>
         <button
           type="button"
           onClick={handleSuggestToday}
           disabled={suggesting}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--cf-border-default)] bg-[var(--cf-surface-2)] px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:border-[var(--cf-mint-border)] transition-colors disabled:opacity-55"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:border-[var(--cf-mint-border)] transition-colors disabled:opacity-55"
         >
           {suggesting && <Loader2 className="w-3 h-3 animate-spin text-[var(--cf-mint)]" />}
           <span>{suggestionData?.free_slots ? `${suggestionData.free_slots.length} free slots` : "Suggest"}</span>
@@ -95,7 +92,7 @@ export default function UnifiedCommandBar() {
       </div>
 
       <form onSubmit={handleSubmit} className="flex items-center gap-2">
-        <div className="flex-1 flex items-center gap-2 rounded-[10px] border border-[var(--cf-border-default)] bg-background px-3 py-2 focus-within:border-[var(--cf-mint-border)] transition-colors">
+        <div className="flex-1 flex items-center gap-2 rounded-[10px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] px-3 py-2 focus-within:border-[var(--cf-mint-border)] transition-colors">
           <input
             ref={inputRef}
             type="text"

@@ -49,15 +49,12 @@ export default function TodayTimeline({ tasks, weeklyBlocks, calendarEvents }) {
   );
 
   return (
-    <section
-      aria-label="Timeline"
-      className="rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-4"
-    >
-      <div className="flex items-center justify-between gap-2 mb-4">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.06em] text-[var(--cf-mint)]">
-          <ListOrdered className="h-3.5 w-3.5" />
-          TIMELINE
-        </span>
+    <section aria-label="Timeline">
+      <div className="flex items-center justify-between gap-2 mb-3">
+        <h2 className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground">
+          <ListOrdered className="h-3.5 w-3.5 text-[var(--cf-mint)]" />
+          <span>Timeline</span>
+        </h2>
         {conflictCount > 0 ? (
           <span dir="ltr" className="inline-flex items-center gap-1 rounded-[6px] border border-[var(--cf-conflict-border)] bg-[var(--cf-conflict-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--cf-conflict)] tabular-nums">
             <AlertTriangle className="h-3 w-3" />

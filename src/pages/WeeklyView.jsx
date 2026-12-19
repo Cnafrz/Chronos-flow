@@ -29,8 +29,7 @@ export default function WeeklyView() {
     <div>
       <div className="flex flex-wrap items-end justify-between mb-6 gap-4">
         <div>
-          <p className="text-[11px] font-semibold tracking-[0.08em] text-[var(--cf-mint)]">RECURRING BLUEPRINT</p>
-          <div className="flex items-center mt-1">
+          <div className="flex items-center">
             <h1 className="text-[28px] font-semibold tracking-tight text-foreground">Weekly Schedule</h1>
             <CategoryManager />
           </div>

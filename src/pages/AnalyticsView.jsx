@@ -48,8 +48,7 @@ export default function AnalyticsView() {
     <div className="pb-20">
       <div className="flex flex-wrap items-end justify-between mb-6 gap-4">
         <div>
-          <p className="text-[11px] font-semibold tracking-[0.08em] text-[var(--cf-mint)]">FOCUS &amp; HABITS</p>
-          <h1 className="text-[28px] font-semibold tracking-tight text-foreground mt-1">Dashboard</h1>
+          <h1 className="text-[28px] font-semibold tracking-tight text-foreground">Dashboard</h1>
         </div>
         <div className="flex items-center gap-2">
           <select
@@ -85,7 +84,7 @@ export default function AnalyticsView() {
         {/* WEEKLY REVIEW */}
         {dateRange === "this-week" && (
           <div className="rounded-[16px] border border-[var(--cf-mint-border)] bg-[var(--cf-mint-soft)] p-5">
-            <h2 className="text-[11px] font-semibold tracking-[0.06em] text-[var(--cf-mint)] mb-4">WEEKLY REVIEW</h2>
+            <h2 className="text-[13px] font-medium text-[var(--cf-mint)] mb-4">Weekly review</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <p className="text-sm text-muted-foreground">Best Category</p>

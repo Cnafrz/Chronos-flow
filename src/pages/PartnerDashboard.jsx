@@ -112,7 +112,7 @@ export default function PartnerDashboard() {
 
         <div className="relative flex items-center">
           <div className="flex-grow border-t border-[var(--cf-border-subtle)]" />
-          <span className="mx-3 text-[11px] font-semibold tracking-[0.06em] text-muted-foreground">OR</span>
+          <span className="mx-3 text-[12px] font-medium text-muted-foreground">or</span>
           <div className="flex-grow border-t border-[var(--cf-border-subtle)]" />
         </div>
 

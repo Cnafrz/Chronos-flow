@@ -16,16 +16,13 @@ export default function TodayFocus({ items, onToggle }) {
   };
 
   return (
-    <section
-      aria-label="Today's Focus"
-      className="rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-4"
-    >
-      <div className="flex items-center justify-between mb-3">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.06em] text-[var(--cf-mint)]">
-          <Target className="w-3.5 h-3.5" />
-          TODAY&apos;S FOCUS
-        </span>
-        <span dir="ltr" className="text-[11px] text-muted-foreground tabular-nums">
+    <section aria-label="Today's Focus">
+      <div className="flex items-center justify-between mb-2.5">
+        <h2 className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground">
+          <Target className="w-3.5 h-3.5 text-[var(--cf-mint)]" />
+          <span>Focus</span>
+        </h2>
+        <span dir="ltr" className="text-[12px] text-muted-foreground tabular-nums">
           {items.length} / 3
         </span>
       </div>

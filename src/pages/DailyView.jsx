@@ -111,8 +111,8 @@ export default function DailyView() {
           className="min-w-0 lg:col-start-1 lg:row-start-2"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h2 className="text-[11px] font-semibold tracking-[0.06em] text-muted-foreground">
-              TODAY&apos;S CHECKLIST
+            <h2 className="text-[13px] font-medium text-muted-foreground">
+              Checklist
             </h2>
             <span dir="ltr" className="text-[11px] text-muted-foreground tabular-nums">
               {filtered.length} tasks

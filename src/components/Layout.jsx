@@ -47,8 +47,10 @@ function NavItem({ item, mobile = false, onNavigate }) {
             ? "flex-col gap-1 rounded-[10px] px-2.5 py-1.5 text-[11px] font-medium"
             : "gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium",
           isActive
-            ? "bg-[var(--cf-mint)] text-[var(--cf-mint-ink)] font-semibold"
-            : "text-muted-foreground hover:bg-[var(--cf-surface-2)] hover:text-foreground",
+            ? mobile
+              ? "bg-[var(--cf-surface-2)] text-[var(--cf-mint)] font-medium"
+              : "bg-[var(--cf-surface-2)] text-foreground font-medium border-s-2 border-[var(--cf-mint)] rounded-s-none"
+            : "text-muted-foreground hover:bg-[var(--cf-surface-2)]/70 hover:text-foreground",
         ].join(" ")
       }
     >
@@ -133,9 +135,7 @@ export default function Layout() {
           {primary.map((item) => (
             <NavItem key={item[1]} item={item} />
           ))}
-          <p className="px-3 pt-5 pb-1.5 text-[11px] font-medium tracking-[0.06em] text-muted-foreground/75">
-            MORE
-          </p>
+          <div className="my-3 mx-2.5 h-px bg-[var(--cf-border-subtle)]" />
           {more.map((item) => (
             <NavItem key={item[1]} item={item} />
           ))}

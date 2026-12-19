@@ -98,10 +98,7 @@ export default function SettingsView() {
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-[11px] font-semibold tracking-[0.08em] text-[var(--cf-mint)]">
-          PREFERENCES &amp; SYNC
-        </p>
-        <h1 className="text-[28px] font-semibold tracking-tight text-foreground mt-1">
+        <h1 className="text-[28px] font-semibold tracking-tight text-foreground">
           Settings
         </h1>
       </header>

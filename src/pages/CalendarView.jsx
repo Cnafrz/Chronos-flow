@@ -67,8 +67,7 @@ export default function CalendarView() {
   return <div className="space-y-5">
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p className="text-[11px] font-semibold tracking-[0.08em] text-[var(--cf-mint)]">SOLAR HIJRI · JALALI</p>
-        <h1 className="text-[28px] font-semibold tracking-tight text-foreground mt-1">Calendar</h1>
+        <h1 className="text-[28px] font-semibold tracking-tight text-foreground">Calendar</h1>
       </div>
       <div className="flex items-center gap-2">
         <button onClick={exportICS} className="inline-flex items-center gap-2 rounded-full border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] px-3.5 py-2 text-[13px] font-medium text-foreground hover:bg-[var(--cf-surface-2)] transition-colors">Export ICS</button>

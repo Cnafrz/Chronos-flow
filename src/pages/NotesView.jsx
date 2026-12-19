@@ -18,10 +18,7 @@ export default function NotesView() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
-          <p className="text-[11px] font-semibold tracking-[0.08em] text-[var(--cf-mint)]">
-            NOTEBOOKS &amp; CAPTURES
-          </p>
-          <h1 className="text-[28px] font-semibold tracking-tight text-foreground mt-1">
+          <h1 className="text-[28px] font-semibold tracking-tight text-foreground">
             Workspace
           </h1>
         </div>
@@ -36,7 +33,7 @@ export default function NotesView() {
 
       <div className="grid gap-5 lg:grid-cols-[240px_1fr]">
         <aside className="rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-4 h-max">
-          <h3 className="text-[11px] font-semibold tracking-[0.06em] text-muted-foreground mb-3 px-2">NOTEBOOKS</h3>
+          <h3 className="text-[12px] font-medium text-muted-foreground mb-3 px-2">Notebooks</h3>
           <div className="space-y-1">
             <button onClick={() => setSelectedNotebook("")} className={`w-full text-start px-3 py-2 text-[13px] rounded-[10px] transition-colors ${!selectedNotebook ? "bg-[var(--cf-mint-soft)] text-[var(--cf-mint)] font-medium" : "text-muted-foreground hover:bg-[var(--cf-surface-2)] hover:text-foreground"}`}>
               All notes

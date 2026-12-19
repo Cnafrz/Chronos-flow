@@ -119,10 +119,7 @@ export default function GoalsView() {
       {/* Header */}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold tracking-[0.08em] text-[var(--cf-mint)]">
-            LONG-TERM TARGETS
-          </p>
-          <h1 className="text-[28px] font-semibold tracking-tight text-foreground mt-1">
+          <h1 className="text-[28px] font-semibold tracking-tight text-foreground">
             Goals
           </h1>
         </div>
@@ -132,7 +129,7 @@ export default function GoalsView() {
           className="inline-flex items-center gap-1.5 rounded-full bg-[var(--cf-mint)] px-4 py-2 text-[13px] font-semibold text-[var(--cf-mint-ink)] hover:opacity-90 active:scale-[0.98] transition-all"
         >
           <Plus className="w-4 h-4" />
-          <span>Add Goal</span>
+          <span>Add goal</span>
         </button>
       </header>
 
@@ -140,8 +137,8 @@ export default function GoalsView() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="rounded-[14px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-4 flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.06em] text-muted-foreground">
-              ACTIVE GOALS
+            <p className="text-[12px] font-medium text-muted-foreground">
+              Active goals
             </p>
             <p className="text-[24px] font-semibold text-foreground tabular-nums mt-1">
               {enriched.length}
@@ -151,8 +148,8 @@ export default function GoalsView() {
         </div>
         <div className="rounded-[14px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-4 flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.06em] text-muted-foreground">
-              TOTAL SESSIONS
+            <p className="text-[12px] font-medium text-muted-foreground">
+              Total sessions
             </p>
             <p dir="ltr" className="text-[24px] font-semibold text-foreground tabular-nums mt-1">
               {totalSessions} / {totalTargets}
@@ -162,8 +159,8 @@ export default function GoalsView() {
         </div>
         <div className="rounded-[14px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-4 flex items-center justify-between">
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.06em] text-muted-foreground">
-              AVG COMPLETION
+            <p className="text-[12px] font-medium text-muted-foreground">
+              Average completion
             </p>
             <p className="text-[24px] font-semibold text-[var(--cf-mint)] tabular-nums mt-1">
               {avgCompletion}%
@@ -209,7 +206,7 @@ export default function GoalsView() {
                       className="h-2 w-2 rounded-full shrink-0"
                       style={{ backgroundColor: goal.catColor }}
                     />
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground truncate">
+                    <span className="text-[12px] font-medium text-muted-foreground truncate">
                       {goal.catLabel}
                     </span>
                   </div>
