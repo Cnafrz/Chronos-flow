@@ -76,25 +76,50 @@ export function useAnalyticsData(dateRange, customDates) {
     }, {});
     const missedRanked = Object.entries(missedCounts).map(([title, count]) => ({ title, count })).sort((a, b) => b.count - a.count);
 
-    // Goal Progress Engine
+    // Goal Progress Engine (supports both legacy fields and JSON metadata in description)
     const goalProgress = goals.map(g => {
-      const gTasks = tasks.filter(t => t.templateId === g.templateId && t.completed && isDateInRange(t.date));
-      const gPartner = partnerTasks.filter(t => t.templateId === g.templateId && t.completed && isDateInRange(t.date));
-      
-      const current = g.metric === "hours" ? gTasks.reduce((s, t) => s + (t.duration || 0)/60, 0) : gTasks.length;
-      const partnerCurrent = g.metric === "hours" ? gPartner.reduce((s, t) => s + (t.duration || 0)/60, 0) : gPartner.length;
-      const target = Number(g.target);
-      
+      let meta = {};
+      if (g.description && typeof g.description === "string") {
+        try {
+          const parsed = JSON.parse(g.description);
+          if (parsed && typeof parsed === "object") meta = parsed;
+        } catch {
+          // plain text description
+        }
+      }
+      const templateId = g.templateId ?? meta.templateId ?? "";
+      const metric = g.metric ?? meta.metric ?? "completions";
+      const target = Math.max(1, Number(g.target ?? meta.target ?? 10) || 10);
+      const manualLogged = Math.max(0, Number(g.progress ?? 0) || 0);
+
+      const gTasks = templateId
+        ? tasks.filter(t => t.templateId === templateId && t.completed && isDateInRange(t.date))
+        : [];
+      const gPartner = templateId
+        ? partnerTasks.filter(t => t.templateId === templateId && t.completed && isDateInRange(t.date))
+        : [];
+
+      const fromTasks = metric === "hours"
+        ? gTasks.reduce((s, t) => s + (t.duration || 0) / 60, 0)
+        : gTasks.length;
+      const current = Math.max(fromTasks, manualLogged);
+      const partnerCurrent = metric === "hours"
+        ? gPartner.reduce((s, t) => s + (t.duration || 0) / 60, 0)
+        : gPartner.length;
+
       const progressRatio = target > 0 ? (current / target) : 0;
-      const paceNeeded = target - current; // simple calculation
+      const paceNeeded = Math.max(0, target - current);
+      const tpl = templateId ? templates.find(t => t.id === templateId) : null;
 
       return {
         ...g,
-        current,
-        partnerCurrent,
+        title: g.title || tpl?.title || "Untitled goal",
+        metric,
+        current: Number.isFinite(current) ? current : 0,
+        partnerCurrent: Number.isFinite(partnerCurrent) ? partnerCurrent : 0,
         target,
-        paceNeeded: paceNeeded > 0 ? paceNeeded : 0,
-        progress: progressRatio * 100
+        paceNeeded: Number.isFinite(paceNeeded) ? paceNeeded : 0,
+        progress: Number.isFinite(progressRatio) ? progressRatio * 100 : 0,
       };
     });
 

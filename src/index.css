@@ -11,24 +11,24 @@
     --card-foreground: 220 16% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 220 16% 10%;
-    --primary: 168 62% 38%;             /* #259D85 mint-teal readable on light */
+    --primary: 170 83% 26%;             /* #0B7A67 AA-safe darkened mineral teal */
     --primary-foreground: 0 0% 100%;
     --secondary: 210 14% 94%;
     --secondary-foreground: 220 16% 15%;
     --muted: 210 14% 93%;
-    --muted-foreground: 220 9% 44%;
-    --accent: 168 48% 92%;
-    --accent-foreground: 168 68% 26%;
-    --destructive: 20 82% 45%;
+    --muted-foreground: 218 10% 42%;    /* #606976 — WCAG AA on #F7F9FA and #FFF */
+    --accent: 170 42% 92%;
+    --accent-foreground: 170 83% 22%;
+    --destructive: 18 76% 42%;
     --destructive-foreground: 0 0% 100%;
     --border: 220 12% 89%;
     --input: 220 12% 86%;
-    --ring: 168 62% 38%;
-    --chart-1: 168 62% 38%;
-    --chart-2: 36 86% 52%;
-    --chart-3: 20 82% 45%;
+    --ring: 170 83% 26%;
+    --chart-1: 170 83% 26%;
+    --chart-2: 36 86% 46%;
+    --chart-3: 18 76% 42%;
     --chart-4: 220 10% 50%;
-    --chart-5: 258 55% 58%;
+    --chart-5: 258 45% 52%;
     --radius: 0.75rem;
 
     --cf-sidebar: #FFFFFF;
@@ -38,64 +38,64 @@
     --cf-border-subtle: rgba(15, 20, 26, 0.06);
     --cf-border-default: rgba(15, 20, 26, 0.10);
     --cf-border-strong: rgba(15, 20, 26, 0.16);
-    --cf-mint: #0F9B82;
+    --cf-mint: #0B7A67;                 /* AA-safe on #F7F9FA (>4.9:1) and #FFFFFF (>5.2:1) */
     --cf-mint-ink: #FFFFFF;
-    --cf-mint-soft: rgba(15, 155, 130, 0.10);
-    --cf-mint-border: rgba(15, 155, 130, 0.35);
-    --cf-amber: #C97A0C;
-    --cf-amber-soft: rgba(201, 122, 12, 0.10);
-    --cf-amber-border: rgba(201, 122, 12, 0.34);
-    --cf-conflict: #C2410C;
-    --cf-conflict-soft: rgba(194, 65, 12, 0.08);
-    --cf-conflict-border: rgba(194, 65, 12, 0.30);
+    --cf-mint-soft: rgba(11, 122, 103, 0.09);
+    --cf-mint-border: rgba(11, 122, 103, 0.30);
+    --cf-amber: #A66509;
+    --cf-amber-soft: rgba(166, 101, 9, 0.09);
+    --cf-amber-border: rgba(166, 101, 9, 0.30);
+    --cf-conflict: #B54114;
+    --cf-conflict-soft: rgba(181, 65, 20, 0.08);
+    --cf-conflict-border: rgba(181, 65, 20, 0.28);
 
-    --font-heading: "Inter", "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
-    --font-body: "Inter", "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
-    --font-display: "Inter", "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --font-heading: "Geist", "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "IBM Plex Sans", "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Geist", "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", "Vazirmatn", ui-monospace, SFMono-Regular, monospace;
     --sidebar-background: 0 0% 100%;
   }
 
   .dark {
-    /* Stitch Dark — Charcoal + Mint Teal (#6FDAC4) + Warm Amber (#E8A33D) */
-    --background: 220 10% 6%;           /* #0E0F11 */
-    --foreground: 220 12% 94%;          /* #ECEEF1 */
-    --card: 225 9% 9%;                  /* #141518 */
-    --card-foreground: 220 12% 94%;
-    --popover: 225 9% 9%;
-    --popover-foreground: 220 12% 94%;
-    --primary: 168 58% 65%;             /* #6FDAC4 mint teal */
-    --primary-foreground: 170 28% 8%;   /* #0E1A18 dark ink on mint */
-    --secondary: 225 8% 12%;            /* #1B1C20 */
-    --secondary-foreground: 220 10% 88%;
-    --muted: 225 8% 13%;                /* #1E2025 */
-    --muted-foreground: 220 7% 60%;     /* #9297A0 */
-    --accent: 168 35% 15%;
-    --accent-foreground: 168 58% 72%;
-    --destructive: 22 92% 55%;
-    --destructive-foreground: 220 12% 8%;
-    --border: 225 7% 16%;
-    --input: 225 7% 18%;
-    --ring: 168 58% 65%;
-    --sidebar-background: 225 11% 5%;   /* #0B0C0E */
+    /* Instrument Paper — Matte Dark Slate + Mineral Teal + Muted Brass */
+    --background: 225 11% 7%;           /* #101114 */
+    --foreground: 220 18% 94%;          /* #ECEEF2 */
+    --card: 223 13% 10%;                /* #16181D */
+    --card-foreground: 220 18% 94%;
+    --popover: 223 13% 10%;
+    --popover-foreground: 220 18% 94%;
+    --primary: 174 42% 51%;             /* #4DB6AC desaturated mineral teal */
+    --primary-foreground: 174 42% 8%;   /* #0B1615 dark ink on teal */
+    --secondary: 222 14% 13%;           /* #1C1F26 */
+    --secondary-foreground: 220 14% 90%;
+    --muted: 222 14% 14%;               /* #1F232B */
+    --muted-foreground: 219 9% 60%;     /* #8E95A2 — WCAG AA (>5.8:1) */
+    --accent: 174 28% 15%;
+    --accent-foreground: 174 42% 66%;
+    --destructive: 15 68% 54%;          /* #D9623B muted terracotta-rust */
+    --destructive-foreground: 220 18% 96%;
+    --border: 220 14% 17%;
+    --input: 220 14% 19%;
+    --ring: 174 42% 51%;
+    --sidebar-background: 225 12% 6%;   /* #0D0E11 */
 
-    --cf-sidebar: #0B0C0E;
-    --cf-surface-1: #141518;
-    --cf-surface-2: #1A1C20;
-    --cf-surface-3: #22242A;
-    --cf-border-subtle: rgba(255, 255, 255, 0.06);
-    --cf-border-default: rgba(255, 255, 255, 0.10);
-    --cf-border-strong: rgba(255, 255, 255, 0.16);
-    --cf-mint: #6FDAC4;
-    --cf-mint-ink: #0B1614;
-    --cf-mint-soft: rgba(111, 218, 196, 0.12);
-    --cf-mint-border: rgba(111, 218, 196, 0.38);
-    --cf-amber: #E8A33D;
-    --cf-amber-soft: rgba(232, 163, 61, 0.12);
-    --cf-amber-border: rgba(232, 163, 61, 0.36);
-    --cf-conflict: #F97316;
-    --cf-conflict-soft: rgba(249, 115, 22, 0.12);
-    --cf-conflict-border: rgba(249, 115, 22, 0.35);
+    --cf-sidebar: #0D0E11;
+    --cf-surface-1: #16181D;
+    --cf-surface-2: #1C1F26;
+    --cf-surface-3: #242832;
+    --cf-border-subtle: rgba(236, 238, 242, 0.06);
+    --cf-border-default: rgba(236, 238, 242, 0.09);
+    --cf-border-strong: rgba(236, 238, 242, 0.15);
+    --cf-mint: #4DB6AC;
+    --cf-mint-ink: #0B1615;
+    --cf-mint-soft: rgba(77, 182, 172, 0.11);
+    --cf-mint-border: rgba(77, 182, 172, 0.34);
+    --cf-amber: #D99B38;
+    --cf-amber-soft: rgba(217, 155, 56, 0.11);
+    --cf-amber-border: rgba(217, 155, 56, 0.32);
+    --cf-conflict: #D9623B;
+    --cf-conflict-soft: rgba(217, 98, 59, 0.11);
+    --cf-conflict-border: rgba(217, 98, 59, 0.32);
   }
 }
 

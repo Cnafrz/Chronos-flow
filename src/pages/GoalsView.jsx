@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Flag, Plus, Trash2, TrendingUp, Zap, X } from "lucide-react";
+import { Plus, Trash2, X } from "lucide-react";
 import { useAppStore } from "@/store/useAppStore";
 import { TaskService } from "@/services/TaskService";
 
@@ -116,59 +116,25 @@ export default function GoalsView() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      {/* Header with single quiet inline summary (removes 3 redundant KPI boxes) */}
+      <header className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[var(--cf-border-subtle)] pb-4">
         <div>
-          <h1 className="text-[28px] font-semibold tracking-tight text-foreground">
+          <h1 className="text-[28px] font-heading font-semibold tracking-tight text-foreground">
             Goals
           </h1>
+          <p dir="ltr" className="mt-1 font-mono text-[12px] text-muted-foreground tabular-nums text-start">
+            {enriched.length} active  /  {totalSessions} of {totalTargets} sessions  /  {avgCompletion}% avg
+          </p>
         </div>
         <button
           type="button"
           onClick={openNewGoal}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--cf-mint)] px-4 py-2 text-[13px] font-semibold text-[var(--cf-mint-ink)] hover:opacity-90 active:scale-[0.98] transition-all"
+          className="inline-flex items-center gap-1.5 rounded-[8px] bg-[var(--cf-mint)] px-3.5 py-2 text-[13px] font-medium text-[var(--cf-mint-ink)] hover:opacity-90 active:scale-[0.98] transition-all"
         >
           <Plus className="w-4 h-4" />
           <span>Add goal</span>
         </button>
       </header>
-
-      {/* Summary KPI Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-[14px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-4 flex items-center justify-between">
-          <div>
-            <p className="text-[12px] font-medium text-muted-foreground">
-              Active goals
-            </p>
-            <p className="text-[24px] font-semibold text-foreground tabular-nums mt-1">
-              {enriched.length}
-            </p>
-          </div>
-          <Flag className="w-5 h-5 text-[var(--cf-mint)]" />
-        </div>
-        <div className="rounded-[14px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-4 flex items-center justify-between">
-          <div>
-            <p className="text-[12px] font-medium text-muted-foreground">
-              Total sessions
-            </p>
-            <p dir="ltr" className="text-[24px] font-semibold text-foreground tabular-nums mt-1">
-              {totalSessions} / {totalTargets}
-            </p>
-          </div>
-          <Zap className="w-5 h-5 text-[var(--cf-amber)]" />
-        </div>
-        <div className="rounded-[14px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-4 flex items-center justify-between">
-          <div>
-            <p className="text-[12px] font-medium text-muted-foreground">
-              Average completion
-            </p>
-            <p className="text-[24px] font-semibold text-[var(--cf-mint)] tabular-nums mt-1">
-              {avgCompletion}%
-            </p>
-          </div>
-          <TrendingUp className="w-5 h-5 text-[var(--cf-mint)]" />
-        </div>
-      </div>
 
       {/* Empty State */}
       {!enriched.length && !form && (

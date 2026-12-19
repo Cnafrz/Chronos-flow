@@ -116,41 +116,46 @@ export default function AnalyticsView() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* CATEGORY PERFORMANCE */}
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">Category Performance</h2>
+          <div className="rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5">
+            <h2 className="text-[13px] font-medium text-muted-foreground mb-4">Category performance</h2>
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data.categoryStats} onClick={(e) => { if(e && e.activePayload) setFilterCategory(e.activePayload[0].payload.name) }}>
-                  <XAxis dataKey="name" stroke="#52525b" fontSize={12} tickLine={false} axisLine={false} />
-                  <Tooltip cursor={{fill: 'rgba(255,255,255,0.05)'}} contentStyle={{ backgroundColor: '#09090b', borderColor: '#27272a', borderRadius: '8px' }} />
-                  <Bar dataKey="completed" fill={COLORS.progress} radius={[4, 4, 0, 0]} />
+                  <XAxis dataKey="name" stroke="currentColor" className="text-muted-foreground" fontSize={12} tickLine={false} axisLine={false} />
+                  <Tooltip cursor={{fill: 'rgba(255,255,255,0.04)'}} contentStyle={{ backgroundColor: 'var(--cf-surface-1)', borderColor: 'var(--cf-border-default)', borderRadius: '8px' }} />
+                  <Bar dataKey="completed" fill="var(--cf-mint)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
 
           {/* GOAL PROGRESS */}
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">Goal Progress</h2>
+          <div className="rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5">
+            <h2 className="text-[13px] font-medium text-muted-foreground mb-4">Goal progress</h2>
             <div className="space-y-4">
               {data.goalProgress.length === 0 ? (
-                <p className="text-sm text-muted-foreground py-10 text-center">No active goals found in this period.</p>
+                <p className="text-[13px] text-muted-foreground py-10 text-center">No active goals found in this period.</p>
               ) : (
-                data.goalProgress.map(goal => (
-                  <div key={goal.id} className="space-y-1">
-                    <div className="flex justify-between text-sm">
-                      <span className="font-medium">{goal.target} {goal.metric} Goal</span>
-                      <span className="text-muted-foreground">{goal.current} / {goal.target}</span>
+                data.goalProgress.map(goal => {
+                  const unit = goal.metric === "hours" ? "hrs" : "sessions";
+                  return (
+                    <div key={goal.id} className="space-y-1.5">
+                      <div className="flex justify-between text-[13px] gap-2">
+                        <span className="font-medium text-foreground truncate">{goal.title}</span>
+                        <span dir="ltr" className="font-mono text-[12px] text-muted-foreground tabular-nums shrink-0">
+                          {Math.round(goal.current)} / {goal.target}
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 bg-[var(--cf-surface-3)] rounded-full overflow-hidden">
+                        <div className="h-full bg-[var(--cf-mint)] transition-all" style={{ width: `${Math.min(100, goal.progress)}%` }} />
+                      </div>
+                      <div className="flex justify-between text-[12px] text-muted-foreground tabular-nums">
+                        <span>Remaining: {goal.paceNeeded.toFixed(0)} {unit}</span>
+                        <span>Partner: {Math.round(goal.partnerCurrent)}</span>
+                      </div>
                     </div>
-                    <div className="w-full h-2 bg-muted rounded-full overflow-hidden flex">
-                      <div className="h-full bg-white transition-all" style={{ width: `${Math.min(100, goal.progress)}%` }} />
-                    </div>
-                    <div className="flex justify-between text-xs text-muted-foreground">
-                      <span>Pace needed: {goal.paceNeeded.toFixed(1)} {goal.metric}</span>
-                      <span>Partner: {goal.partnerCurrent}</span>
-                    </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </div>
@@ -158,26 +163,26 @@ export default function AnalyticsView() {
 
         {/* HEATMAP & MISSED TASKS */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 rounded-2xl border border-border bg-card p-5 overflow-hidden">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">Activity Heatmap (1 Year)</h2>
+          <div className="lg:col-span-2 rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 overflow-hidden">
+            <h2 className="text-[13px] font-medium text-muted-foreground mb-4">Activity heatmap</h2>
             <div className="flex flex-wrap gap-1">
                {data.heatmapData.slice(0, 120).map((day, i) => (
                  <div 
                    key={i} 
-                   className={`group relative w-3 h-3 rounded-sm ${day.count > 0 ? (day.count > 3 ? 'bg-indigo-400' : 'bg-indigo-500/50') : 'bg-muted'}`}
+                   className={`group relative w-3 h-3 rounded-[3px] ${day.count > 0 ? (day.count > 3 ? 'bg-[var(--cf-mint)]' : 'bg-[var(--cf-mint)]/45') : 'bg-[var(--cf-surface-3)]'}`}
                  >
-                   <div className="absolute bottom-full mb-1 left-1/2 -translate-x-1/2 z-10 hidden group-hover:block w-max bg-gray-900 text-white text-xs py-1 px-2 rounded opacity-90 shadow-lg pointer-events-none">
+                   <div className="absolute bottom-full mb-1 left-1/2 -translate-x-1/2 z-10 hidden group-hover:block w-max bg-[var(--cf-surface-2)] text-foreground border border-[var(--cf-border-default)] text-xs py-1 px-2 rounded-[6px] pointer-events-none">
                      {day.dateString}
                      <br />
-                     <span className="font-semibold">{day.count}</span> tasks completed
+                     <span className="font-semibold tabular-nums">{day.count}</span> tasks completed
                    </div>
                  </div>
                ))}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-5 flex flex-col max-h-[300px]">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4" style={{color: COLORS.missed}}>Top Missed Tasks</h2>
+          <div className="rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 flex flex-col max-h-[300px]">
+            <h2 className="text-[13px] font-medium text-[var(--cf-conflict)] mb-4">Top missed tasks</h2>
             <div className="flex-1 overflow-y-auto space-y-2 pr-2">
               {data.missedRanked.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-4">No missed tasks! 🎉</p>
