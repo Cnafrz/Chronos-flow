@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
-import { Check, Clock, Play, Plus, Search, Square, StopCircle, Trash2, CalendarRange, GripVertical, ChevronDown } from "lucide-react";
+import { Plus, Trash2, GripVertical, ChevronDown } from "lucide-react";
 import CategoryManager from "@/components/CategoryManager";
 import { useTasks } from "@/hooks/useTasks";
-import { CATEGORIES, DURATIONS } from "@/lib/categories";
+import { CATEGORIES } from "@/lib/categories";
 import WeeklyDashboard from "@/components/WeeklyDashboard";
 import BackupBar from "@/components/BackupBar";
 import DurationInput from "@/components/DurationInput";
@@ -27,14 +27,12 @@ export default function WeeklyView() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
-        <div className="flex items-center gap-4">
-          <div>
-            <div className="flex items-center">
-              <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">Weekly schedule</h1>
-              <CategoryManager />
-            </div>
-            <p className="text-muted-foreground mt-1">Edit recurring tasks and templates.</p>
+      <div className="flex flex-wrap items-end justify-between mb-6 gap-4">
+        <div>
+          <p className="text-[11px] font-semibold tracking-[0.08em] text-[var(--cf-mint)]">RECURRING BLUEPRINT</p>
+          <div className="flex items-center mt-1">
+            <h1 className="text-[28px] font-semibold tracking-tight text-foreground">Weekly Schedule</h1>
+            <CategoryManager />
           </div>
         </div>
         <BackupBar data={t.data} onImport={t.importData} />

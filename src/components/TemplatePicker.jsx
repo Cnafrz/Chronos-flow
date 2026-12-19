@@ -1,65 +1,91 @@
-import { CATEGORIES } from "@/lib/categories";
+import { useState } from "react";
+import { ChevronDown, Check } from "lucide-react";
 import CategoryBadge from "@/components/CategoryBadge";
 import CategoryManager from "@/components/CategoryManager";
 
-export default function TemplatePicker({ templates, todayItems, onToggle, onSelectAll }) {
+export default function TemplatePicker({ templates, todayItems, onToggle }) {
+  const [open, setOpen] = useState(false);
   const inToday = (templateId) => todayItems.find((it) => it.templateId === templateId);
   const remaining = templates.filter((t) => !inToday(t.id)).length;
 
   return (
-    <section className="mb-8">
-      <div className="flex items-center justify-between mb-3 px-1">
-        <div className="flex items-center">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Add flexible tasks
-          </h2>
-          <CategoryManager />
+    <section
+      aria-label="Flexible task templates"
+      className="rounded-[12px] border border-[var(--cf-border-subtle)] bg-[var(--cf-surface-1)] overflow-hidden"
+    >
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="w-full flex items-center justify-between gap-2 px-4 py-3 text-start hover:bg-[var(--cf-surface-2)] transition-colors duration-150"
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-[13px] font-medium text-muted-foreground">
+            Flexible task templates
+          </span>
+          <span className="text-[12px] text-muted-foreground/75 tabular-nums">
+            {templates.length === 0 ? "None yet" : `${remaining} available`}
+          </span>
         </div>
-        <button
-          onClick={() => {
-            const unadded = templates.filter(t => !inToday(t.id));
-            unadded.forEach(t => onToggle(t.id));
-          }}
-          disabled={remaining === 0}
-          className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:opacity-80 transition-opacity disabled:opacity-30"
-        >
-          {remaining > 0 ? `Select all (${remaining})` : "All selected"}
-        </button>
-      </div>
-      <div className="rounded-xl border border-border bg-card overflow-hidden">
-        {templates.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-6">
-            No templates yet. Add some on the Weekly page.
-          </p>
-        ) : (
-          templates.map((tpl) => {
-            const entry = inToday(tpl.id);
-            const isChecked = !!entry;
-            const isCompleted = entry?.completed;
-            return (
-              <label
-                key={tpl.id}
-                className={`flex items-center gap-3 px-4 py-2.5 border-b border-border last:border-0 cursor-pointer hover:bg-muted/40 transition-colors ${
-                  isCompleted ? "opacity-50" : ""
-                }`}
+        <ChevronDown
+          className={`w-4 h-4 text-muted-foreground shrink-0 transition-transform duration-150 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div className="border-t border-[var(--cf-border-subtle)] px-4 py-3 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <CategoryManager />
+            {templates.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  templates
+                    .filter((t) => !inToday(t.id))
+                    .forEach((t) => onToggle(t.id));
+                }}
+                disabled={remaining === 0}
+                className="text-[12px] font-medium text-primary hover:opacity-80 transition-opacity disabled:opacity-35"
               >
-                <input
-                  type="checkbox"
-                  checked={isChecked}
-                  disabled={isCompleted}
-                  onChange={() => onToggle(tpl.id)}
-                  className="w-4 h-4 rounded border-border accent-indigo-500"
-                />
-                <span className="flex-1 text-sm">{tpl.title}</span>
-                <CategoryBadge category={tpl.category} />
-                {isCompleted && (
-                  <span className="text-[11px] text-muted-foreground">completed</span>
-                )}
-              </label>
-            );
-          })
-        )}
-      </div>
+                {remaining > 0 ? `Add all (${remaining})` : "All added"}
+              </button>
+            )}
+          </div>
+
+          {templates.length === 0 ? (
+            <p className="text-[13px] text-muted-foreground py-3 text-center">
+              No flexible templates yet. Create reusable tasks from the Weekly page.
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {templates.map((tpl) => {
+                const entry = inToday(tpl.id);
+                const isChecked = !!entry;
+                const isCompleted = entry?.completed;
+                return (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    disabled={isCompleted}
+                    onClick={() => onToggle(tpl.id)}
+                    className={`inline-flex items-center gap-2 rounded-[10px] border px-3 py-1.5 text-[12px] font-medium transition-colors duration-150 disabled:opacity-50 ${
+                      isChecked
+                        ? "border-[var(--cf-accent-border)] bg-[var(--cf-accent-soft)] text-primary"
+                        : "border-[var(--cf-border-subtle)] bg-[var(--cf-surface-2)] text-foreground hover:border-[var(--cf-border-default)]"
+                    }`}
+                  >
+                    {isChecked && <Check className="w-3 h-3" />}
+                    <span>{tpl.title}</span>
+                    <CategoryBadge category={tpl.category} />
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </section>
   );
 }

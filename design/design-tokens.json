@@ -1,0 +1,99 @@
+{
+  "$schema": "https://chronosflow.design/tokens.schema.json",
+  "meta": {
+    "name": "ChronosFlow Design Tokens",
+    "version": "1.0.0",
+    "direction": "Linear / Arc / Raycast — calm, near-black, hairline borders, single refined violet/indigo accent"
+  },
+  "color": {
+    "dark": {
+      "bg": "#0A0A0B",
+      "surface-1": "#111113",
+      "surface-2": "#17171A",
+      "surface-3": "#1E1E22",
+      "border-subtle": "rgba(255, 255, 255, 0.06)",
+      "border-default": "rgba(255, 255, 255, 0.10)",
+      "border-strong": "rgba(255, 255, 255, 0.16)",
+      "text-primary": "#F4F4F5",
+      "text-secondary": "#A1A1AA",
+      "text-muted": "#71717A",
+      "accent": "#7C6CF6",
+      "accent-hover": "#8E80F8",
+      "accent-soft": "rgba(124, 108, 246, 0.14)",
+      "accent-border": "rgba(124, 108, 246, 0.34)",
+      "success": "#34D399",
+      "warning": "#F59E0B",
+      "conflict": "#F97316",
+      "conflict-soft": "rgba(249, 115, 22, 0.12)",
+      "conflict-border": "rgba(249, 115, 22, 0.34)"
+    },
+    "light": {
+      "bg": "#FAFAFB",
+      "surface-1": "#FFFFFF",
+      "surface-2": "#F4F4F6",
+      "surface-3": "#ECECF0",
+      "border-subtle": "rgba(10, 10, 11, 0.06)",
+      "border-default": "rgba(10, 10, 11, 0.10)",
+      "border-strong": "rgba(10, 10, 11, 0.16)",
+      "text-primary": "#111113",
+      "text-secondary": "#52525B",
+      "text-muted": "#71717A",
+      "accent": "#5B4CE6",
+      "accent-hover": "#4F40D8",
+      "accent-soft": "rgba(91, 76, 230, 0.10)",
+      "accent-border": "rgba(91, 76, 230, 0.28)",
+      "success": "#059669",
+      "warning": "#D97706",
+      "conflict": "#C2410C",
+      "conflict-soft": "rgba(194, 65, 12, 0.08)",
+      "conflict-border": "rgba(194, 65, 12, 0.28)"
+    },
+    "categories-muted": {
+      "work": { "dark": "#7B93B8", "light": "#4C658C" },
+      "health": { "dark": "#6BA38D", "light": "#3E7560" },
+      "learning": { "dark": "#A89074", "light": "#7D664B" },
+      "personal": { "dark": "#9B8AA8", "light": "#6F5E7D" }
+    }
+  },
+  "spacing": {
+    "1": "4px",
+    "2": "8px",
+    "3": "12px",
+    "4": "16px",
+    "5": "20px",
+    "6": "24px",
+    "8": "32px",
+    "10": "40px",
+    "12": "48px"
+  },
+  "radius": {
+    "control": "10px",
+    "card": "12px",
+    "card-lg": "16px",
+    "pill": "9999px"
+  },
+  "typography": {
+    "font-latin": "Inter, ui-sans-serif, system-ui, sans-serif",
+    "font-persian": "Vazirmatn, ui-sans-serif, system-ui, sans-serif",
+    "scale": {
+      "page-title": { "size": "24px", "lineHeight": "32px", "weight": 600, "tracking": "-0.02em" },
+      "section-title": { "size": "13px", "lineHeight": "20px", "weight": 500, "tracking": "0" },
+      "hero-task": { "size": "15px", "lineHeight": "22px", "weight": 500 },
+      "body": { "size": "14px", "lineHeight": "20px", "weight": 400 },
+      "meta": { "size": "12px", "lineHeight": "16px", "weight": 400, "fontVariantNumeric": "tabular-nums" }
+    }
+  },
+  "motion": {
+    "duration-fast": "150ms",
+    "duration-base": "180ms",
+    "duration-check": "200ms",
+    "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+    "reduced-motion": "respect @media (prefers-reduced-motion: reduce)"
+  },
+  "window": {
+    "electron-titlebar-height": "36px",
+    "sidebar-width": "220px",
+    "mobile-breakpoint": "768px",
+    "bottom-nav-height": "60px"
+  }
+}

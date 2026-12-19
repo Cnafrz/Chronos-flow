@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { useAnalyticsData } from "@/hooks/useAnalyticsData";
-import { LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from "recharts";
+import { BarChart, Bar, XAxis, Tooltip, ResponsiveContainer } from "recharts";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 
@@ -46,16 +46,16 @@ export default function AnalyticsView() {
 
   return (
     <div className="pb-20">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
+      <div className="flex flex-wrap items-end justify-between mb-6 gap-4">
         <div>
-          <h1 className="text-3xl font-semibold">Dashboard</h1>
-          <p className="text-muted-foreground mt-1">Data-driven productivity insights</p>
+          <p className="text-[11px] font-semibold tracking-[0.08em] text-[var(--cf-mint)]">FOCUS &amp; HABITS</p>
+          <h1 className="text-[28px] font-semibold tracking-tight text-foreground mt-1">Dashboard</h1>
         </div>
         <div className="flex items-center gap-2">
-          <select 
-            value={dateRange} 
-            onChange={e => setDateRange(e.target.value)}
-            className="text-sm bg-muted/50 border border-border rounded-md px-3 py-1.5 outline-none focus:border-indigo-400"
+          <select
+            value={dateRange}
+            onChange={(e) => setDateRange(e.target.value)}
+            className="text-[13px] bg-[var(--cf-surface-1)] border border-[var(--cf-border-default)] rounded-full px-3.5 py-1.5 outline-none focus:border-[var(--cf-mint-border)]"
           >
             <option value="today">Today</option>
             <option value="this-week">This Week</option>
@@ -63,8 +63,8 @@ export default function AnalyticsView() {
             <option value="last-month">Last Month</option>
             <option value="this-year">This Year</option>
           </select>
-          <button onClick={exportCSV} className="text-sm px-3 py-1.5 rounded-md border border-border hover:bg-muted/50">CSV</button>
-          <button onClick={exportPDF} className="text-sm px-3 py-1.5 rounded-md border border-border hover:bg-muted/50">PDF</button>
+          <button onClick={exportCSV} className="text-[13px] px-3.5 py-1.5 rounded-full border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] hover:bg-[var(--cf-surface-2)] transition-colors">CSV</button>
+          <button onClick={exportPDF} className="text-[13px] px-3.5 py-1.5 rounded-full border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] hover:bg-[var(--cf-surface-2)] transition-colors">PDF</button>
         </div>
       </div>
 
@@ -74,9 +74,9 @@ export default function AnalyticsView() {
         {data.insights.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {data.insights.map((insight, idx) => (
-              <div key={idx} className="rounded-xl border border-border bg-card p-4 flex items-start gap-3">
-                <div className="w-2 h-2 rounded-full mt-1.5 bg-indigo-500 shrink-0" />
-                <p className="text-sm text-muted-foreground leading-relaxed">{insight}</p>
+              <div key={idx} className="rounded-[14px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-4 flex items-start gap-3">
+                <div className="w-2 h-2 rounded-full mt-1.5 bg-[var(--cf-mint)] shrink-0" />
+                <p className="text-[13px] text-muted-foreground leading-relaxed">{insight}</p>
               </div>
             ))}
           </div>
@@ -84,8 +84,8 @@ export default function AnalyticsView() {
 
         {/* WEEKLY REVIEW */}
         {dateRange === "this-week" && (
-          <div className="rounded-2xl border border-border bg-card p-5 bg-indigo-500/10">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-indigo-400 mb-4">Weekly Review</h2>
+          <div className="rounded-[16px] border border-[var(--cf-mint-border)] bg-[var(--cf-mint-soft)] p-5">
+            <h2 className="text-[11px] font-semibold tracking-[0.06em] text-[var(--cf-mint)] mb-4">WEEKLY REVIEW</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <p className="text-sm text-muted-foreground">Best Category</p>

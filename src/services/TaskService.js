@@ -1,192 +1,158 @@
-import { db, serverTimestamp } from "../db/firebase.js";
-import { collection, doc, setDoc, updateDoc, deleteDoc, query, where, onSnapshot, orderBy } from "firebase/firestore";
+import { apiRequest } from "./apiClient";
+import { SyncService } from "./SyncService";
 import toast from "react-hot-toast";
 
+const COLLECTION_TO_ENTITY = {
+  tasks: "tasks",
+  templates: "templates",
+  categories: "categories",
+  calendarEvents: "calendar_events",
+  goals: "goals",
+  notebooks: "notebooks",
+  notes: "notes",
+};
+
+export function mapFromServer(entity, row) {
+  if (!row) return row;
+  const base = { ...row };
+  if (entity === "tasks") {
+    return {
+      ...base,
+      startTime: row.start_time ?? row.startTime ?? null,
+      endTime: row.end_time ?? row.endTime ?? null,
+      weeklyTaskId: row.weekly_task_id ?? row.weeklyTaskId ?? null,
+      templateId: row.template_id ?? row.templateId ?? null,
+    };
+  }
+  if (entity === "calendar_events") {
+    return {
+      ...base,
+      startTime: row.start_time ?? row.startTime ?? null,
+      endTime: row.end_time ?? row.endTime ?? null,
+      allDay: row.all_day ?? row.allDay ?? false,
+    };
+  }
+  if (entity === "goals") {
+    return {
+      ...base,
+      targetDate: row.target_date ?? row.targetDate ?? null,
+    };
+  }
+  if (entity === "notes") {
+    return {
+      ...base,
+      notebookId: row.notebook_id ?? row.notebookId ?? null,
+    };
+  }
+  return base;
+}
+
 export class TaskService {
-  static subscribeToCollection(collectionName, uid, callback) {
-    const q = query(collection(db, collectionName), where("owner_id", "==", uid));
-    return onSnapshot(q, (snapshot) => callback(snapshot.docs.map((item) => ({ id: item.id, ...item.data() }))), (error) => {
-      console.error(`Error subscribing to ${collectionName}:`, error);
-    });
+  static async pullAll(uid) {
+    try {
+      const { snapshot } = await SyncService.flushAndPull(uid);
+      if (!snapshot) return null;
+      return {
+        tasks: (snapshot.tasks || []).filter((r) => !r.deleted_at).map((r) => mapFromServer("tasks", r)),
+        templates: (snapshot.templates || []).filter((r) => !r.deleted_at),
+        categories: (snapshot.categories || []).filter((r) => !r.deleted_at).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
+        calendarEvents: (snapshot.calendar_events || []).filter((r) => !r.deleted_at).map((r) => mapFromServer("calendar_events", r)),
+        goals: (snapshot.goals || []).filter((r) => !r.deleted_at).map((r) => mapFromServer("goals", r)),
+        notebooks: (snapshot.notebooks || []).filter((r) => !r.deleted_at),
+        notes: (snapshot.notes || []).filter((r) => !r.deleted_at).map((r) => mapFromServer("notes", r)),
+      };
+    } catch (error) {
+      console.error("Sync pull error:", error);
+      const cached = await SyncService.loadSnapshot(uid);
+      if (cached) {
+        return {
+          tasks: (cached.tasks || []).filter((r) => !r.deleted_at).map((r) => mapFromServer("tasks", r)),
+          templates: (cached.templates || []).filter((r) => !r.deleted_at),
+          categories: (cached.categories || []).filter((r) => !r.deleted_at),
+          calendarEvents: (cached.calendar_events || []).filter((r) => !r.deleted_at).map((r) => mapFromServer("calendar_events", r)),
+          goals: (cached.goals || []).filter((r) => !r.deleted_at).map((r) => mapFromServer("goals", r)),
+          notebooks: (cached.notebooks || []).filter((r) => !r.deleted_at),
+          notes: (cached.notes || []).filter((r) => !r.deleted_at).map((r) => mapFromServer("notes", r)),
+        };
+      }
+      return null;
+    }
+  }
+
+  static async _upsert(entity, id, data) {
+    await SyncService.enqueueMutation({ entity, operation: "upsert", id, data });
+    if (typeof navigator === "undefined" || navigator.onLine) {
+      try {
+        await apiRequest(`/entities/${entity}/${id}`, { method: "PUT", body: data });
+        // Clear from queue if direct write succeeded
+        await SyncService.flushAndPull(data.owner_id || "current").catch(() => {});
+      } catch (error) {
+        if (!error.status) {
+          // Network error — stays queued in IndexedDB for next online flush
+          return;
+        }
+        console.error(`Error saving ${entity}:`, error);
+        toast.error("Could not save your changes");
+      }
+    }
+  }
+
+  static async _delete(entity, id) {
+    await SyncService.enqueueMutation({ entity, operation: "delete", id, data: {} });
+    if (typeof navigator === "undefined" || navigator.onLine) {
+      try {
+        await apiRequest(`/entities/${entity}/${id}`, { method: "DELETE" });
+      } catch (error) {
+        if (!error.status) return;
+        console.error(`Error deleting ${entity}:`, error);
+        toast.error("Could not delete this item");
+      }
+    }
   }
 
   static async saveDocument(collectionName, item) {
-    try {
-      await setDoc(doc(db, collectionName, item.id), {
-        ...item,
-        createdAt: item.createdAt || serverTimestamp(),
-        updatedAt: serverTimestamp(),
-        createdBy: item.owner_id
-      }, { merge: true });
-    } catch (error) {
-      console.error(`Error saving ${collectionName}:`, error);
-      toast.error("Could not save your changes");
-    }
+    const entity = COLLECTION_TO_ENTITY[collectionName] || collectionName;
+    return this._upsert(entity, item.id, item);
   }
 
   static async deleteDocument(collectionName, id) {
-    try {
-      await deleteDoc(doc(db, collectionName, id));
-    } catch (error) {
-      console.error(`Error deleting ${collectionName}:`, error);
-      toast.error("Could not delete this item");
-    }
-  }
-  /**
-   * Subscribe to a user's tasks. Triggers callback on any change (cache or server).
-   */
-  static subscribeToTasks(uid, callback) {
-    const q = query(collection(db, "tasks"), where("owner_id", "==", uid));
-    
-    // onSnapshot automatically returns local cache first, then syncs with server.
-    return onSnapshot(q, (snapshot) => {
-      const tasks = [];
-      snapshot.forEach((doc) => tasks.push({ id: doc.id, ...doc.data() }));
-      callback(tasks);
-    }, (error) => {
-      console.error("Error subscribing to tasks:", error);
-      toast.error("Failed to load tasks");
-    });
+    const entity = COLLECTION_TO_ENTITY[collectionName] || collectionName;
+    return this._delete(entity, id);
   }
 
-  static subscribeToTemplates(uid, callback) {
-    const q = query(collection(db, "templates"), where("owner_id", "==", uid));
-    return onSnapshot(q, (snapshot) => {
-      const templates = [];
-      snapshot.forEach((doc) => templates.push({ id: doc.id, ...doc.data() }));
-      callback(templates);
-    }, (error) => {
-      console.error("Error subscribing to templates:", error);
-    });
-  }
-
-  static subscribeToCategories(uid, callback) {
-    const q = query(collection(db, "categories"), where("owner_id", "==", uid), orderBy("order", "asc"));
-    return onSnapshot(q, (snapshot) => {
-      const categories = [];
-      snapshot.forEach((doc) => categories.push({ id: doc.id, ...doc.data() }));
-      callback(categories);
-    }, (error) => {
-      console.error("Error subscribing to categories:", error);
-    });
-  }
-
-  /**
-   * Syncs a single task to Firestore. Works offline natively.
-   */
   static async saveTask(task) {
-    try {
-      const taskRef = doc(db, "tasks", task.id);
-      await setDoc(taskRef, {
-        ...task,
-        createdAt: task.createdAt || serverTimestamp(),
-        updatedAt: serverTimestamp(),
-        createdBy: task.owner_id
-      }, { merge: true });
-    } catch (error) {
-      console.error("Error saving task:", error);
-      toast.error("Failed to save task");
-    }
+    return this._upsert("tasks", task.id, task);
   }
 
   static async updateTask(taskId, updates) {
-    try {
-      const taskRef = doc(db, "tasks", taskId);
-      await setDoc(taskRef, {
-        ...updates,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-    } catch (error) {
-      console.error("Error updating task:", error);
-      toast.error("Failed to update task");
-    }
+    return this._upsert("tasks", taskId, updates);
   }
 
   static async deleteTask(taskId) {
-    try {
-      const taskRef = doc(db, "tasks", taskId);
-      await deleteDoc(taskRef);
-    } catch (error) {
-      console.error("Error deleting task:", error);
-      toast.error("Failed to delete task");
-    }
+    return this._delete("tasks", taskId);
   }
 
-  // ---- Categories ----
   static async saveCategory(category) {
-    try {
-      const catRef = doc(db, "categories", category.id);
-      await setDoc(catRef, {
-        ...category,
-        createdAt: category.createdAt || serverTimestamp(),
-        updatedAt: serverTimestamp(),
-        createdBy: category.owner_id
-      }, { merge: true });
-    } catch (error) {
-      console.error("Error saving category:", error);
-      toast.error("Failed to save category");
-    }
+    return this._upsert("categories", category.id, category);
   }
 
   static async updateCategory(categoryId, updates) {
-    try {
-      const catRef = doc(db, "categories", categoryId);
-      await updateDoc(catRef, {
-        ...updates,
-        updatedAt: serverTimestamp()
-      });
-    } catch (error) {
-      console.error("Error updating category:", error);
-      toast.error("Failed to update category");
-    }
+    return this._upsert("categories", categoryId, updates);
   }
 
   static async deleteCategory(categoryId) {
-    try {
-      const catRef = doc(db, "categories", categoryId);
-      await deleteDoc(catRef);
-    } catch (error) {
-      console.error("Error deleting category:", error);
-      toast.error("Failed to delete category");
-    }
+    return this._delete("categories", categoryId);
   }
 
-  // ---- Templates ----
   static async saveTemplate(template) {
-    try {
-      const tplRef = doc(db, "templates", template.id);
-      await setDoc(tplRef, {
-        ...template,
-        createdAt: template.createdAt || serverTimestamp(),
-        updatedAt: serverTimestamp(),
-        createdBy: template.owner_id
-      }, { merge: true });
-    } catch (error) {
-      console.error("Error saving template:", error);
-      toast.error("Failed to save template");
-    }
+    return this._upsert("templates", template.id, template);
   }
 
   static async updateTemplate(templateId, updates) {
-    try {
-      const tplRef = doc(db, "templates", templateId);
-      await updateDoc(tplRef, {
-        ...updates,
-        updatedAt: serverTimestamp()
-      });
-    } catch (error) {
-      console.error("Error updating template:", error);
-      toast.error("Failed to update template");
-    }
+    return this._upsert("templates", templateId, updates);
   }
 
   static async deleteTemplate(templateId) {
-    try {
-      const tplRef = doc(db, "templates", templateId);
-      await deleteDoc(tplRef);
-    } catch (error) {
-      console.error("Error deleting template:", error);
-      toast.error("Failed to delete template");
-    }
+    return this._delete("templates", templateId);
   }
 }

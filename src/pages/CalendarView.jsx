@@ -64,15 +64,24 @@ export default function CalendarView() {
     document.body.removeChild(link);
   };
 
-  return <div>
-    <div className="flex items-center justify-between mb-6"><div><h1 className="text-3xl font-semibold">Calendar</h1><p className="text-muted-foreground mt-1">Plan important one-time events.</p></div><div className="flex items-center gap-2"><button onClick={exportICS} className="inline-flex items-center gap-2 rounded-lg border border-border bg-transparent px-3 py-2 text-sm">Export ICS</button><button onClick={() => setForm(initialForm(selectedDate))} className="inline-flex items-center gap-2 rounded-lg bg-primary text-primary-foreground px-3 py-2 text-sm"><Plus className="w-4 h-4" />Event</button></div></div>
-    <div className="rounded-2xl border bg-card overflow-hidden">
-      <div className="flex items-center justify-between p-4 border-b">
-        <button type="button" onClick={() => setMonth(prevMonth(month, system))} className="p-1.5 rounded-lg hover:bg-muted transition-colors"><ChevronLeft className="w-5 h-5" /></button>
-        <h2 className="font-semibold text-base sm:text-lg">{calendarMonthLabel(month, system)}</h2>
-        <button type="button" onClick={() => setMonth(nextMonth(month, system))} className="p-1.5 rounded-lg hover:bg-muted transition-colors"><ChevronRight className="w-5 h-5" /></button>
+  return <div className="space-y-5">
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p className="text-[11px] font-semibold tracking-[0.08em] text-[var(--cf-mint)]">SOLAR HIJRI · JALALI</p>
+        <h1 className="text-[28px] font-semibold tracking-tight text-foreground mt-1">Calendar</h1>
       </div>
-      <div className="grid grid-cols-7 border-b">
+      <div className="flex items-center gap-2">
+        <button onClick={exportICS} className="inline-flex items-center gap-2 rounded-full border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] px-3.5 py-2 text-[13px] font-medium text-foreground hover:bg-[var(--cf-surface-2)] transition-colors">Export ICS</button>
+        <button onClick={() => setForm(initialForm(selectedDate))} className="inline-flex items-center gap-1.5 rounded-full bg-[var(--cf-mint)] text-[var(--cf-mint-ink)] px-4 py-2 text-[13px] font-semibold hover:opacity-90 transition-opacity"><Plus className="w-4 h-4" />Event</button>
+      </div>
+    </div>
+    <div className="rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] overflow-hidden">
+      <div className="flex items-center justify-between p-4 border-b border-[var(--cf-border-subtle)]">
+        <button type="button" onClick={() => setMonth(prevMonth(month, system))} className="p-1.5 rounded-[10px] hover:bg-[var(--cf-surface-2)] transition-colors"><ChevronLeft className="w-5 h-5" /></button>
+        <h2 className="font-semibold text-base sm:text-lg">{calendarMonthLabel(month, system)}</h2>
+        <button type="button" onClick={() => setMonth(nextMonth(month, system))} className="p-1.5 rounded-[10px] hover:bg-[var(--cf-surface-2)] transition-colors"><ChevronRight className="w-5 h-5" /></button>
+      </div>
+      <div className="grid grid-cols-7 border-b border-[var(--cf-border-subtle)]">
         {getWeekdayNames(system).map((day) => <div key={day} className="py-2 text-center text-xs text-muted-foreground font-medium">{day}</div>)}
       </div>
       <div className="grid grid-cols-7">
@@ -85,9 +94,9 @@ export default function CalendarView() {
               key={key}
               type="button"
               onClick={() => setSelectedDate(day)}
-              className={`min-h-20 sm:min-h-24 text-left p-1.5 border-r border-b hover:bg-muted/60 transition-colors ${
+              className={`min-h-20 sm:min-h-24 text-start p-1.5 border-e border-b border-[var(--cf-border-subtle)] hover:bg-[var(--cf-surface-2)] transition-colors ${
                 !inCurrentMonth ? "opacity-35" : ""
-              } ${key === selectedKey ? "bg-indigo-50 dark:bg-indigo-950/30 ring-1 ring-inset ring-indigo-500/50" : ""}`}
+              } ${key === selectedKey ? "bg-[var(--cf-mint-soft)] ring-1 ring-inset ring-[var(--cf-mint)]" : ""}`}
             >
               <span className="text-xs font-medium">{formatDayNumber(day, system)}</span>
               {events.slice(0, 2).map((event) => (

@@ -12,24 +12,32 @@ const ChecklistRow = memo(forwardRef(function ChecklistRow(
     <motion.div
       ref={ref}
       layout
-      initial={{ opacity: 0, y: 6 }}
+      initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
+      transition={{ duration: 0.16 }}
       {...draggableProps}
-      className={`group flex items-center gap-2.5 rounded-xl border border-border bg-card px-3 py-2.5 transition-colors ${
-        item.pinned ? "ring-1 ring-indigo-300 dark:ring-indigo-800" : ""
-      } ${item.completed ? "opacity-55" : "hover:border-foreground/20"}`}
+      className={`group flex items-center gap-3 rounded-[12px] border px-3.5 py-3 transition-colors duration-150 ${
+        item.pinned
+          ? "border-[var(--cf-mint-border)] bg-[var(--cf-surface-2)]"
+          : "border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] hover:border-[var(--cf-border-strong)]"
+      } ${item.completed ? "opacity-55" : ""}`}
     >
       <span
         {...dragHandleProps}
-        className="cursor-grab text-muted-foreground/30 hover:text-muted-foreground touch-none"
+        className="cursor-grab text-muted-foreground/35 hover:text-muted-foreground touch-none shrink-0"
       >
         <GripVertical className="w-4 h-4" />
       </span>
+
       <button
+        type="button"
         onClick={() => onToggle(item.id)}
-        className={`relative shrink-0 w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all cursor-pointer ${
-          item.completed ? "bg-indigo-500 border-indigo-500" : "border-border hover:border-indigo-400"
+        aria-label={item.completed ? `Mark ${item.title} incomplete` : `Complete ${item.title}`}
+        className={`relative shrink-0 w-[18px] h-[18px] rounded-full border-[1.5px] flex items-center justify-center transition-all duration-180 cursor-pointer ${
+          item.completed
+            ? "bg-[var(--cf-mint)] border-[var(--cf-mint)] scale-105"
+            : "border-[var(--cf-border-strong)] hover:border-[var(--cf-mint)]"
         }`}
       >
         <AnimatePresence>
@@ -38,69 +46,72 @@ const ChecklistRow = memo(forwardRef(function ChecklistRow(
               initial={{ scale: 0, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 300, damping: 20 }}
+              transition={{ type: "spring", stiffness: 380, damping: 24 }}
             >
-              <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />
+              <Check className="w-2.5 h-2.5 text-[var(--cf-mint-ink)]" strokeWidth={3} />
             </motion.div>
           )}
         </AnimatePresence>
-        <AnimatePresence>
-          {item.completed && (
-            <motion.div
-              className="absolute inset-0 rounded-md border border-indigo-500"
-              initial={{ scale: 1, opacity: 1 }}
-              animate={{ scale: 2.5, opacity: 0 }}
-              transition={{ duration: 0.4, ease: "easeOut" }}
-            />
-          )}
-        </AnimatePresence>
       </button>
+
       <div className="flex-1 min-w-0 flex items-center gap-2">
-        <span className={`text-sm truncate ${item.completed ? "line-through text-muted-foreground" : ""}`}>
+        <span
+          className={`text-[14px] font-medium truncate ${
+            item.completed ? "line-through text-muted-foreground" : "text-foreground"
+          }`}
+        >
           {item.title}
         </span>
         <CategoryBadge category={item.category} />
       </div>
-      {item.startTime && (
-        <span className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
-          <Clock className="w-3 h-3" />
-          {fmt(item.startTime)}{item.endTime ? `–${fmt(item.endTime)}` : ""}
-        </span>
-      )}
-      {item.duration && (
-        <span className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
-          <Timer className="w-3 h-3" />
-          {formatDuration(item.duration)}
-        </span>
-      )}
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onPin(item.id);
-        }}
-        className={`p-1.5 rounded-lg transition-colors touch-manipulation cursor-pointer ${
-          item.pinned
-            ? "text-indigo-500"
-            : "text-muted-foreground/40 hover:text-foreground opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
-        }`}
-        aria-label={item.pinned ? "Remove from Today's Focus" : "Add to Today's Focus"}
-      >
-        <Target className="w-4 h-4" fill={item.pinned ? "currentColor" : "none"} />
-      </button>
-      {(item.source === "quick_capture" || item.source === "flexible" || (item.type === "instance" && !item.weeklyTaskId && !String(item.id).startsWith("calendar-"))) && (
+
+      <div className="flex items-center gap-2.5 shrink-0">
+        {item.startTime && (
+          <span dir="ltr" className="hidden sm:inline-flex items-center gap-1 text-[12px] text-muted-foreground tabular-nums">
+            <Clock className="w-3 h-3" />
+            {fmt(item.startTime)}{item.endTime ? `–${fmt(item.endTime)}` : ""}
+          </span>
+        )}
+        {item.duration && (
+          <span dir="ltr" className="inline-flex items-center gap-1 text-[12px] text-muted-foreground tabular-nums">
+            <Timer className="w-3 h-3" />
+            {formatDuration(item.duration)}
+          </span>
+        )}
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
-            onRemove(item.id);
+            onPin(item.id);
           }}
-          className="p-1.5 rounded-lg text-muted-foreground/40 hover:text-destructive hover:bg-destructive/10 transition-colors opacity-100 sm:opacity-0 sm:group-hover:opacity-100 touch-manipulation cursor-pointer"
-          aria-label="Remove task"
+          className={`p-1.5 rounded-[8px] transition-colors duration-150 touch-manipulation cursor-pointer ${
+            item.pinned
+              ? "text-[var(--cf-mint)] bg-[var(--cf-mint-soft)] ring-1 ring-[var(--cf-mint-border)]"
+              : "text-muted-foreground/45 hover:text-foreground hover:bg-[var(--cf-surface-3)] opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+          }`}
+          aria-label={item.pinned ? "Remove from Today's Focus" : "Add to Today's Focus"}
         >
-          <X className="w-4 h-4" />
+          <Target className="w-3.5 h-3.5" />
         </button>
-      )}
+        {(item.source === "quick_capture" ||
+          item.source === "flexible" ||
+          item.source === "ai" ||
+          (item.type === "instance" &&
+            !item.weeklyTaskId &&
+            !String(item.id).startsWith("calendar-"))) && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onRemove(item.id);
+            }}
+            className="p-1.5 rounded-[8px] text-muted-foreground/45 hover:text-destructive hover:bg-destructive/10 transition-colors duration-150 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 touch-manipulation cursor-pointer"
+            aria-label="Remove task"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
     </motion.div>
   );
 }));

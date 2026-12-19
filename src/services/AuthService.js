@@ -1,75 +1,141 @@
-import { auth, db, serverTimestamp } from "../db/firebase.js";
-import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "firebase/auth";
-import { doc, getDoc, setDoc } from "firebase/firestore";
-import { MigrationService } from "./MigrationService.js";
+import { apiRequest, tokenStorage } from "./apiClient";
+
+function normalizeUser(apiUser) {
+  if (!apiUser) return null;
+  return {
+    ...apiUser,
+    uid: apiUser.id,
+    displayName: apiUser.display_name,
+    profilePicture: apiUser.profile_picture,
+    timeZone: apiUser.time_zone,
+    preferredLanguage: apiUser.preferred_language,
+    themePreference: apiUser.theme_preference,
+  };
+}
 
 export class AuthService {
-  /**
-   * Initializes auth listener.
-   * Does NOT auto-sign-in anonymously — authentication is required.
-   */
-  static initializeAuth(onAuthChange) {
-    return onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        // Ensure user document exists in Firestore
-        const userRef = doc(db, "users", user.uid);
-        try {
-          const snap = await getDoc(userRef);
-          if (!snap.exists()) {
-            const defaultProfile = {
-              displayName: user.displayName || user.email?.split('@')[0] || "User",
-              email: user.email || "",
-              profilePicture: "",
-              timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-              preferredLanguage: navigator.language || "en-US",
-              themePreference: "system",
-              createdAt: serverTimestamp(),
-              updatedAt: serverTimestamp(),
-              createdBy: user.uid
-            };
-            const defaultSettings = {
-              notificationPreferences: {
-                desktop: true,
-                mobile: true,
-                email: false
-              },
-              reminderDefaultTime: 30,
-              defaultCategories: ["personal", "work", "health"],
-              defaultFocusBehavior: "manual",
-              backgroundAnimationPreference: "subtle",
-              calendarSystem: "jalali"
-            };
-            
-            await setDoc(userRef, {
-              ...defaultProfile,
-              settings: defaultSettings,
-              history: {},
-              partner_id: null
-            });
-          }
-          // Trigger migration if coming from local storage
-          await MigrationService.migrateLocalData(user.uid);
-        } catch (e) {
-          console.error("Error ensuring user profile:", e);
-        }
-        onAuthChange(user);
-      } else {
-        // No user signed in — do NOT auto-sign-in anonymously.
-        // The AuthContext will show the login screen.
-        onAuthChange(null);
+  static _listeners = new Set();
+
+  static _notify(user) {
+    AuthService._listeners.forEach((cb) => {
+      try {
+        cb(user);
+      } catch (e) {
+        console.error("Auth listener error:", e);
       }
     });
   }
 
-  static async login(email, password) {
-    return signInWithEmailAndPassword(auth, email, password);
+  static initializeAuth(onAuthChange) {
+    AuthService._listeners.add(onAuthChange);
+    (async () => {
+      if (!tokenStorage.getAccess() && !tokenStorage.getRefresh()) {
+        onAuthChange(null);
+        return;
+      }
+      try {
+        const me = await apiRequest("/auth/me");
+        onAuthChange(normalizeUser(me));
+      } catch (err) {
+        if (err.status === 401) {
+          tokenStorage.clear();
+          onAuthChange(null);
+        } else {
+          // Offline fallback: decode JWT sub if available
+          onAuthChange(this._getCachedOfflineUser());
+        }
+      }
+    })();
+
+    return () => {
+      AuthService._listeners.delete(onAuthChange);
+    };
   }
 
-  static async register(email, password) {
-    return createUserWithEmailAndPassword(auth, email, password);
+  static _getCachedOfflineUser() {
+    try {
+      const raw = localStorage.getItem("cf_cached_user");
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  static _cacheUser(user) {
+    if (user) {
+      localStorage.setItem("cf_cached_user", JSON.stringify(user));
+    } else {
+      localStorage.removeItem("cf_cached_user");
+    }
+  }
+
+  static async login(email, password) {
+    const res = await apiRequest("/auth/login", {
+      method: "POST",
+      body: { email, password },
+      skipAuth: true,
+    });
+    tokenStorage.setTokens(res.access_token, res.refresh_token);
+    const user = normalizeUser(res.user);
+    this._cacheUser(user);
+    this._notify(user);
+    return user;
+  }
+
+  static async register(email, password, displayName = null) {
+    const res = await apiRequest("/auth/register", {
+      method: "POST",
+      body: {
+        email,
+        password,
+        display_name: displayName,
+        time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        preferred_language: navigator.language || "fa-IR",
+      },
+      skipAuth: true,
+    });
+    tokenStorage.setTokens(res.access_token, res.refresh_token);
+    const user = normalizeUser(res.user);
+    this._cacheUser(user);
+    this._notify(user);
+    return user;
+  }
+
+  static async resetPassword(email) {
+    return apiRequest("/auth/forgot-password", {
+      method: "POST",
+      body: { email },
+      skipAuth: true,
+    });
+  }
+
+  static async updateProfile(updates) {
+    const payload = {
+      ...(updates.displayName !== undefined ? { display_name: updates.displayName } : {}),
+      ...(updates.display_name !== undefined ? { display_name: updates.display_name } : {}),
+      ...(updates.profilePicture !== undefined ? { profile_picture: updates.profilePicture } : {}),
+      ...(updates.timeZone !== undefined ? { time_zone: updates.timeZone } : {}),
+      ...(updates.preferredLanguage !== undefined ? { preferred_language: updates.preferredLanguage } : {}),
+      ...(updates.themePreference !== undefined ? { theme_preference: updates.themePreference } : {}),
+      ...(updates.settings !== undefined ? { settings: updates.settings } : {}),
+    };
+    const updated = await apiRequest("/auth/me", { method: "PATCH", body: payload });
+    const user = normalizeUser(updated);
+    this._cacheUser(user);
+    this._notify(user);
+    return user;
+  }
+
+  static async getMe() {
+    const me = await apiRequest("/auth/me");
+    const user = normalizeUser(me);
+    this._cacheUser(user);
+    return user;
   }
 
   static async logout() {
-    return signOut(auth);
+    tokenStorage.clear();
+    this._cacheUser(null);
+    this._notify(null);
   }
 }

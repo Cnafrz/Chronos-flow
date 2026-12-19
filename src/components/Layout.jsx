@@ -1,17 +1,39 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { BarChart3, CalendarDays, CalendarRange, Heart, Home, LogOut, Menu, Moon, NotebookPen, Settings, Sun, Target } from "lucide-react";
+import {
+  BarChart3,
+  CalendarDays,
+  CalendarRange,
+  Heart,
+  Home,
+  LogOut,
+  Menu,
+  Moon,
+  NotebookPen,
+  Settings,
+  Sun,
+  Target,
+} from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/lib/AuthContext";
-import { formatCalendarDate, calendarSystem } from "@/lib/calendar";
 import { useAppStore } from "@/store/useAppStore";
-import AnimatedBackground from "@/components/AnimatedBackground";
 import NotificationPermissionBanner from "@/components/NotificationPermissionBanner";
 
-const primary = [["/", "Home", Home], ["/calendar", "Calendar", CalendarDays], ["/goals", "Goals", Target]];
-const more = [["/weekly", "Weekly", CalendarRange], ["/notes", "Notes", NotebookPen], ["/partner", "Partner", Heart], ["/analytics", "Analytics", BarChart3], ["/settings", "Settings", Settings]];
+const primary = [
+  ["/", "Home", Home],
+  ["/calendar", "Calendar", CalendarDays],
+  ["/goals", "Goals", Target],
+];
 
-function Item({ item, mobile = false, onNavigate }) {
+const more = [
+  ["/weekly", "Weekly", CalendarRange],
+  ["/notes", "Notes", NotebookPen],
+  ["/partner", "Partner", Heart],
+  ["/analytics", "Analytics", BarChart3],
+  ["/settings", "Settings", Settings],
+];
+
+function NavItem({ item, mobile = false, onNavigate }) {
   const [to, label, Icon] = item;
   return (
     <NavLink
@@ -19,115 +41,228 @@ function Item({ item, mobile = false, onNavigate }) {
       end={to === "/"}
       onClick={onNavigate}
       className={({ isActive }) =>
-        `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${isActive ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"} ${mobile ? "flex-col gap-1 px-2 py-1 text-[10px]" : ""}`
+        [
+          "flex items-center transition-colors duration-150",
+          mobile
+            ? "flex-col gap-1 rounded-[10px] px-2.5 py-1.5 text-[11px] font-medium"
+            : "gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium",
+          isActive
+            ? "bg-[var(--cf-mint)] text-[var(--cf-mint-ink)] font-semibold"
+            : "text-muted-foreground hover:bg-[var(--cf-surface-2)] hover:text-foreground",
+        ].join(" ")
       }
     >
-      <Icon className="w-4 h-4" />
+      <Icon className="w-4 h-4 shrink-0" />
       <span>{label}</span>
     </NavLink>
   );
 }
 
+function getInitials(name, email) {
+  const src = (name || email || "U").trim();
+  const parts = src.split(/\s+/);
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  return src.slice(0, 2).toUpperCase();
+}
+
 export default function Layout() {
-  const { theme, toggle } = useTheme();
-  const { logout } = useAuth();
-  const { userProfile } = useAppStore();
+  const { appliedTheme, setTheme } = useTheme();
+  const toggleDarkLight = () => setTheme(appliedTheme === "dark" ? "light" : "dark");
+  const { logout, user } = useAuth();
+  const { userProfile, subscriptionStatus } = useAppStore();
   const [moreOpen, setMoreOpen] = useState(false);
   const navigate = useNavigate();
 
-  // Electron deep-link: main process sends "navigate" IPC after notification click
+  // Cmd/Ctrl + D toggles theme (matches Stitch sidebar badge)
   useEffect(() => {
-    const handler = (_event, route) => { if (route) navigate(route); };
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "d") {
+        e.preventDefault();
+        toggleDarkLight();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [appliedTheme]);
+
+  useEffect(() => {
+    const handler = (e) => {
+      if (e?.detail) navigate(e.detail);
+    };
     if (window.electronApp) {
-      // Listen via ipcRenderer if available (set up in preload)
-      // Since contextBridge doesn't expose ipcRenderer directly, we use a custom event
-      // that the preload can emit via window.dispatchEvent
-      window.addEventListener("electron-navigate", (e) => navigate(e.detail));
+      window.addEventListener("electron-navigate", handler);
     }
     return () => window.removeEventListener("electron-navigate", handler);
   }, [navigate]);
 
-  const signOut = () => { if (window.confirm("Log out of ChronosFlow?")) logout(); };
-  const date = formatCalendarDate(new Date(), calendarSystem(userProfile?.settings));
+  const signOut = (e) => {
+    e?.stopPropagation();
+    if (window.confirm("Log out of ChronosFlow?")) logout();
+  };
 
-  // Single handler that closes the More sheet then lets navigation proceed normally
+  const displayName = userProfile?.displayName || user?.displayName || user?.email?.split("@")[0] || "User";
+  const initials = getInitials(displayName, user?.email);
+  const subLabel = subscriptionStatus
+    ? `${subscriptionStatus.status === "trial" ? "Demo" : subscriptionStatus.plan} · ${subscriptionStatus.days_remaining}d left`
+    : "Demo";
+
   const closeSheet = () => setMoreOpen(false);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <AnimatedBackground />
+      {/* Desktop Sidebar — Stitch Charcoal */}
+      <aside
+        className="fixed inset-y-0 start-0 z-30 hidden w-[224px] border-e border-[var(--cf-border-subtle)] bg-[var(--cf-sidebar)] lg:flex lg:flex-col"
+        style={{
+          paddingTop: "max(1rem, env(safe-area-inset-top))",
+          paddingInline: "0.75rem",
+          paddingBottom: "0.875rem",
+        }}
+      >
+        {/* Brand */}
+        <div className="flex items-center gap-2.5 px-2 pt-1 pb-6">
+          <div className="flex h-7 w-7 items-center justify-center rounded-[8px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-2)] text-[13px] font-bold text-foreground">
+            C
+          </div>
+          <span className="text-[15px] font-semibold tracking-tight text-foreground">
+            ChronosFlow
+          </span>
+        </div>
 
-      {/* ── Desktop Sidebar ── */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r bg-card/90 backdrop-blur lg:flex lg:flex-col"
-        style={{ paddingTop: "max(1rem, env(safe-area-inset-top))", paddingLeft: "max(1rem, env(safe-area-inset-left))", paddingRight: "1rem", paddingBottom: "1rem" }}>
-        <div className="mb-8 text-xl font-bold">ChronosFlow</div>
         <nav className="space-y-1">
-          {primary.map((item) => <Item key={item[1]} item={item} />)}
-          <p className="px-3 pt-5 pb-2 text-xs font-semibold text-muted-foreground">MORE</p>
-          {more.map((item) => <Item key={item[1]} item={item} />)}
+          {primary.map((item) => (
+            <NavItem key={item[1]} item={item} />
+          ))}
+          <p className="px-3 pt-5 pb-1.5 text-[11px] font-medium tracking-[0.06em] text-muted-foreground/75">
+            MORE
+          </p>
+          {more.map((item) => (
+            <NavItem key={item[1]} item={item} />
+          ))}
         </nav>
-        <div className="mt-auto space-y-1">
-          <button onClick={toggle} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted">
-            {theme === "dark" ? <Sun className="w-4 h-4" /> : theme === "light" ? <Moon className="w-4 h-4" /> : <span className="w-4 h-4 text-[10px] font-bold flex items-center justify-center">A</span>}
-            {theme === "dark" ? "Dark" : theme === "light" ? "Light" : "System"}
+
+        {/* Bottom Controls + Account Card */}
+        <div className="mt-auto space-y-2 pt-3 border-t border-[var(--cf-border-subtle)]">
+          <button
+            type="button"
+            onClick={toggleDarkLight}
+            className="flex w-full items-center justify-between rounded-[10px] px-2.5 py-1.5 text-[12px] text-muted-foreground hover:bg-[var(--cf-surface-2)] hover:text-foreground transition-colors"
+          >
+            <span className="inline-flex items-center gap-2">
+              {appliedTheme === "dark" ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+              <span>{appliedTheme === "dark" ? "Dark" : "Light"}</span>
+            </span>
+            <kbd dir="ltr" className="text-[10px] text-muted-foreground/70">⌘D</kbd>
           </button>
-          <button onClick={signOut} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-destructive hover:bg-destructive/10">
-            <LogOut className="w-4 h-4" />
-            Log out
-          </button>
+
+          <div className="flex items-center gap-1 rounded-[12px] border border-[var(--cf-mint-border)] bg-[var(--cf-surface-1)] p-1.5">
+            <button
+              type="button"
+              onClick={() => navigate("/account")}
+              className="flex flex-1 min-w-0 items-center gap-2.5 rounded-[8px] p-1 text-start hover:bg-[var(--cf-surface-2)] transition-colors"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--cf-mint)] text-[11px] font-bold text-[var(--cf-mint-ink)]">
+                {initials}
+              </span>
+              <span className="min-w-0 flex-1 block">
+                <span className="block truncate text-[12px] font-semibold text-foreground leading-tight">
+                  {displayName}
+                </span>
+                <span dir="ltr" className="block truncate text-[11px] text-[var(--cf-amber)] leading-tight mt-0.5 tabular-nums text-start">
+                  {subLabel}
+                </span>
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={signOut}
+              aria-label="Log out"
+              className="rounded-[8px] p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       </aside>
 
-      {/* ── Main Content ── */}
-      <main className="mx-auto max-w-5xl pb-[calc(6rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))] lg:ml-60 lg:max-w-none lg:px-10 lg:py-10"
-        style={{ paddingLeft: "calc(1rem + env(safe-area-inset-left))", paddingRight: "calc(1rem + env(safe-area-inset-right))" }}>
-        <p className="mb-1 text-xs uppercase tracking-widest text-muted-foreground">{date}</p>
-        <NotificationPermissionBanner />
-        <Outlet />
-      </main>
-
-      {/* ── Mobile Bottom Nav ── */}
-      <nav
-        className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t bg-card/95 backdrop-blur lg:hidden"
+      {/* Main Content */}
+      <main
+        className="mx-auto w-full pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))] lg:ms-[224px] lg:max-w-[calc(100%-224px)] lg:px-8 lg:py-6"
         style={{
-          paddingTop: "0.5rem",
-          paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))",
-          paddingLeft: "max(0.5rem, env(safe-area-inset-left))",
-          paddingRight: "max(0.5rem, env(safe-area-inset-right))",
+          paddingInlineStart: "max(1rem, env(safe-area-inset-left))",
+          paddingInlineEnd: "max(1rem, env(safe-area-inset-right))",
         }}
       >
-        {primary.map((item) => <Item key={item[1]} item={item} mobile />)}
+        <div className="mx-auto max-w-[1200px]">
+          <NotificationPermissionBanner />
+          <Outlet />
+        </div>
+      </main>
+
+      {/* Mobile Bottom Tab Bar */}
+      <nav
+        className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[var(--cf-border-default)] bg-[var(--cf-sidebar)] lg:hidden"
+        style={{
+          paddingTop: "0.375rem",
+          paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))",
+          paddingInline: "0.5rem",
+        }}
+      >
+        {primary.map((item) => (
+          <NavItem key={item[1]} item={item} mobile />
+        ))}
         <button
+          type="button"
           onClick={() => setMoreOpen((v) => !v)}
-          className="flex flex-col items-center gap-1 px-2 py-1 text-[10px] text-muted-foreground"
+          className="flex flex-col items-center gap-1 rounded-[10px] px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
         >
           <Menu className="w-4 h-4" />
-          More
+          <span>More</span>
         </button>
       </nav>
 
-      {/* ── More Sheet: backdrop + panel ── */}
+      {/* Mobile More Sheet */}
       {moreOpen && (
         <>
-          {/* Backdrop — tap outside to close */}
           <div
-            className="fixed inset-0 z-39 lg:hidden"
+            className="fixed inset-0 z-30 bg-black/50 lg:hidden"
             onClick={closeSheet}
             aria-hidden="true"
           />
-          <div className="fixed inset-x-3 bottom-20 z-40 rounded-2xl border bg-card p-2 shadow-xl lg:hidden">
-            <div className="grid grid-cols-2">
+          <div className="fixed inset-x-3 bottom-[4.75rem] z-40 rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-2 lg:hidden">
+            <div className="grid grid-cols-2 gap-1">
               {more.map((item) => (
-                <Item key={item[1]} item={item} onNavigate={closeSheet} />
+                <NavItem key={item[1]} item={item} onNavigate={closeSheet} />
               ))}
             </div>
-            <button
-              onClick={() => { closeSheet(); signOut(); }}
-              className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-destructive"
-            >
-              <LogOut className="w-4 h-4" />
-              Log out
-            </button>
+            <div className="mt-2 pt-2 border-t border-[var(--cf-border-subtle)] flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  closeSheet();
+                  navigate("/account");
+                }}
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-[10px] px-2 py-2 text-[12px] font-medium text-[var(--cf-mint)] hover:bg-[var(--cf-mint-soft)]"
+              >
+                <span>Account</span>
+              </button>
+              <button
+                type="button"
+                onClick={toggleDarkLight}
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-[10px] px-2 py-2 text-[12px] text-muted-foreground hover:bg-[var(--cf-surface-2)]"
+              >
+                {appliedTheme === "dark" ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+                <span>Theme</span>
+              </button>
+              <button
+                type="button"
+                onClick={signOut}
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-[10px] px-2 py-2 text-[12px] text-destructive hover:bg-destructive/10"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Log out</span>
+              </button>
+            </div>
           </div>
         </>
       )}

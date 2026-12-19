@@ -1,12 +1,11 @@
-import { motion } from "framer-motion";
-import { Check, Target, GripVertical } from "lucide-react";
+import { Check, GripVertical, Target } from "lucide-react";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import { useAppStore } from "@/store/useAppStore";
+import CategoryBadge from "@/components/CategoryBadge";
+import { formatDuration } from "@/lib/categories";
 
 export default function TodayFocus({ items, onToggle }) {
-  const reorderToday = useAppStore(s => s.reorderToday);
-
-  if (items.length === 0) return null;
+  const reorderToday = useAppStore((s) => s.reorderToday);
 
   const onDragEnd = (result) => {
     if (!result.destination) return;
@@ -17,59 +16,92 @@ export default function TodayFocus({ items, onToggle }) {
   };
 
   return (
-    <section className="mb-8 p-4 sm:p-5 rounded-2xl border-2 border-indigo-500/20 bg-gradient-to-br from-indigo-500/5 to-transparent">
-      <h2 className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wider text-indigo-400 mb-4 px-1">
-        <Target className="w-4 h-4" /> Today's Focus
-      </h2>
-      <DragDropContext onDragEnd={onDragEnd}>
-        <Droppable droppableId="focus" direction="horizontal">
-          {(provided) => (
-            <div 
-              ref={provided.innerRef} 
-              {...provided.droppableProps}
-              className="grid grid-cols-1 sm:grid-cols-3 gap-2"
-            >
-              {items.map((item, index) => (
-                <Draggable key={item.id} draggableId={item.id} index={index}>
-                  {(prov, snapshot) => (
-                    <motion.div
-                      ref={prov.innerRef}
-                      {...prov.draggableProps}
-                      layout
-                      initial={{ opacity: 0, scale: 0.96 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className={`text-left rounded-xl border bg-card p-3 transition-colors group flex flex-col gap-1.5 ${
-                        snapshot.isDragging ? "border-indigo-500 shadow-lg z-50" : "border-border hover:border-indigo-400"
-                      }`}
-                      style={{ ...prov.draggableProps.style }}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-1">
-                          <div 
-                            {...prov.dragHandleProps} 
-                            className="cursor-grab text-muted-foreground/30 hover:text-muted-foreground"
-                          >
-                            <GripVertical className="w-3.5 h-3.5" />
+    <section
+      aria-label="Today's Focus"
+      className="rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-4"
+    >
+      <div className="flex items-center justify-between mb-3">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.06em] text-[var(--cf-mint)]">
+          <Target className="w-3.5 h-3.5" />
+          TODAY&apos;S FOCUS
+        </span>
+        <span dir="ltr" className="text-[11px] text-muted-foreground tabular-nums">
+          {items.length} / 3
+        </span>
+      </div>
+
+      {items.length === 0 ? (
+        <div className="rounded-[12px] border border-dashed border-[var(--cf-border-default)] px-4 py-5 text-center">
+          <p className="text-[13px] text-muted-foreground">
+            Pin up to 3 priority tasks from your checklist.
+          </p>
+        </div>
+      ) : (
+        <DragDropContext onDragEnd={onDragEnd}>
+          <Droppable droppableId="focus" direction="horizontal">
+            {(provided) => (
+              <div
+                ref={provided.innerRef}
+                {...provided.droppableProps}
+                className={`grid grid-cols-1 gap-3 ${items.length >= 2 ? "sm:grid-cols-2" : ""}`}
+              >
+                {items.map((item, index) => (
+                  <Draggable key={item.id} draggableId={item.id} index={index}>
+                    {(prov, snapshot) => (
+                      <article
+                        ref={prov.innerRef}
+                        {...prov.draggableProps}
+                        className={`rounded-[12px] border p-3.5 flex flex-col gap-2.5 transition-colors duration-150 ${
+                          snapshot.isDragging
+                            ? "border-[var(--cf-mint)] bg-[var(--cf-surface-2)]"
+                            : "border-[var(--cf-border-default)] bg-[var(--cf-surface-2)]/60 hover:border-[var(--cf-mint-border)]"
+                        }`}
+                        style={{ ...prov.draggableProps.style }}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span
+                              {...prov.dragHandleProps}
+                              className="cursor-grab text-muted-foreground/40 hover:text-muted-foreground touch-none"
+                            >
+                              <GripVertical className="w-3.5 h-3.5" />
+                            </span>
+                            <span dir="ltr" className="text-[11px] font-semibold text-muted-foreground tabular-nums">
+                              #{index + 1}
+                            </span>
+                            <CategoryBadge category={item.category} />
                           </div>
-                          <span className="text-xs font-medium text-indigo-500">#{index + 1}</span>
+                          <button
+                            type="button"
+                            onClick={() => onToggle(item.id)}
+                            aria-label={`Complete ${item.title}`}
+                            className="w-[18px] h-[18px] rounded-full border border-[var(--cf-border-strong)] hover:border-[var(--cf-mint)] flex items-center justify-center transition-colors shrink-0"
+                          >
+                            <Check className="w-2.5 h-2.5 text-transparent" />
+                          </button>
                         </div>
-                        <button 
-                          onClick={() => onToggle(item.id)}
-                          className="w-4 h-4 rounded border-2 border-border group-hover:border-indigo-400 flex items-center justify-center cursor-pointer"
-                        >
-                          <Check className="w-2.5 h-2.5 text-transparent" />
-                        </button>
-                      </div>
-                      <p className="text-sm font-medium mt-1 leading-snug line-clamp-2">{item.title}</p>
-                    </motion.div>
-                  )}
-                </Draggable>
-              ))}
-              {provided.placeholder}
-            </div>
-          )}
-        </Droppable>
-      </DragDropContext>
+
+                        <p className="text-[15px] font-semibold leading-snug text-foreground line-clamp-2">
+                          {item.title}
+                        </p>
+
+                        {(item.startTime || item.duration) && (
+                          <div dir="ltr" className="text-[11px] text-muted-foreground tabular-nums flex items-center gap-1.5">
+                            {item.startTime && <span>{item.startTime}{item.endTime ? `–${item.endTime}` : ""}</span>}
+                            {item.startTime && item.duration && <span>·</span>}
+                            {item.duration && <span>{formatDuration(item.duration)}</span>}
+                          </div>
+                        )}
+                      </article>
+                    )}
+                  </Draggable>
+                ))}
+                {provided.placeholder}
+              </div>
+            )}
+          </Droppable>
+        </DragDropContext>
+      )}
     </section>
   );
 }

@@ -1,10 +1,26 @@
-import { BarChart3, CheckCircle2, Target, CalendarDays } from "lucide-react";
+import { BarChart3, CheckCircle2, Target, CalendarDays, Sparkles, Loader2 } from "lucide-react";
 import { useAppStore } from "@/store/useAppStore";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { AiService } from "@/services/AiService";
+import toast from "react-hot-toast";
 
 export default function WeeklyDashboard() {
   const { userProfile, tasks } = useAppStore();
   const history = userProfile?.history || {};
+  const [summary, setSummary] = useState(null);
+  const [loadingSummary, setLoadingSummary] = useState(false);
+
+  const handleWeeklySummary = async () => {
+    setLoadingSummary(true);
+    try {
+      const data = await AiService.getWeeklySummary();
+      setSummary(data);
+    } catch (err) {
+      toast.error(err.message || "Could not load weekly summary");
+    } finally {
+      setLoadingSummary(false);
+    }
+  };
 
   const stats = useMemo(() => {
     let completedThisWeek = 0;
@@ -78,12 +94,32 @@ export default function WeeklyDashboard() {
       </div>
 
       <div className="rounded-xl border border-border bg-card p-5">
-        <div className="flex items-center gap-1.5 mb-6">
-          <BarChart3 className="w-4 h-4 text-muted-foreground" />
-          <span className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Weekly Activity
-          </span>
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-1.5">
+            <BarChart3 className="w-4 h-4 text-muted-foreground" />
+            <span className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              Weekly Activity
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleWeeklySummary}
+            disabled={loadingSummary}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-secondary px-3 py-1.5 text-xs font-medium text-secondary-foreground hover:bg-secondary/80 transition-colors"
+          >
+            {loadingSummary ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5 text-primary" />}
+            AI Weekly Summary
+          </button>
         </div>
+        {summary && (
+          <div className="mb-5 rounded-xl border border-border bg-background/70 p-3.5 text-sm leading-relaxed">
+            <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
+              <span>Completion: {summary.completion_rate}% • Streak: {summary.streak_days}d</span>
+              <span>{summary.ai_used ? "Gemini AI" : "Summary"}</span>
+            </div>
+            <p>{summary.summary_text}</p>
+          </div>
+        )}
         <div className="flex items-end justify-between gap-2 h-32">
           {stats.days.map((d, i) => (
             <div key={i} className="flex-1 flex flex-col items-center gap-2 group relative">

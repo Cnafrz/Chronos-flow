@@ -16,31 +16,39 @@ export default function NotesView() {
   
   return (
     <div>
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-semibold">Workspace</h1>
-          <p className="text-muted-foreground mt-1">Keep notebooks, notes, and ideas together.</p>
+          <p className="text-[11px] font-semibold tracking-[0.08em] text-[var(--cf-mint)]">
+            NOTEBOOKS &amp; CAPTURES
+          </p>
+          <h1 className="text-[28px] font-semibold tracking-tight text-foreground mt-1">
+            Workspace
+          </h1>
         </div>
-        <button onClick={newNote} className="inline-flex items-center gap-2 rounded-lg bg-primary text-primary-foreground px-3 py-2 text-sm font-medium">
+        <button
+          type="button"
+          onClick={newNote}
+          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--cf-mint)] text-[var(--cf-mint-ink)] px-4 py-2 text-[13px] font-semibold hover:opacity-90 transition-opacity"
+        >
           <Plus className="w-4 h-4" /> New note
         </button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
-        <aside className="rounded-2xl border bg-card p-4 h-max">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3 px-2">Notebooks</h3>
+      <div className="grid gap-5 lg:grid-cols-[240px_1fr]">
+        <aside className="rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-4 h-max">
+          <h3 className="text-[11px] font-semibold tracking-[0.06em] text-muted-foreground mb-3 px-2">NOTEBOOKS</h3>
           <div className="space-y-1">
-            <button onClick={() => setSelectedNotebook("")} className={`w-full text-left px-3 py-2 text-sm rounded-lg transition-colors ${!selectedNotebook ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-400 font-medium" : "hover:bg-muted/50"}`}>
+            <button onClick={() => setSelectedNotebook("")} className={`w-full text-start px-3 py-2 text-[13px] rounded-[10px] transition-colors ${!selectedNotebook ? "bg-[var(--cf-mint-soft)] text-[var(--cf-mint)] font-medium" : "text-muted-foreground hover:bg-[var(--cf-surface-2)] hover:text-foreground"}`}>
               All notes
             </button>
             {notebooks.map((book) => (
-              <button key={book.id} onClick={() => setSelectedNotebook(book.id)} className={`w-full text-left px-3 py-2 text-sm rounded-lg transition-colors ${selectedNotebook === book.id ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-400 font-medium" : "hover:bg-muted/50"}`}>
+              <button key={book.id} onClick={() => setSelectedNotebook(book.id)} className={`w-full text-start px-3 py-2 text-[13px] rounded-[10px] transition-colors ${selectedNotebook === book.id ? "bg-[var(--cf-mint-soft)] text-[var(--cf-mint)] font-medium" : "text-muted-foreground hover:bg-[var(--cf-surface-2)] hover:text-foreground"}`}>
                 {book.name}
               </button>
             ))}
           </div>
-          <div className="mt-4 pt-4 border-t px-2">
-            <button onClick={() => { const name = prompt("Notebook name"); if (name) addNotebook(name); }} className="text-sm text-indigo-500 hover:text-indigo-600 font-medium flex items-center gap-1.5">
+          <div className="mt-4 pt-4 border-t border-[var(--cf-border-subtle)] px-2">
+            <button onClick={() => { const name = prompt("Notebook name"); if (name) addNotebook(name); }} className="text-[13px] text-[var(--cf-mint)] hover:opacity-80 font-medium flex items-center gap-1.5">
               <Plus className="w-3.5 h-3.5" /> New notebook
             </button>
           </div>

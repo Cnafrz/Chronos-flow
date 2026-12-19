@@ -73,46 +73,72 @@ export default function PartnerDashboard() {
 
   if (!isLinked) {
     return (
-      <div className="max-w-md mx-auto mt-10 text-center">
-        <Heart className="w-12 h-12 mx-auto text-pink-500 mb-4 opacity-50" />
-        <h2 className="text-2xl font-bold mb-2">Partner Mode</h2>
-        <p className="text-muted-foreground mb-8">Link accounts with an accountability partner to share progress and stay motivated together.</p>
-        
-        <div className="bg-card p-6 rounded-2xl border mb-6">
-          <h3 className="font-semibold mb-4">Generate Invite Code</h3>
+      <div className="max-w-md mx-auto mt-10 text-center space-y-6">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)]">
+          <Heart className="w-5 h-5 text-pink-400" fill="currentColor" />
+        </div>
+        <div>
+          <h1 className="text-[28px] font-semibold tracking-tight text-foreground">Partner Mode</h1>
+          <p className="text-[13px] text-muted-foreground mt-1.5">
+            Share daily focus and streak progress with one accountability partner.
+          </p>
+        </div>
+
+        <div className="rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 text-start space-y-3">
+          <div>
+            <h2 className="text-[15px] font-semibold text-foreground">Generate Invite Code</h2>
+            <p className="text-[12px] text-muted-foreground mt-0.5">
+              Create a one-time 6-digit code to send to your partner.
+            </p>
+          </div>
           {inviteCode ? (
-            <div className="flex items-center gap-2 bg-muted p-3 rounded-lg font-mono text-xl justify-center tracking-widest">
-              {inviteCode}
-              <button onClick={copyCode} className="text-muted-foreground hover:text-foreground ml-2">
-                <Copy className="w-5 h-5" />
+            <div className="flex items-center justify-center gap-2 rounded-[10px] border border-[var(--cf-mint-border)] bg-[var(--cf-mint-soft)] p-3 font-mono text-[20px] tracking-[0.2em] text-[var(--cf-mint)]">
+              <span>{inviteCode}</span>
+              <button type="button" onClick={copyCode} aria-label="Copy invite code" className="hover:opacity-80">
+                <Copy className="w-4 h-4" />
               </button>
             </div>
           ) : (
-            <Button onClick={generateInvite} disabled={loading} className="w-full">
+            <button
+              type="button"
+              onClick={generateInvite}
+              disabled={loading}
+              className="w-full rounded-full bg-[var(--cf-mint)] py-2.5 text-[13px] font-semibold text-[var(--cf-mint-ink)] hover:opacity-90 transition-opacity disabled:opacity-50"
+            >
               {loading ? "Generating..." : "Generate Code"}
-            </Button>
+            </button>
           )}
         </div>
 
-        <div className="relative flex py-5 items-center">
-          <div className="flex-grow border-t border-border"></div>
-          <span className="flex-shrink-0 mx-4 text-muted-foreground text-sm">OR</span>
-          <div className="flex-grow border-t border-border"></div>
+        <div className="relative flex items-center">
+          <div className="flex-grow border-t border-[var(--cf-border-subtle)]" />
+          <span className="mx-3 text-[11px] font-semibold tracking-[0.06em] text-muted-foreground">OR</span>
+          <div className="flex-grow border-t border-[var(--cf-border-subtle)]" />
         </div>
 
-        <div className="bg-card p-6 rounded-2xl border mt-2">
-          <h3 className="font-semibold mb-4">Enter Partner's Code</h3>
+        <div className="rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 text-start space-y-3">
+          <div>
+            <h2 className="text-[15px] font-semibold text-foreground">Enter Partner&apos;s Code</h2>
+            <p className="text-[12px] text-muted-foreground mt-0.5">
+              Paste the 6-digit invite code shared with you.
+            </p>
+          </div>
           <div className="flex gap-2">
-            <input 
+            <input
               value={inputCode}
               onChange={(e) => setInputCode(e.target.value.toUpperCase())}
               placeholder="6-DIGIT CODE"
-              className="flex-1 bg-transparent border rounded-md px-3 font-mono text-center tracking-widest"
+              className="flex-1 rounded-[10px] border border-[var(--cf-border-default)] bg-background px-3 py-2 font-mono text-[13px] text-center tracking-[0.2em] outline-none focus:border-[var(--cf-mint-border)]"
               maxLength={6}
             />
-            <Button onClick={acceptInvite} disabled={loading || inputCode.length < 6}>
+            <button
+              type="button"
+              onClick={acceptInvite}
+              disabled={loading || inputCode.length < 6}
+              className="rounded-[10px] bg-[var(--cf-surface-3)] px-4 py-2 text-[13px] font-semibold text-foreground hover:bg-[var(--cf-mint)] hover:text-[var(--cf-mint-ink)] transition-colors disabled:opacity-45"
+            >
               Link
-            </Button>
+            </button>
           </div>
         </div>
       </div>

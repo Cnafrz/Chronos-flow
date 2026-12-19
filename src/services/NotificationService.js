@@ -129,42 +129,66 @@ function buildScheduledDate(startTime, timezone, offsetMinutes = 0) {
 // ─────────────────────────────────────────────────────────────
 // Schedule task reminders
 // ─────────────────────────────────────────────────────────────
+const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+let _scheduledTimers = [];
+
+function clearInTabTimers() {
+  _scheduledTimers.forEach((id) => window.clearTimeout(id));
+  _scheduledTimers = [];
+}
+
 export class NotificationService {
   /**
    * Schedule reminders for today's upcoming tasks.
-   * @param {Array} tasks
-   * @param {number} defaultReminderMinutes
-   * @param {string} [userTimezone] IANA timezone from user profile
+   * Default lead time: 15 minutes before task start time.
    */
-  static async scheduleTaskReminders(tasks, defaultReminderMinutes = 30, userTimezone) {
-    const granted = await requestNotificationPermission();
-    if (!granted) return;
+  static async scheduleTaskReminders(tasks, defaultReminderMinutes = 15, userTimezone) {
+    if (getPermissionState() !== "granted") return;
 
     const tz = userTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
     const now = new Date();
     const todayStr = now.toDateString();
+    const todayDow = WEEKDAYS[now.getDay()];
 
     const upcoming = tasks.filter(
       (t) =>
         !t.completed &&
         t.startTime &&
-        (t.date === todayStr || t.type === "weekly_recurring")
+        (t.date === todayStr || (t.type === "weekly_recurring" && t.day_of_week === todayDow))
     );
 
     if (isNative()) {
       await this._scheduleNative(upcoming, defaultReminderMinutes, tz, now);
     } else {
-      // Web and Electron both use the same scheduling approach (setTimeout-based for in-tab).
-      // For true background delivery on web, the SW handles push events from the server.
-      // Here we schedule in-tab timers for tasks happening within the next 2 hours.
       this._scheduleInTabTimers(upcoming, defaultReminderMinutes, tz, now);
-      // Register the service worker so background push works
       if (isWeb()) registerServiceWorker();
     }
 
-    // Update badge with number of pending tasks today
     const pendingCount = tasks.filter((t) => !t.completed && t.date === todayStr).length;
     setBadgeCount(pendingCount);
+  }
+
+  static async sendTestNotification() {
+    const granted = await requestNotificationPermission();
+    if (!granted) return false;
+    if (isNative()) {
+      try {
+        const { LocalNotifications } = await import("@capacitor/local-notifications");
+        await LocalNotifications.schedule({
+          notifications: [{
+            id: 999999,
+            title: "ChronosFlow Test",
+            body: "Reminders are working on this device.",
+            schedule: { at: new Date(Date.now() + 1000) },
+          }],
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    this._fire("ChronosFlow Test", "Reminders are working on this device.", "/settings");
+    return true;
   }
 
   // ── Native (Capacitor) ─────────────────────────────────────
@@ -205,18 +229,25 @@ export class NotificationService {
 
   // ── Web / Electron in-tab timers ───────────────────────────
   static _scheduleInTabTimers(tasks, offsetMinutes, tz, now) {
+    clearInTabTimers();
+    const seen = new Set();
     tasks.forEach((task) => {
+      const key = `${task.title}:${task.startTime}`;
+      if (seen.has(key)) return;
+      seen.add(key);
       const fireAt = buildScheduledDate(task.startTime, tz, offsetMinutes);
       const delay = fireAt.getTime() - now.getTime();
-      if (delay > 0 && delay < 2 * 60 * 60 * 1000) {
-        // Only schedule for tasks within the next 2 hours to avoid huge timer queues
-        setTimeout(() => {
+      if (delay > 0 && delay < 12 * 60 * 60 * 1000) {
+        const timerId = window.setTimeout(() => {
           NotificationService._fire(
             `Upcoming: ${task.title}`,
-            `Starts at ${task.startTime}`,
+            offsetMinutes > 0
+              ? `Starts in ${offsetMinutes} min (${task.startTime})`
+              : `Starts now (${task.startTime})`,
             "/"
           );
         }, delay);
+        _scheduledTimers.push(timerId);
       }
     });
   }

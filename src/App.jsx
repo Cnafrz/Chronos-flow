@@ -15,6 +15,7 @@ import GoalsView from "./pages/GoalsView";
 import NotesView from "./pages/NotesView";
 import AnalyticsView from "./pages/AnalyticsView";
 import SettingsView from "./pages/SettingsView";
+import AccountBillingView from "./pages/AccountBillingView";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -77,6 +78,7 @@ const AuthenticatedApp = () => {
         <Route path="/notes" element={<NotesView />} />
         <Route path="/analytics" element={<AnalyticsView />} />
         <Route path="/settings" element={<SettingsView />} />
+        <Route path="/account" element={<AccountBillingView />} />
         <Route path="*" element={<PageNotFound />} />
       </Route>
       {/* Redirect auth pages to home if already logged in */}

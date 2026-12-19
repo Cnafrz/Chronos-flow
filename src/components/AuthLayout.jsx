@@ -1,21 +1,28 @@
 import React from "react";
 
-export default function AuthLayout({ icon: Icon, title, subtitle, footer, children }) {
+export default function AuthLayout({ title, subtitle, footer, children }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary mb-4">
-            <Icon className="w-7 h-7 text-primary-foreground" aria-hidden="true" />
+    <div className="min-h-screen flex items-center justify-center bg-background px-4 py-10">
+      <div className="w-full max-w-[380px]">
+        <div className="flex items-center gap-2.5 mb-8">
+          <div className="flex h-8 w-8 items-center justify-center rounded-[10px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] text-[14px] font-bold text-foreground">
+            C
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">{title}</h1>
-          {subtitle && <p className="text-muted-foreground mt-2">{subtitle}</p>}
+          <span className="text-[16px] font-semibold tracking-tight text-foreground">
+            ChronosFlow
+          </span>
         </div>
-        <div className="bg-card rounded-2xl shadow-sm border border-border p-8">
+
+        <div className="rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-6">
+          <div className="mb-6">
+            <h1 className="text-[22px] font-semibold tracking-tight text-foreground">{title}</h1>
+            {subtitle && <p className="text-[13px] text-muted-foreground mt-1">{subtitle}</p>}
+          </div>
           {children}
         </div>
+
         {footer && (
-          <p className="text-center text-sm text-muted-foreground mt-6">{footer}</p>
+          <p className="text-center text-[13px] text-muted-foreground mt-5">{footer}</p>
         )}
       </div>
     </div>

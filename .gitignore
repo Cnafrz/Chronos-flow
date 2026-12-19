@@ -49,6 +49,14 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# === Backend & Exports ===
+backend/.venv/
+backend/.pytest_cache/
+.pytest_cache/
+exports/
+*.db
+*.sqlite3
+
 # === OS & Editor ===
 .DS_Store
 Thumbs.db

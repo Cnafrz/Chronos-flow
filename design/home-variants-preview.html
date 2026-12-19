@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChronosFlow — Home Screen Variants Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0A0A0B;
+      --surface-1: #111113;
+      --surface-2: #17171A;
+      --surface-3: #1E1E22;
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --border-default: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #F4F4F5;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+      --accent: #7C6CF6;
+      --accent-hover: #8E80F8;
+      --accent-soft: rgba(124, 108, 246, 0.14);
+      --accent-border: rgba(124, 108, 246, 0.34);
+      --success: #34D399;
+      --conflict: #F97316;
+      --conflict-soft: rgba(249, 115, 22, 0.12);
+      --conflict-border: rgba(249, 115, 22, 0.34);
+      --cat-work: #7B93B8;
+      --cat-health: #6BA38D;
+      --cat-learn: #A89074;
+      --cat-personal: #9B8AA8;
+      --radius-ctrl: 10px;
+      --radius-card: 12px;
+      --radius-card-lg: 16px;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --font-sans: "Inter", "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg: #FAFAFB;
+      --surface-1: #FFFFFF;
+      --surface-2: #F4F4F6;
+      --surface-3: #ECECF0;
+      --border-subtle: rgba(10, 10, 11, 0.06);
+      --border-default: rgba(10, 10, 11, 0.10);
+      --border-strong: rgba(10, 10, 11, 0.16);
+      --text-primary: #111113;
+      --text-secondary: #52525B;
+      --text-muted: #71717A;
+      --accent: #5B4CE6;
+      --accent-hover: #4F40D8;
+      --accent-soft: rgba(91, 76, 230, 0.10);
+      --accent-border: rgba(91, 76, 230, 0.28);
+      --success: #059669;
+      --conflict: #C2410C;
+      --conflict-soft: rgba(194, 65, 12, 0.08);
+      --conflict-border: rgba(194, 65, 12, 0.28);
+      --cat-work: #4C658C;
+      --cat-health: #3E7560;
+      --cat-learn: #7D664B;
+      --cat-personal: #6F5E7D;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+      transition: background 180ms var(--ease), color 180ms var(--ease);
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Top Preview Switcher Bar */
+    .preview-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--surface-1);
+      border-bottom: 1px solid var(--border-default);
+    }
+    .preview-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .preview-label { font-size: 12px; color: var(--text-muted); margin-inline-end: 6px; }
+    .chip-btn {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-ctrl);
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: all 150ms var(--ease);
+    }
+    .chip-btn:hover { background: var(--surface-2); color: var(--text-primary); }
+    .chip-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .chip-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Simulated App Shell */
+    .app-frame {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      min-height: calc(100vh - 53px);
+    }
+    .sidebar {
+      background: var(--surface-1);
+      border-inline-end: 1px solid var(--border-subtle);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--accent);
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-ctrl);
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: background 150ms var(--ease), color 150ms var(--ease);
+    }
+    .nav-item:hover { background: var(--surface-2); color: var(--text-primary); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+    .nav-sep { height: 1px; background: var(--border-subtle); margin: 8px 10px; }
+    .sidebar-foot {
+      margin-top: auto;
+      padding: 10px 10px 2px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-dot { width: 6px; height: 6px; border-radius: 99px; background: var(--success); }
+
+    .workspace {
+      padding: 28px 32px 64px;
+      max-width: 1180px;
+      width: 100%;
+      margin-inline: auto;
+    }
+
+    /* Compact Header */
+    .home-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .title-block h1 {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 32px;
+    }
+    .title-meta {
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+    .header-stats { display: flex; align-items: center; gap: 12px; }
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: var(--radius-ctrl);
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .progress-track {
+      width: 96px;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--surface-3);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--accent);
+      transition: width 200ms var(--ease);
+    }
+
+    /* Unified Command Input */
+    .command-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-card);
+      padding: 6px 6px 6px 14px;
+      margin-bottom: 24px;
+      transition: border-color 150ms var(--ease), background 150ms var(--ease);
+    }
+    [dir="rtl"] .command-bar { padding: 6px 14px 6px 6px; }
+    .command-bar:focus-within { border-color: var(--accent-border); background: var(--surface-2); }
+    .command-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 14px;
+      outline: none;
+      min-width: 0;
+    }
+    .command-input::placeholder { color: var(--text-muted); }
+    .kbd {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 2px 6px;
+    }
+    .btn-primary {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius-ctrl);
+      padding: 7px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 150ms var(--ease), transform 120ms var(--ease);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-ghost {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-ctrl);
+      padding: 7px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 150ms var(--ease);
+    }
+    .btn-ghost:hover { color: var(--text-primary); border-color: var(--border-default); }
+
+    /* Section Headers */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .section-title { font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+    .section-meta { font-size: 12px; color: var(--text-muted); }
+
+    /* Hero Focus */
+    .focus-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .focus-card {
+      position: relative;
+      background: var(--surface-1);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-card-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 150ms var(--ease), background 150ms var(--ease);
+    }
+    .focus-card:hover { border-color: var(--accent-border); background: var(--surface-2); }
+    .focus-card.done { opacity: 0.58; }
+    .focus-top { display: flex; align-items: center; justify-content: space-between; }
+    .focus-num { font-size: 12px; font-weight: 600; color: var(--accent); }
+    .focus-title { font-size: 15px; font-weight: 500; line-height: 22px; }
+    .focus-card.done .focus-title { text-decoration: line-through; color: var(--text-muted); }
+    .focus-meta { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+    .cat-dot { width: 6px; height: 6px; border-radius: 99px; display: inline-block; }
+
+    /* Checkbox animation */
+    .check-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong);
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: transparent;
+      flex-shrink: 0;
+      transition: all 180ms var(--ease);
+    }
+    .check-btn:hover { border-color: var(--accent); }
+    .check-btn.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      transform: scale(1.06);
+    }
+    .check-btn svg { width: 12px; height: 12px; }
+
+    /* Timeline Panel */
+    .panel {
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card-lg);
+      padding: 16px;
+    }
+    .timeline-list { display: flex; flex-direction: column; gap: 8px; }
+    .tl-row {
+      display: grid;
+      grid-template-columns: 56px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+      padding: 10px 12px;
+      border-radius: var(--radius-card);
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 150ms var(--ease);
+    }
+    .tl-row:hover { border-color: var(--border-default); }
+    .tl-row.conflict {
+      background: var(--conflict-soft);
+      border-color: var(--conflict-border);
+    }
+    .tl-time { font-size: 12px; color: var(--text-muted); padding-top: 2px; }
+    .tl-title { font-size: 14px; font-weight: 500; }
+    .tl-sub { font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; margin-top: 3px; flex-wrap: wrap; }
+    .badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-3);
+      color: var(--text-secondary);
+    }
+    .badge.conflict {
+      background: var(--conflict-soft);
+      color: var(--conflict);
+      border: 1px solid var(--conflict-border);
+    }
+
+    /* Checklist Rows */
+    .check-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 24px; }
+    .task-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-card);
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 150ms var(--ease), background 150ms var(--ease);
+    }
+    .task-row:hover { border-color: var(--border-default); background: var(--surface-2); }
+    .task-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .task-title { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .task-row.done .task-title { text-decoration: line-through; color: var(--text-muted); }
+    .task-right { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-muted); flex-shrink: 0; }
+
+    /* Collapsible Flexible Tray */
+    .tray {
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+    .tray-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .tray-toggle:hover { color: var(--text-primary); }
+    .tray-body {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 14px 14px;
+    }
+    .tray-body.collapsed { display: none; }
+    .tpl-chip {
+      font: inherit;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-ctrl);
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: all 150ms var(--ease);
+    }
+    .tpl-chip:hover { color: var(--text-primary); border-color: var(--accent-border); background: var(--accent-soft); }
+
+    /* Variant Layouts */
+    .layout-a {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 24px;
+      align-items: start;
+    }
+    .layout-b {
+      max-width: 780px;
+      margin-inline: auto;
+    }
+    .layout-c {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) 320px;
+      gap: 24px;
+      align-items: start;
+    }
+    .layout-c .focus-grid { grid-template-columns: 1fr; margin-bottom: 16px; }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      background: var(--surface-1);
+      border-top: 1px solid var(--border-default);
+      padding: 8px 12px;
+      justify-content: space-around;
+      z-index: 40;
+    }
+    .mobile-nav span { font-size: 11px; color: var(--text-muted); }
+    .mobile-nav span.active { color: var(--accent); font-weight: 500; }
+
+    @media (max-width: 980px) {
+      .layout-a, .layout-c { grid-template-columns: 1fr; }
+      .focus-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .app-frame { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .workspace { padding: 20px 16px 84px; }
+      .mobile-nav { display: flex; }
+      .kbd { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-bar">
+    <div class="preview-group">
+      <span class="preview-label">Variant:</span>
+      <button class="chip-btn active" data-variant="a">A · Split Ritual</button>
+      <button class="chip-btn" data-variant="b">B · Linear Stream</button>
+      <button class="chip-btn" data-variant="c">C · Agenda First</button>
+    </div>
+    <div class="preview-group">
+      <button class="chip-btn active" id="themeBtn">Dark / Light</button>
+      <button class="chip-btn" id="dirBtn">LTR / RTL (فارسی)</button>
+    </div>
+  </div>
+
+  <div class="app-frame">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-dot"></span><span>ChronosFlow</span></div>
+      <a class="nav-item active" href="#home" data-i18n="navHome">Home</a>
+      <a class="nav-item" href="#calendar" data-i18n="navCalendar">Calendar</a>
+      <a class="nav-item" href="#goals" data-i18n="navGoals">Goals</a>
+      <div class="nav-sep"></div>
+      <a class="nav-item" href="#weekly" data-i18n="navWeekly">Weekly</a>
+      <a class="nav-item" href="#notes" data-i18n="navNotes">Notes</a>
+      <a class="nav-item" href="#partner" data-i18n="navPartner">Partner</a>
+      <a class="nav-item" href="#analytics" data-i18n="navAnalytics">Analytics</a>
+      <a class="nav-item" href="#settings" data-i18n="navSettings">Settings</a>
+      <div class="sidebar-foot">
+        <span class="status-dot"></span>
+        <span data-i18n="synced">Synced offline-ready</span>
+      </div>
+    </aside>
+
+    <main class="workspace" id="root"></main>
+  </div>
+
+  <nav class="mobile-nav">
+    <span class="active" data-i18n="navHome">Home</span>
+    <span data-i18n="navCalendar">Calendar</span>
+    <span data-i18n="navGoals">Goals</span>
+    <span data-i18n="navSettings">Settings</span>
+  </nav>
+
+  <script>
+    const copy = {
+      en: {
+        day: "Saturday",
+        date: "Dec 19 · 28 Azar",
+        streak: "7-day streak",
+        progress: "2 / 5 done",
+        placeholder: "Add task or type naturally — e.g. Review PR at 14:30 for 45m urgent",
+        suggest: "Suggest today",
+        add: "Add",
+        focus: "Today's Focus",
+        timeline: "Today's Schedule",
+        overlap: "Overlap",
+        checklist: "Checklist",
+        flexible: "Flexible task templates",
+        flexibleCount: "4 ready",
+        navHome: "Home", navCalendar: "Calendar", navGoals: "Goals",
+        navWeekly: "Weekly", navNotes: "Notes", navPartner: "Partner",
+        navAnalytics: "Analytics", navSettings: "Settings",
+        synced: "Synced · offline-ready",
+      },
+      fa: {
+        day: "شنبه",
+        date: "۲۸ آذر · ۱۹ دسامبر",
+        streak: "استریک ۷ روزه",
+        progress: "۲ از ۵ انجام شد",
+        placeholder: "افزودن تسک یا زبان طبیعی — مثلاً: بررسی PR ساعت ۱۴:۳۰ به مدت ۴۵ دقیقه فوری",
+        suggest: "پیشنهاد امروز",
+        add: "افزودن",
+        focus: "تمرکز امروز",
+        timeline: "برنامه‌ی امروز",
+        overlap: "تداخل",
+        checklist: "چک‌لیست",
+        flexible: "تسک‌های انعطاف‌پذیر",
+        flexibleCount: "۴ مورد آماده",
+        navHome: "خانه", navCalendar: "تقویم", navGoals: "اهداف",
+        navWeekly: "هفتگی", navNotes: "یادداشت‌ها", navPartner: "پارتنر",
+        navAnalytics: "آمار", navSettings: "تنظیمات",
+        synced: "همگام‌سازی‌شده · آفلاین",
+      }
+    };
+
+    const state = {
+      variant: "a",
+      lang: "en",
+      trayOpen: false,
+      doneIds: new Set(["t3"]),
+    };
+
+    const focusTasks = [
+      { id: "f1", num: "01", en: "Ship offline sync queue tests", fa: "تکمیل تست صف سینک آفلاین", time: "09:00", dur: "90m", cat: "--cat-work" },
+      { id: "f2", num: "02", en: "Review partner privacy rules", fa: "بررسی سطح دسترسی پارتنر", time: "11:00", dur: "45m", cat: "--cat-personal" },
+      { id: "f3", num: "03", en: "Evening run & stretch", fa: "دویدن عصرگاهی و کشش", time: "18:00", dur: "40m", cat: "--cat-health" },
+    ];
+
+    const timelineItems = [
+      { id: "tl1", start: "09:00", end: "10:30", en: "Ship offline sync queue tests", fa: "تکمیل تست صف سینک آفلاین", kind: "Task", conflict: true },
+      { id: "tl2", start: "10:00", end: "10:45", en: "Weekly design check-in", fa: "جلسه‌ی هفتگی طراحی", kind: "Weekly", conflict: true },
+      { id: "tl3", start: "13:00", end: "14:00", en: "Dentist appointment", fa: "وقت دندانپزشکی", kind: "Event", conflict: false },
+      { id: "tl4", start: "18:00", end: "18:40", en: "Evening run & stretch", fa: "دویدن عصرگاهی و کشش", kind: "Task", conflict: false },
+    ];
+
+    const checklist = [
+      { id: "t1", en: "Reply to beta feedback thread", fa: "پاسخ به بازخورد نسخه بتا", time: "14:30", dur: "20m", cat: "--cat-work" },
+      { id: "t2", en: "Read 20 pages of Designing Data", fa: "مطالعه ۲۰ صفحه کتاب طراحی داده", time: "21:00", dur: "30m", cat: "--cat-learn" },
+      { id: "t3", en: "Morning hydration & walk", fa: "پیاده‌روی صبحگاهی", time: "07:30", dur: "15m", cat: "--cat-health" },
+    ];
+
+    const templates = [
+      { en: "Inbox zero · 15m", fa: "مرتب‌سازی ایمیل · ۱۵د" },
+      { en: "Code review · 30m", fa: "بررسی کد · ۳۰د" },
+      { en: "Journal · 10m", fa: "یادداشت روزانه · ۱۰د" },
+      { en: "Backup DB · 5m", fa: "بکاپ دیتابیس · ۵د" },
+    ];
+
+    const checkSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+    function renderHeader(c) {
+      const doneCount = state.doneIds.size;
+      const total = focusTasks.length + checklist.length;
+      const pct = Math.round((doneCount / total) * 100);
+      return `
+        <header class="home-header">
+          <div class="title-block">
+            <h1>${c.day}</h1>
+            <div class="title-meta tabular"><span>${c.date}</span></div>
+          </div>
+          <div class="header-stats">
+            <div class="streak-pill tabular">🔥 ${c.streak}</div>
+            <div class="progress-wrap tabular">
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+              <span>${doneCount} / ${total}</span>
+            </div>
+          </div>
+        </header>`;
+    }
+
+    function renderCommandBar(c) {
+      return `
+        <div class="command-bar">
+          <input class="command-input" placeholder="${c.placeholder}" />
+          <span class="kbd">⌘K</span>
+          <button class="btn-ghost" type="button">✦ ${c.suggest}</button>
+          <button class="btn-primary" type="button">${c.add}</button>
+        </div>`;
+    }
+
+    function renderFocus(c) {
+      return `
+        <section>
+          <div class="section-head">
+            <h2 class="section-title">${c.focus}</h2>
+            <span class="section-meta tabular">3 max</span>
+          </div>
+          <div class="focus-grid">
+            ${focusTasks.map(t => {
+              const done = state.doneIds.has(t.id);
+              return `
+                <article class="focus-card ${done ? "done" : ""}">
+                  <div class="focus-top">
+                    <span class="focus-num tabular">${t.num}</span>
+                    <button class="check-btn ${done ? "checked" : ""}" data-toggle="${t.id}" aria-label="Toggle">${checkSvg}</button>
+                  </div>
+                  <div class="focus-title">${t[state.lang]}</div>
+                  <div class="focus-meta tabular">
+                    <span class="cat-dot" style="background:var(${t.cat})"></span>
+                    <span>${t.time}</span><span>·</span><span>${t.dur}</span>
+                  </div>
+                </article>`;
+            }).join("")}
+          </div>
+        </section>`;
+    }
+
+    function renderTimeline(c) {
+      return `
+        <section class="panel">
+          <div class="section-head">
+            <h2 class="section-title">${c.timeline}</h2>
+            <span class="badge conflict tabular">1 ${c.overlap}</span>
+          </div>
+          <div class="timeline-list">
+            ${timelineItems.map(item => `
+              <div class="tl-row ${item.conflict ? "conflict" : ""}">
+                <div class="tl-time tabular">${item.start}<br/>${item.end}</div>
+                <div>
+                  <div class="tl-title">${item[state.lang]}</div>
+                  <div class="tl-sub">
+                    <span class="badge">${item.kind}</span>
+                    ${item.conflict ? `<span class="badge conflict">${c.overlap}</span>` : ""}
+                  </div>
+                </div>
+              </div>`).join("")}
+          </div>
+        </section>`;
+    }
+
+    function renderChecklist(c) {
+      return `
+        <section>
+          <div class="section-head">
+            <h2 class="section-title">${c.checklist}</h2>
+            <span class="section-meta tabular">${checklist.length}</span>
+          </div>
+          <div class="check-list">
+            ${checklist.map(t => {
+              const done = state.doneIds.has(t.id);
+              return `
+                <div class="task-row ${done ? "done" : ""}">
+                  <div class="task-left">
+                    <button class="check-btn ${done ? "checked" : ""}" data-toggle="${t.id}" aria-label="Toggle">${checkSvg}</button>
+                    <span class="task-title">${t[state.lang]}</span>
+                  </div>
+                  <div class="task-right tabular">
+                    <span class="cat-dot" style="background:var(${t.cat})"></span>
+                    <span>${t.time}</span>
+                    <span>${t.dur}</span>
+                  </div>
+                </div>`;
+            }).join("")}
+          </div>
+        </section>`;
+    }
+
+    function renderTray(c) {
+      return `
+        <div class="tray">
+          <button class="tray-toggle" type="button" id="trayBtn">
+            <span>${c.flexible}</span>
+            <span class="section-meta">${c.flexibleCount} ${state.trayOpen ? "▴" : "▾"}</span>
+          </button>
+          <div class="tray-body ${state.trayOpen ? "" : "collapsed"}">
+            ${templates.map(tpl => `<button class="tpl-chip" type="button">+ ${tpl[state.lang]}</button>`).join("")}
+          </div>
+        </div>`;
+    }
+
+    function render() {
+      const c = copy[state.lang];
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === "fa" ? "rtl" : "ltr";
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        el.textContent = c[el.dataset.i18n] || el.textContent;
+      });
+
+      const root = document.getElementById("root");
+      let body = "";
+      if (state.variant === "a") {
+        body = `<div class="layout-a"><div>${renderFocus(c)}${renderChecklist(c)}${renderTray(c)}</div><aside>${renderTimeline(c)}</aside></div>`;
+      } else if (state.variant === "b") {
+        body = `<div class="layout-b">${renderFocus(c)}${renderTimeline(c)}<div style="height:24px"></div>${renderChecklist(c)}${renderTray(c)}</div>`;
+      } else {
+        body = `<div class="layout-c"><div>${renderTimeline(c)}<div style="height:24px"></div>${renderChecklist(c)}</div><aside>${renderFocus(c)}${renderTray(c)}</aside></div>`;
+      }
+
+      root.innerHTML = renderHeader(c) + renderCommandBar(c) + body;
+
+      root.querySelectorAll("[data-toggle]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.toggle;
+          if (state.doneIds.has(id)) state.doneIds.delete(id);
+          else state.doneIds.add(id);
+          render();
+        });
+      });
+
+      const trayBtn = document.getElementById("trayBtn");
+      if (trayBtn) trayBtn.addEventListener("click", () => { state.trayOpen = !state.trayOpen; render(); });
+    }
+
+    document.querySelectorAll("[data-variant]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.variant = btn.dataset.variant;
+        document.querySelectorAll("[data-variant]").forEach(b => b.classList.toggle("active", b === btn));
+        render();
+      });
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const html = document.documentElement;
+      html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
+    });
+
+    document.getElementById("dirBtn").addEventListener("click", () => {
+      state.lang = state.lang === "en" ? "fa" : "en";
+      document.getElementById("dirBtn").classList.toggle("active", state.lang === "fa");
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
