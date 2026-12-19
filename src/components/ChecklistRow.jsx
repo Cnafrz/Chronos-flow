@@ -69,20 +69,38 @@ const ChecklistRow = memo(forwardRef(function ChecklistRow(
         />
       </button>
 
-      <div className="flex-1 min-w-[140px] flex items-center gap-2">
-        <span
-          className={`text-[14px] font-medium truncate ${
-            item.completed ? "line-through text-muted-foreground" : "text-foreground"
-          }`}
-        >
-          {item.title}
-        </span>
-        {item.category ? (
-          <CategoryBadge category={item.category} />
-        ) : (
-          <span className="hidden sm:inline-flex items-center rounded-full border border-[var(--cf-border-subtle)] bg-[var(--cf-surface-2)] px-2 py-0.5 text-[11px] text-muted-foreground shrink-0">
-            General
+      <div className="flex-1 min-w-[140px] flex flex-col gap-0.5">
+        <div className="flex items-center gap-2 min-w-0">
+          <span
+            className={`text-[14px] font-medium truncate ${
+              item.completed ? "line-through text-muted-foreground" : "text-foreground"
+            }`}
+          >
+            {item.title}
           </span>
+          {item.category ? (
+            <CategoryBadge category={item.category} />
+          ) : (
+            <span className="hidden sm:inline-flex items-center rounded-full border border-[var(--cf-border-subtle)] bg-[var(--cf-surface-2)] px-2 py-0.5 text-[11px] text-muted-foreground shrink-0">
+              General
+            </span>
+          )}
+        </div>
+        {(timeRange || item.duration) && (
+          <div dir="ltr" className="flex items-center gap-2.5 font-mono text-[11px] text-muted-foreground tabular-nums sm:hidden">
+            {timeRange && (
+              <span className="inline-flex items-center gap-1">
+                <Clock className="w-3 h-3 shrink-0" />
+                {timeRange}
+              </span>
+            )}
+            {item.duration && (
+              <span className="inline-flex items-center gap-1">
+                <Timer className="w-3 h-3 shrink-0" />
+                {formatDuration(item.duration)}
+              </span>
+            )}
+          </div>
         )}
       </div>
 
@@ -90,7 +108,7 @@ const ChecklistRow = memo(forwardRef(function ChecklistRow(
         {timeRange && (
           <span
             dir="ltr"
-            className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground tabular-nums"
+            className="hidden sm:inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground tabular-nums"
           >
             <Clock className="w-3 h-3 shrink-0" />
             {timeRange}
@@ -99,7 +117,7 @@ const ChecklistRow = memo(forwardRef(function ChecklistRow(
         {item.duration && (
           <span
             dir="ltr"
-            className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground tabular-nums"
+            className="hidden sm:inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground tabular-nums"
           >
             <Timer className="w-3 h-3 shrink-0" />
             {formatDuration(item.duration)}

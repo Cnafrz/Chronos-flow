@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import {
   BarChart3,
@@ -25,6 +25,13 @@ const primary = [
   ["/goals", "Goals", Target],
 ];
 
+const mobilePrimary = [
+  ["/", "Home", Home],
+  ["/calendar", "Calendar", CalendarDays],
+  ["/goals", "Goals", Target],
+  ["/weekly", "Weekly", CalendarRange],
+];
+
 const more = [
   ["/weekly", "Weekly", CalendarRange],
   ["/notes", "Notes", NotebookPen],
@@ -32,6 +39,20 @@ const more = [
   ["/analytics", "Analytics", BarChart3],
   ["/settings", "Settings", Settings],
 ];
+
+const mobileMore = more.filter(([to]) => to !== "/weekly");
+
+const PAGE_TITLES = {
+  "/": "ChronosFlow",
+  "/calendar": "Calendar",
+  "/goals": "Goals",
+  "/weekly": "Weekly",
+  "/notes": "Notes",
+  "/partner": "Partner",
+  "/analytics": "Analytics",
+  "/settings": "Settings",
+  "/account": "Account",
+};
 
 function NavItem({ item, mobile = false, onNavigate }) {
   const [to, label, Icon] = item;
@@ -74,6 +95,8 @@ export default function Layout() {
   const { userProfile, subscriptionStatus } = useAppStore();
   const [moreOpen, setMoreOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const mobileTitle = PAGE_TITLES[location.pathname] || "ChronosFlow";
 
   // Cmd/Ctrl + D toggles theme (matches Stitch sidebar badge)
   useEffect(() => {
@@ -197,9 +220,58 @@ export default function Layout() {
         </div>
       </aside>
 
+      {/* Mobile Compact Top App Bar */}
+      <header
+        className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--cf-border-subtle)] bg-[var(--cf-sidebar)]/95 backdrop-blur px-4 pb-2.5 lg:hidden"
+        style={{ paddingTop: "max(0.625rem, env(safe-area-inset-top))" }}
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <img
+            src="/chronosflow-logo.png"
+            alt="ChronosFlow"
+            className="h-7 w-7 object-contain shrink-0"
+          />
+          <span className="truncate font-heading text-[16px] font-semibold tracking-tight text-foreground">
+            {mobileTitle}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={toggleDarkLight}
+            aria-label="Toggle theme"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] text-muted-foreground hover:text-foreground transition-colors"
+          >
+            {appliedTheme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/account")}
+            aria-label="Open account and plans"
+            className="flex h-8 items-center gap-1.5 rounded-full border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-0.5 pe-2.5 text-[11px] font-medium text-foreground"
+          >
+            {userProfile?.profilePicture || user?.profilePicture ? (
+              <img
+                src={userProfile?.profilePicture || user?.profilePicture}
+                alt={displayName}
+                className="h-6 w-6 rounded-full object-cover shrink-0"
+              />
+            ) : (
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--cf-mint)] text-[10px] font-bold text-[var(--cf-mint-ink)]">
+                {initials}
+              </span>
+            )}
+            <span dir="ltr" className="font-mono text-muted-foreground tabular-nums">
+              {subscriptionStatus?.days_remaining ?? 14}d
+            </span>
+          </button>
+        </div>
+      </header>
+
       {/* Main Content */}
       <main
-        className="mx-auto w-full pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))] lg:ms-[224px] lg:max-w-[calc(100%-224px)] lg:px-8 lg:py-6"
+        className="mx-auto w-full pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-4 lg:ms-[224px] lg:max-w-[calc(100%-224px)] lg:px-8 lg:py-6"
         style={{
           paddingInlineStart: "max(1rem, env(safe-area-inset-left))",
           paddingInlineEnd: "max(1rem, env(safe-area-inset-right))",
@@ -211,22 +283,24 @@ export default function Layout() {
         </div>
       </main>
 
-      {/* Mobile Bottom Tab Bar */}
+      {/* Mobile 5-Tab Bottom Bar */}
       <nav
         className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[var(--cf-border-default)] bg-[var(--cf-sidebar)] lg:hidden"
         style={{
           paddingTop: "0.375rem",
           paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))",
-          paddingInline: "0.5rem",
+          paddingInline: "0.25rem",
         }}
       >
-        {primary.map((item) => (
+        {mobilePrimary.map((item) => (
           <NavItem key={item[1]} item={item} mobile />
         ))}
         <button
           type="button"
           onClick={() => setMoreOpen((v) => !v)}
-          className="flex flex-col items-center gap-1 rounded-[10px] px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+          className={`flex flex-col items-center gap-1 rounded-[10px] px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
+            moreOpen ? "text-[var(--cf-mint)]" : "text-muted-foreground hover:text-foreground"
+          }`}
         >
           <Menu className="w-4 h-4" />
           <span>More</span>
@@ -243,7 +317,7 @@ export default function Layout() {
           />
           <div className="fixed inset-x-3 bottom-[4.75rem] z-40 rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-2 lg:hidden">
             <div className="grid grid-cols-2 gap-1">
-              {more.map((item) => (
+              {mobileMore.map((item) => (
                 <NavItem key={item[1]} item={item} onNavigate={closeSheet} />
               ))}
             </div>

@@ -216,25 +216,25 @@ export default function GoalsView() {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[var(--cf-border-subtle)] flex items-center justify-between gap-2">
-                <span dir="ltr" className="text-[12px] text-muted-foreground tabular-nums">
+              <div className="pt-3 border-t border-[var(--cf-border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <span dir="ltr" className="text-[12px] font-mono text-muted-foreground tabular-nums">
                   {Math.round(goal.value)} / {goal.target} {goal.metric === "hours" ? "hrs" : "sessions"}
                 </span>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2 w-full sm:w-auto">
                   <button
                     type="button"
                     onClick={() => deleteGoal(goal.id)}
                     aria-label={`Delete ${goal.displayTitle}`}
-                    className="rounded-[8px] p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all"
+                    className="rounded-[8px] p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-all shrink-0"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                   <button
                     type="button"
                     onClick={() => handleLogSession(goal)}
-                    className="rounded-[8px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-2)] px-2.5 py-1 text-[12px] font-medium text-foreground hover:border-[var(--cf-mint-border)] hover:text-[var(--cf-mint)] transition-colors"
+                    className="flex-1 sm:flex-none rounded-[8px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-2)] px-3 py-2 sm:py-1 text-[12px] font-medium text-foreground hover:border-[var(--cf-mint-border)] hover:text-[var(--cf-mint)] transition-colors"
                   >
-                    + Log session
+                    +1 session
                   </button>
                 </div>
               </div>
