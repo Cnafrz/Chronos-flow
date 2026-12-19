@@ -297,7 +297,7 @@ export default function AccountBillingView() {
           <div>
             <h2 className="text-[22px] font-semibold text-foreground">انتخاب پلن</h2>
             <p className="text-[13px] text-muted-foreground mt-0.5">
-              شروع با {PRICING_META.trialDays.toLocaleString("fa-IR")} روز تست رایگان و بدون پرداخت اولیه
+              خرید مستقیم با امکان لغو تمدید در هر زمان
             </p>
           </div>
 
@@ -338,13 +338,21 @@ export default function AccountBillingView() {
               <article
                 key={plan.id}
                 onClick={() => setSelectedId(plan.id)}
-                className={`rounded-[12px] border p-5 flex flex-col gap-4 cursor-pointer transition-colors ${
+                className={`relative rounded-[12px] border p-5 flex flex-col gap-4 cursor-pointer transition-all duration-150 ${
                   isRec
-                    ? "border-[var(--cf-mint)] bg-[var(--cf-surface-1)]"
+                    ? "border-[var(--cf-mint)] ring-1 ring-[var(--cf-mint-border)] bg-[var(--cf-surface-1)] hover:-translate-y-0.5"
                     : isSelected
-                    ? "border-[var(--cf-border-strong)] bg-[var(--cf-surface-1)]"
-                    : "border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] hover:border-[var(--cf-border-strong)]"
+                    ? "border-[var(--cf-border-strong)] bg-[var(--cf-surface-2)] -translate-y-0.5"
+                    : "border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] hover:border-[var(--cf-border-strong)] hover:bg-[var(--cf-surface-2)]/60 hover:-translate-y-0.5"
                 }`}
+                style={
+                  isRec
+                    ? {
+                        backgroundImage:
+                          "radial-gradient(360px 180px at 50% 0%, var(--cf-mint-soft), transparent 72%)",
+                      }
+                    : undefined
+                }
               >
                 <div className="flex items-start justify-between gap-2">
                   <div dir="ltr" className="text-start">

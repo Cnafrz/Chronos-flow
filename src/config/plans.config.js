@@ -33,7 +33,7 @@ export const PLANS = [
     annualPrice: 890000,
     deviceLimit: 1,
     aiLimitLabel: "۳ ثبت تسک هوشمند در روز",
-    ctaFa: "شروع تست ۳ روزه",
+    ctaFa: "انتخاب Spark",
     featuresFa: [
       "تسک و تایم‌لاین نامحدود",
       "تقویم شمسی و میلادی",
@@ -56,7 +56,7 @@ export const PLANS = [
     annualSavingsPercent: 22,
     deviceLimit: 3,
     aiLimitLabel: "ثبت هوشمند نامحدود (مصرف منصفانه)",
-    ctaFa: "شروع تست ۳ روزه Flow",
+    ctaFa: "ارتقا به Flow",
     featuresFa: [
       "همه‌ی امکانات Spark",
       "ثبت هوشمند نامحدود (مصرف منصفانه)",
@@ -77,7 +77,7 @@ export const PLANS = [
     oneTimePrice: 5400000,
     deviceLimit: 3,
     aiLimitLabel: "دسترسی زودهنگام + سقف منصفانه ۲۰۰ درخواست/روز",
-    ctaFa: "رزرو نسخه‌ی Founder",
+    ctaFa: "خرید Founder",
     featuresFa: [
       "همه‌ی امکانات Flow برای همیشه",
       "۳ دستگاه همزمان",
