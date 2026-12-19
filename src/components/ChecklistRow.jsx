@@ -1,5 +1,5 @@
 import { forwardRef, memo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Check, Clock, X, GripVertical, Timer, Target } from "lucide-react";
 import CategoryBadge from "@/components/CategoryBadge";
 import { formatDuration } from "@/lib/categories";
@@ -34,24 +34,19 @@ const ChecklistRow = memo(forwardRef(function ChecklistRow(
         type="button"
         onClick={() => onToggle(item.id)}
         aria-label={item.completed ? `Mark ${item.title} incomplete` : `Complete ${item.title}`}
-        className={`relative shrink-0 w-[18px] h-[18px] rounded-full border-[1.5px] flex items-center justify-center transition-all duration-180 cursor-pointer ${
+        className={`relative shrink-0 w-[18px] h-[18px] rounded-full border-[1.5px] flex items-center justify-center transition-colors duration-150 ease-out cursor-pointer ${
           item.completed
-            ? "bg-[var(--cf-mint)] border-[var(--cf-mint)] scale-105"
+            ? "bg-[var(--cf-mint)] border-[var(--cf-mint)]"
             : "border-[var(--cf-border-strong)] hover:border-[var(--cf-mint)]"
         }`}
       >
-        <AnimatePresence>
-          {item.completed && (
-            <motion.div
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 380, damping: 24 }}
-            >
-              <Check className="w-2.5 h-2.5 text-[var(--cf-mint-ink)]" strokeWidth={3} />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <Check
+          className={`w-2.5 h-2.5 text-[var(--cf-mint-ink)] transition-opacity ease-out ${
+            item.completed ? "opacity-100" : "opacity-0"
+          }`}
+          style={{ transitionDuration: "140ms" }}
+          strokeWidth={3}
+        />
       </button>
 
       <div className="flex-1 min-w-0 flex items-center gap-2">

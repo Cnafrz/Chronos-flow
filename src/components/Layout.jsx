@@ -123,10 +123,13 @@ export default function Layout() {
       >
         {/* Brand */}
         <div className="flex items-center gap-2.5 px-2 pt-1 pb-6">
-          <div className="flex h-7 w-7 items-center justify-center rounded-[8px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-2)] text-[13px] font-bold text-foreground">
-            C
+          <div className="flex h-7 w-7 items-center justify-center rounded-[8px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-2)] text-[var(--cf-mint)]">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 3a9 9 0 1 0 9 9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
           </div>
-          <span className="text-[15px] font-semibold tracking-tight text-foreground">
+          <span className="text-[15px] font-heading font-semibold tracking-tight text-foreground">
             ChronosFlow
           </span>
         </div>

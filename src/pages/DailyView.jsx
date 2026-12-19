@@ -1,7 +1,5 @@
 import { useState } from "react";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
-import Confetti from "react-confetti";
-import { useWindowSize } from "react-use";
 import { useTasks } from "@/hooks/useTasks";
 import { useAppStore } from "@/store/useAppStore";
 import ChecklistRow from "@/components/ChecklistRow";
@@ -20,7 +18,6 @@ export default function DailyView() {
   const t = useTasks();
   const { userProfile, tasks, calendarEvents } = useAppStore();
   const [filter, setFilter] = useState("all");
-  const { width, height } = useWindowSize();
 
   const calSys = calendarSystem(userProfile?.settings);
   const todayLabel = getWeekdayLabel(new Date(), calSys);
@@ -40,7 +37,6 @@ export default function DailyView() {
   const completed = todayItems.filter((i) => i.completed).length;
   const total = todayItems.length;
   const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
-  const isAllDone = total > 0 && completed === total;
 
   const focusItems = [...todayItems]
     .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0))
@@ -52,17 +48,6 @@ export default function DailyView() {
 
   return (
     <div>
-      {isAllDone && (
-        <Confetti
-          width={width}
-          height={height}
-          recycle={false}
-          numberOfPieces={240}
-          gravity={0.22}
-          initialVelocityY={18}
-        />
-      )}
-
       {/* Stitch Header */}
       <header className="flex flex-wrap items-center justify-between gap-4 mb-5">
         <div>
