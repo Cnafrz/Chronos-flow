@@ -2,7 +2,7 @@ import React from "react";
 
 export default function AuthLayout({ title, subtitle, footer, children }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4 py-10">
+    <div className="min-h-screen flex items-center justify-center bg-transparent px-4 py-10">
       <div className="w-full max-w-[380px]">
         <div className="flex items-center gap-2.5 mb-8">
           <div className="flex h-8 w-8 items-center justify-center rounded-[8px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] text-[var(--cf-mint)]">

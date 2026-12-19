@@ -111,7 +111,7 @@ export default function Layout() {
   const closeSheet = () => setMoreOpen(false);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-transparent text-foreground">
       {/* Desktop Sidebar — Stitch Charcoal */}
       <aside
         className="fixed inset-y-0 start-0 z-30 hidden w-[224px] border-e border-[var(--cf-border-subtle)] bg-[var(--cf-sidebar)] lg:flex lg:flex-col"
