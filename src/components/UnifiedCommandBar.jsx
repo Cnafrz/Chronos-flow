@@ -7,6 +7,13 @@ import toast from "react-hot-toast";
 const NATURAL_PATTERN =
   /(\b\d{1,2}:\d{2}\b|\b\d+\s*(?:min|mins|minute|minutes|m|h|hr|hour|hours)\b|دقیقه|ساعت|urgent|important|فوری|مهم)/i;
 
+function getShortcutLabel() {
+  if (typeof navigator === "undefined") return "Ctrl K";
+  const ua = navigator.userAgent || "";
+  const isApple = /Mac|iPhone|iPad|iPod/i.test(ua) && !/Android|Windows/i.test(ua);
+  return isApple ? "⌘K" : "Ctrl K";
+}
+
 export default function UnifiedCommandBar() {
   const { addTaskToToday } = useAppStore();
   const [value, setValue] = useState("");
@@ -14,6 +21,7 @@ export default function UnifiedCommandBar() {
   const [suggesting, setSuggesting] = useState(false);
   const [suggestionData, setSuggestionData] = useState(null);
   const inputRef = useRef(null);
+  const shortcutLabel = getShortcutLabel();
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -77,14 +85,14 @@ export default function UnifiedCommandBar() {
     <section aria-label="Quick add and AI suggestions">
       <div className="flex items-center justify-between gap-2 mb-2">
         <h2 className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground">
-          <Sparkles className="w-3.5 h-3.5 text-[var(--cf-mint)]" />
+          <Sparkles className="w-3.5 h-3.5 text-muted-foreground" />
           <span>Quick add</span>
         </h2>
         <button
           type="button"
           onClick={handleSuggestToday}
           disabled={suggesting}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:border-[var(--cf-mint-border)] transition-colors disabled:opacity-55"
+          className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] px-2.5 py-1 text-[12px] font-medium text-muted-foreground hover:text-foreground hover:border-[var(--cf-border-strong)] transition-colors disabled:opacity-55"
         >
           {suggesting && <Loader2 className="w-3 h-3 animate-spin text-[var(--cf-mint)]" />}
           <span>{suggestionData?.free_slots ? `${suggestionData.free_slots.length} free slots` : "Suggest"}</span>
@@ -92,18 +100,23 @@ export default function UnifiedCommandBar() {
       </div>
 
       <form onSubmit={handleSubmit} className="flex items-center gap-2">
-        <div className="flex-1 flex items-center gap-2 rounded-[10px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] px-3 py-2 focus-within:border-[var(--cf-mint-border)] transition-colors">
+        <div className="flex-1 flex items-center gap-2 rounded-[10px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] px-3 py-2 focus-within:border-[var(--cf-border-strong)] transition-colors">
           <input
             ref={inputRef}
             type="text"
+            dir="auto"
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="Code review 14:30 45m  یا  مرور جزوه ۱۶:۰۰"
+            placeholder="Code review at 14:30 for 45m"
+            style={{ unicodeBidi: "plaintext" }}
             aria-label="Add task or natural language command"
-            className="flex-1 min-w-0 bg-transparent text-[13px] text-foreground placeholder:text-muted-foreground/70 outline-none"
+            className="flex-1 min-w-0 bg-transparent text-[13px] text-foreground placeholder:text-muted-foreground/75 outline-none"
           />
-          <kbd dir="ltr" className="hidden sm:inline-flex text-[10px] text-muted-foreground/70 border border-[var(--cf-border-subtle)] rounded px-1.5 py-0.5">
-            ⌘K
+          <kbd
+            dir="ltr"
+            className="hidden sm:inline-flex font-mono text-[10px] text-muted-foreground border border-[var(--cf-border-subtle)] rounded-[6px] px-1.5 py-0.5 shrink-0"
+          >
+            {shortcutLabel}
           </kbd>
         </div>
         <button
@@ -121,11 +134,11 @@ export default function UnifiedCommandBar() {
           {suggestionData.suggestions.slice(0, 2).map((s) => (
             <div
               key={s.id}
-              className="rounded-[12px] border border-[var(--cf-border-subtle)] bg-[var(--cf-surface-2)] p-3 flex flex-col gap-2"
+              className="rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-3 flex flex-col gap-1.5"
             >
-              <div className="flex items-center justify-between text-[11px] tabular-nums">
-                <span className="text-[var(--cf-amber)]">{s.recommended_slot || "Open slot"}</span>
-                {s.duration && <span dir="ltr" className="text-muted-foreground">{s.duration}m</span>}
+              <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-muted-foreground">
+                <span dir="ltr">{s.recommended_slot || "Open slot"}</span>
+                {s.duration && <span dir="ltr">{s.duration}m</span>}
               </div>
               <p className="text-[13px] font-medium text-foreground truncate">{s.title}</p>
             </div>

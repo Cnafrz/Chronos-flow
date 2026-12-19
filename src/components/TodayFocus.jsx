@@ -63,7 +63,7 @@ export default function TodayFocus({ items, onToggle }) {
                             >
                               <GripVertical className="w-3.5 h-3.5" />
                             </span>
-                            <span dir="ltr" className="text-[11px] font-semibold text-muted-foreground tabular-nums">
+                            <span dir="ltr" className="font-mono text-[11px] font-semibold text-[var(--cf-mint)] tabular-nums">
                               #{index + 1}
                             </span>
                             <CategoryBadge category={item.category} />

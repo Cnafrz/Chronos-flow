@@ -155,10 +155,12 @@ export default function Layout() {
               {appliedTheme === "dark" ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
               <span>{appliedTheme === "dark" ? "Dark" : "Light"}</span>
             </span>
-            <kbd dir="ltr" className="text-[10px] text-muted-foreground/70">⌘D</kbd>
+            <kbd dir="ltr" className="font-mono text-[10px] text-muted-foreground/70">
+              {/Mac|iPhone|iPad|iPod/i.test(navigator.userAgent || "") && !/Android|Windows/i.test(navigator.userAgent || "") ? "⌘D" : "Ctrl D"}
+            </kbd>
           </button>
 
-          <div className="flex items-center gap-1 rounded-[12px] border border-[var(--cf-mint-border)] bg-[var(--cf-surface-1)] p-1.5">
+          <div className="flex items-center gap-1 rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-1.5">
             <button
               type="button"
               onClick={() => navigate("/account")}

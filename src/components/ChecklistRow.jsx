@@ -4,10 +4,32 @@ import { Check, Clock, X, GripVertical, Timer, Target } from "lucide-react";
 import CategoryBadge from "@/components/CategoryBadge";
 import { formatDuration } from "@/lib/categories";
 
+function formatEndTime(startTime, endTime, duration) {
+  if (endTime) return fmt(endTime);
+  if (!startTime || !duration) return null;
+  const [h, m] = startTime.split(":").map(Number);
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
+  const total = Math.min(23 * 60 + 59, h * 60 + m + Number(duration));
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+function fmt(t) {
+  if (!t) return "";
+  const [h, m] = t.split(":");
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
 const ChecklistRow = memo(forwardRef(function ChecklistRow(
   { item, draggableProps, dragHandleProps, onToggle, onPin, onRemove },
   ref
 ) {
+  const computedEnd = formatEndTime(item.startTime, item.endTime, item.duration);
+  const timeRange = item.startTime
+    ? computedEnd
+      ? `${fmt(item.startTime)}–${computedEnd}`
+      : fmt(item.startTime)
+    : null;
+
   return (
     <motion.div
       ref={ref}
@@ -17,11 +39,9 @@ const ChecklistRow = memo(forwardRef(function ChecklistRow(
       exit={{ opacity: 0 }}
       transition={{ duration: 0.16 }}
       {...draggableProps}
-      className={`group flex items-center gap-3 rounded-[12px] border px-3.5 py-3 transition-colors duration-150 ${
-        item.pinned
-          ? "border-[var(--cf-mint-border)] bg-[var(--cf-surface-2)]"
-          : "border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] hover:border-[var(--cf-border-strong)]"
-      } ${item.completed ? "opacity-55" : ""}`}
+      className={`group flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1.5 rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] px-3.5 py-3 hover:border-[var(--cf-border-strong)] transition-colors duration-150 ${
+        item.completed ? "opacity-55" : ""
+      }`}
     >
       <span
         {...dragHandleProps}
@@ -57,19 +77,31 @@ const ChecklistRow = memo(forwardRef(function ChecklistRow(
         >
           {item.title}
         </span>
-        <CategoryBadge category={item.category} />
+        {item.category ? (
+          <CategoryBadge category={item.category} />
+        ) : (
+          <span className="hidden sm:inline-flex items-center rounded-full border border-[var(--cf-border-subtle)] bg-[var(--cf-surface-2)] px-2 py-0.5 text-[11px] text-muted-foreground shrink-0">
+            General
+          </span>
+        )}
       </div>
 
-      <div className="flex items-center gap-2.5 shrink-0">
-        {item.startTime && (
-          <span dir="ltr" className="hidden sm:inline-flex items-center gap-1 text-[12px] text-muted-foreground tabular-nums">
-            <Clock className="w-3 h-3" />
-            {fmt(item.startTime)}{item.endTime ? `–${fmt(item.endTime)}` : ""}
+      <div className="flex items-center gap-2.5 shrink-0 ms-auto sm:ms-0">
+        {timeRange && (
+          <span
+            dir="ltr"
+            className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground tabular-nums"
+          >
+            <Clock className="w-3 h-3 shrink-0" />
+            {timeRange}
           </span>
         )}
         {item.duration && (
-          <span dir="ltr" className="inline-flex items-center gap-1 text-[12px] text-muted-foreground tabular-nums">
-            <Timer className="w-3 h-3" />
+          <span
+            dir="ltr"
+            className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground tabular-nums"
+          >
+            <Timer className="w-3 h-3 shrink-0" />
             {formatDuration(item.duration)}
           </span>
         )}
@@ -81,7 +113,7 @@ const ChecklistRow = memo(forwardRef(function ChecklistRow(
           }}
           className={`p-1.5 rounded-[8px] transition-colors duration-150 touch-manipulation cursor-pointer ${
             item.pinned
-              ? "text-[var(--cf-mint)] bg-[var(--cf-mint-soft)] ring-1 ring-[var(--cf-mint-border)]"
+              ? "text-[var(--cf-mint)] bg-[var(--cf-mint-soft)]"
               : "text-muted-foreground/45 hover:text-foreground hover:bg-[var(--cf-surface-3)] opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
           }`}
           aria-label={item.pinned ? "Remove from Today's Focus" : "Add to Today's Focus"}
@@ -110,11 +142,5 @@ const ChecklistRow = memo(forwardRef(function ChecklistRow(
     </motion.div>
   );
 }));
-
-function fmt(t) {
-  if (!t) return "";
-  const [h, m] = t.split(":");
-  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-}
 
 export default ChecklistRow;

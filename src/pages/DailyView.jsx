@@ -13,6 +13,8 @@ import { reorder } from "@/lib/utils";
 import { formatCalendarDate, getWeekdayLabel, calendarSystem } from "@/lib/calendar";
 
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+const toLatinDigits = (str) =>
+  String(str || "").replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
 
 export default function DailyView() {
   const t = useTasks();
@@ -21,7 +23,8 @@ export default function DailyView() {
 
   const calSys = calendarSystem(userProfile?.settings);
   const todayLabel = getWeekdayLabel(new Date(), calSys);
-  const dateLabel = formatCalendarDate(new Date(), calSys);
+  const rawDateLabel = formatCalendarDate(new Date(), calSys);
+  const dateLabel = document.documentElement.lang === "fa" ? rawDateLabel : toLatinDigits(rawDateLabel);
   const todayDow = WEEKDAYS[new Date().getDay()];
   const todayStr = new Date().toDateString();
   const todayIso = new Date().toISOString().slice(0, 10);
@@ -112,7 +115,7 @@ export default function DailyView() {
             <div className="rounded-[14px] border border-dashed border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] px-5 py-8 text-center">
               <p className="text-[13px] text-muted-foreground">
                 {todayItems.length === 0
-                  ? "No tasks yet. Press ⌘K above to add your first task."
+                  ? `No tasks yet. Press ${/Mac|iPhone|iPad|iPod/i.test(navigator.userAgent || "") && !/Android|Windows/i.test(navigator.userAgent || "") ? "⌘K" : "Ctrl K"} above to add your first task.`
                   : "No tasks in this category."}
               </p>
             </div>
