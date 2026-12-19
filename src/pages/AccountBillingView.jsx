@@ -1,9 +1,20 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Calendar, Camera, CheckCircle2, Hourglass, ShieldCheck, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Calendar,
+  Camera,
+  CheckCircle2,
+  Hourglass,
+  Laptop,
+  ShieldCheck,
+  Users,
+  X,
+} from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useAppStore } from "@/store/useAppStore";
 import { SubscriptionService } from "@/services/SubscriptionService";
+import { PLANS, PRICING_FAQ, PRICING_META, formatToman } from "@/config/plans.config";
 import toast from "react-hot-toast";
 
 function resizeAvatarToDataUrl(file, maxSize = 256) {
@@ -16,8 +27,7 @@ function resizeAvatarToDataUrl(file, maxSize = 256) {
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
         resolve(canvas.toDataURL("image/jpeg", 0.85));
       };
       img.onerror = reject;
@@ -27,53 +37,6 @@ function resizeAvatarToDataUrl(file, maxSize = 256) {
     reader.readAsDataURL(file);
   });
 }
-
-const PERSIAN_PLANS = [
-  {
-    id: "starter",
-    apiPlan: "monthly",
-    name: "استارتر",
-    badge: "ماهانه",
-    price: "۱۹۰٬۰۰۰",
-    unit: "تومان / ماه",
-    features: [
-      "تسک و تایم‌لاین نامحدود",
-      "تقویم شمسی و میلادی",
-      "۱۰ تسک هوش مصنوعی در روز",
-    ],
-    cta: "انتخاب استارتر",
-  },
-  {
-    id: "pro",
-    apiPlan: "yearly",
-    name: "فلو پرو",
-    badge: "محبوب‌ترین",
-    featured: true,
-    price: "۱۴۹٬۰۰۰",
-    unit: "تومان / ماه · سالانه",
-    features: [
-      "ثبت نامحدود با هوش مصنوعی",
-      "پیشنهاد هوشمند زمان آزاد",
-      "آمار، پارتنر و تم‌ها",
-    ],
-    cta: "انتخاب فلو پرو",
-  },
-  {
-    id: "lifetime",
-    apiPlan: "yearly",
-    name: "مادام‌العمر",
-    badge: "یک‌بار پرداخت",
-    amberBadge: true,
-    price: "۳٬۹۰۰٬۰۰۰",
-    unit: "تومان یک‌بار",
-    features: [
-      "تمام امکانات فلو پرو",
-      "تا ۳ دستگاه همزمان",
-      "دسترسی زودهنگام به هوش مصنوعی",
-    ],
-    cta: "انتخاب مادام‌العمر",
-  },
-];
 
 function getInitials(name, email) {
   const src = (name || email || "U").trim();
@@ -86,7 +49,9 @@ export default function AccountBillingView() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { userProfile, subscriptionStatus, refreshSubscription, updateUserProfile } = useAppStore();
-  const [selectedId, setSelectedId] = useState("pro");
+
+  const [cycle, setCycle] = useState(PRICING_META.defaultBillingCycle); // "monthly" | "annual"
+  const [selectedId, setSelectedId] = useState("flow");
   const [loading, setLoading] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
@@ -98,13 +63,40 @@ export default function AccountBillingView() {
   const profilePicture = userProfile?.profilePicture || user?.profilePicture || "";
   const email = user?.email || "";
   const initials = getInitials(displayName, email);
+  const isWeb = SubscriptionService.isWebPlatform();
+
+  const daysLeft = subscriptionStatus?.days_remaining ?? PRICING_META.trialDays;
+  const statusLabel = subscriptionStatus?.status === "active" ? "Active plan" : "Trial access";
+  const pct = Math.min(100, Math.max(8, Math.round(((PRICING_META.trialDays - daysLeft) / PRICING_META.trialDays) * 100)));
+
+  const selectedPlan = PLANS.find((p) => p.id === selectedId) || PLANS[1];
+
+  // Offer JSON-LD structured data built directly from plans.config.js
+  const jsonLd = useMemo(
+    () => ({
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: "ChronosFlow",
+      applicationCategory: "ProductivityApplication",
+      operatingSystem: "Web, Windows, Android",
+      offers: PLANS.map((plan) => ({
+        "@type": "Offer",
+        name: `${plan.nameEn} (${plan.nameFa})`,
+        priceCurrency: PRICING_META.currency,
+        price:
+          plan.billingType === "lifetime"
+            ? plan.oneTimePrice
+            : cycle === "annual"
+            ? plan.annualPrice
+            : plan.monthlyPrice,
+        availability: "https://schema.org/InStock",
+      })),
+    }),
+    [cycle]
+  );
 
   const openEditProfile = () => {
-    setProfileForm({
-      displayName,
-      username,
-      profilePicture,
-    });
+    setProfileForm({ displayName, username, profilePicture });
     setEditOpen(true);
   };
 
@@ -126,7 +118,11 @@ export default function AccountBillingView() {
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     const cleanName = profileForm.displayName.trim();
-    const cleanUsername = profileForm.username.trim().replace(/^@+/, "").toLowerCase().replace(/[^a-z0-9._-]/g, "");
+    const cleanUsername = profileForm.username
+      .trim()
+      .replace(/^@+/, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]/g, "");
     if (!cleanName) {
       toast.error("Display name is required");
       return;
@@ -136,10 +132,7 @@ export default function AccountBillingView() {
       await updateUserProfile({
         displayName: cleanName,
         profilePicture: profileForm.profilePicture,
-        settings: {
-          ...(userProfile?.settings || {}),
-          username: cleanUsername,
-        },
+        settings: { ...(userProfile?.settings || {}), username: cleanUsername },
       });
       toast.success("Profile updated");
       setEditOpen(false);
@@ -149,25 +142,20 @@ export default function AccountBillingView() {
       setSavingProfile(false);
     }
   };
-  const selectedPlan = PERSIAN_PLANS.find((p) => p.id === selectedId) || PERSIAN_PLANS[1];
-  const isWeb = SubscriptionService.isWebPlatform();
 
-  const daysLeft = subscriptionStatus?.days_remaining ?? 14;
-  const statusLabel = subscriptionStatus?.status === "active" ? "ACTIVE PLAN" : "TRIAL ACCESS";
-  const pct = Math.min(100, Math.max(8, Math.round(((14 - daysLeft) / 14) * 100)));
-
-  const handleUpgrade = async () => {
+  const handleCheckout = async (plan) => {
+    setSelectedId(plan.id);
     if (!isWeb) {
       toast("Subscription billing is managed on the web app.");
       return;
     }
     setLoading(true);
     try {
-      const res = await SubscriptionService.createCheckout(selectedPlan.apiPlan, "mock");
+      const res = await SubscriptionService.createCheckout(plan.apiPlan, "mock");
       if (res.provider === "mock") {
         await SubscriptionService.verifyCheckout(res.transaction_id);
         await refreshSubscription();
-        toast.success(`پلن ${selectedPlan.name} فعال شد`);
+        toast.success(`پلن ${plan.nameFa} فعال شد`);
       } else if (res.checkout_url) {
         window.location.href = res.checkout_url;
       }
@@ -178,32 +166,62 @@ export default function AccountBillingView() {
     }
   };
 
+  const getDisplayPrice = (plan) => {
+    if (plan.billingType === "lifetime") {
+      return { main: formatToman(plan.oneTimePrice), unit: `${PRICING_META.currencyLabel} · یک‌بار`, sub: null };
+    }
+    if (cycle === "annual") {
+      const monthlyEq = plan.annualMonthlyEquivalent ?? Math.round(plan.annualPrice / 12);
+      return {
+        main: formatToman(monthlyEq),
+        unit: `${PRICING_META.currencyLabel} در ماه`,
+        sub: `${formatToman(plan.annualPrice)} تومان سالانه${plan.annualSavingsPercent ? ` · ${plan.annualSavingsPercent.toLocaleString("fa-IR")}٪ صرفه‌جویی` : ""}`,
+      };
+    }
+    return {
+      main: formatToman(plan.monthlyPrice),
+      unit: `${PRICING_META.currencyLabel} در ماه`,
+      sub: "پرداخت ماهانه",
+    };
+  };
+
   return (
-    <div className="space-y-8">
-      {/* Header */}
+    <div className="space-y-8 pb-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      {/* Top Header */}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[13px] font-medium text-muted-foreground">
-            Account &amp; billing
-          </p>
-          <h1 className="text-[28px] font-semibold tracking-tight text-foreground mt-0.5">
+          <p className="text-[13px] font-medium text-muted-foreground">Account &amp; billing</p>
+          <h1 className="text-[28px] font-heading font-semibold tracking-tight text-foreground mt-0.5">
             {displayName}
           </h1>
         </div>
-        <button
-          type="button"
-          onClick={() => navigate("/")}
-          className="inline-flex items-center gap-2 rounded-[10px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] px-3.5 py-2 text-[13px] font-medium text-muted-foreground hover:text-foreground hover:bg-[var(--cf-surface-2)] transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Home</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => navigate("/pricing-survey")}
+            className="rounded-[8px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] px-3 py-2 text-[12px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            Pricing survey
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] px-3.5 py-2 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Home</span>
+          </button>
+        </div>
       </header>
 
-      {/* Top Row: Profile Card + Trial Countdown Card */}
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-4">
-        {/* Profile */}
-        <section className="rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 flex flex-col justify-between gap-5">
+      {/* Profile + Trial Cards */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <section className="rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 flex flex-col justify-between gap-5">
           <div className="flex items-center gap-3.5">
             {profilePicture ? (
               <img
@@ -225,16 +243,15 @@ export default function AccountBillingView() {
             <button
               type="button"
               onClick={openEditProfile}
-              className="rounded-[10px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-2)] px-3 py-1.5 text-[12px] font-medium text-foreground hover:bg-[var(--cf-surface-3)] transition-colors"
+              className="rounded-[8px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-2)] px-3 py-1.5 text-[12px] font-medium text-foreground hover:bg-[var(--cf-surface-3)] transition-colors"
             >
               Edit
             </button>
           </div>
-
           <div className="grid grid-cols-2 gap-4 pt-4 border-t border-[var(--cf-border-subtle)] text-[13px]">
             <div>
               <p className="text-[12px] text-muted-foreground">Calendar</p>
-              <p className="font-medium text-foreground mt-0.5">Solar Hijri (۱۴۰۵)</p>
+              <p className="font-medium text-foreground mt-0.5">Solar Hijri (1405)</p>
             </div>
             <div>
               <p className="text-[12px] text-muted-foreground">Languages</p>
@@ -243,32 +260,30 @@ export default function AccountBillingView() {
           </div>
         </section>
 
-        {/* Trial Countdown */}
-        <section className="rounded-[16px] border border-[var(--cf-amber-border)] bg-[var(--cf-surface-1)] p-5 flex flex-col justify-between gap-5">
+        <section className="rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 flex flex-col justify-between gap-5">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--cf-amber)]">
-                <Hourglass className="w-3.5 h-3.5" />
+              <p className="inline-flex items-center gap-1.5 text-[12px] font-medium text-muted-foreground">
+                <Hourglass className="w-3.5 h-3.5 text-[var(--cf-mint)]" />
                 {statusLabel}
               </p>
               <p dir="ltr" className="text-[24px] font-semibold text-foreground mt-2 tabular-nums">
                 {daysLeft} days left
               </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-[8px] bg-[var(--cf-amber)] px-2.5 py-1 text-[11px] font-semibold text-[#181207]">
+            <span className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-2)] px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
               <Calendar className="w-3 h-3" />
-              {subscriptionStatus?.plan === "trial" ? "Free Trial" : subscriptionStatus?.plan || "Trial"}
+              {PRICING_META.trialDays}-day free trial
             </span>
           </div>
-
           <div className="space-y-2">
             <div className="flex items-center justify-between text-[12px] text-muted-foreground tabular-nums">
               <span>{pct}% elapsed</span>
-              <span>{daysLeft}d remaining</span>
+              <span>No upfront card</span>
             </div>
-            <div className="h-2 w-full rounded-full bg-[var(--cf-surface-3)] overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-[var(--cf-surface-3)] overflow-hidden">
               <div
-                className="h-full rounded-full bg-[var(--cf-amber)] transition-[width] duration-200"
+                className="h-full rounded-full bg-[var(--cf-mint)] transition-[width] duration-200"
                 style={{ width: `${pct}%` }}
               />
             </div>
@@ -276,51 +291,109 @@ export default function AccountBillingView() {
         </section>
       </div>
 
-      {/* 3 Persian Plans */}
-      <section dir="rtl" className="space-y-4">
-        <h2 className="text-[20px] font-semibold text-foreground">انتخاب اشتراک</h2>
+      {/* Pricing Section (RTL Persian) */}
+      <section dir="rtl" className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-[22px] font-semibold text-foreground">انتخاب پلن</h2>
+            <p className="text-[13px] text-muted-foreground mt-0.5">
+              شروع با {PRICING_META.trialDays.toLocaleString("fa-IR")} روز تست رایگان و بدون پرداخت اولیه
+            </p>
+          </div>
 
+          {/* Monthly / Annual Toggle */}
+          <div className="inline-flex items-center rounded-[10px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-1">
+            <button
+              type="button"
+              onClick={() => setCycle("monthly")}
+              className={`rounded-[8px] px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
+                cycle === "monthly"
+                  ? "bg-[var(--cf-surface-3)] text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              ماهانه
+            </button>
+            <button
+              type="button"
+              onClick={() => setCycle("annual")}
+              className={`rounded-[8px] px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
+                cycle === "annual"
+                  ? "bg-[var(--cf-mint)] text-[var(--cf-mint-ink)] font-semibold"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              سالانه · ۲۲٪ صرفه‌جویی
+            </button>
+          </div>
+        </div>
+
+        {/* Good / Better / Best Plan Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {PERSIAN_PLANS.map((plan) => {
+          {PLANS.map((plan) => {
             const isSelected = selectedId === plan.id;
+            const isRec = plan.recommended;
+            const price = getDisplayPrice(plan);
             return (
-              <div
+              <article
                 key={plan.id}
                 onClick={() => setSelectedId(plan.id)}
-                className={`rounded-[16px] border p-5 flex flex-col gap-5 cursor-pointer transition-colors duration-150 ${
-                  isSelected
+                className={`rounded-[12px] border p-5 flex flex-col gap-4 cursor-pointer transition-colors ${
+                  isRec
                     ? "border-[var(--cf-mint)] bg-[var(--cf-surface-1)]"
+                    : isSelected
+                    ? "border-[var(--cf-border-strong)] bg-[var(--cf-surface-1)]"
                     : "border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] hover:border-[var(--cf-border-strong)]"
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-[16px] font-semibold text-foreground">{plan.name}</h3>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
-                      plan.featured
-                        ? "border border-[var(--cf-mint-border)] bg-[var(--cf-mint-soft)] text-[var(--cf-mint)]"
-                        : plan.amberBadge
-                        ? "text-[var(--cf-amber)]"
-                        : "text-muted-foreground"
-                    }`}
-                  >
-                    {plan.badge}
-                  </span>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="text-[18px] font-semibold text-foreground">{plan.nameFa}</h3>
+                    <p dir="ltr" className="text-[12px] text-muted-foreground text-start">
+                      {plan.nameEn}
+                    </p>
+                  </div>
+                  {plan.badgeFa && (
+                    <span
+                      className={`rounded-[6px] px-2 py-0.5 text-[11px] font-medium ${
+                        isRec
+                          ? "bg-[var(--cf-mint-soft)] text-[var(--cf-mint)] border border-[var(--cf-mint-border)]"
+                          : "bg-[var(--cf-surface-2)] text-muted-foreground border border-[var(--cf-border-subtle)]"
+                      }`}
+                    >
+                      {plan.badgeFa}
+                    </span>
+                  )}
                 </div>
 
+                {/* Real text price */}
                 <div className="pb-4 border-b border-[var(--cf-border-subtle)]">
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-[28px] font-semibold text-foreground tabular-nums">
-                      {plan.price}
+                    <span className="text-[30px] font-semibold text-foreground tabular-nums">
+                      {price.main}
                     </span>
-                    <span className="text-[12px] text-muted-foreground">{plan.unit}</span>
+                    <span className="text-[12px] text-muted-foreground">{price.unit}</span>
                   </div>
+                  {price.sub && (
+                    <p className="text-[12px] text-muted-foreground mt-1">{price.sub}</p>
+                  )}
+                  {plan.billingType === "lifetime" && (
+                    <p className="text-[12px] font-medium text-[var(--cf-amber)] mt-2 tabular-nums">
+                      {PRICING_META.founderBatch.remaining.toLocaleString("fa-IR")} از{" "}
+                      {PRICING_META.founderBatch.total.toLocaleString("fa-IR")} باقی‌مانده
+                    </p>
+                  )}
+                </div>
+
+                <div className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
+                  <Laptop className="w-3.5 h-3.5 shrink-0" />
+                  <span>تا {plan.deviceLimit.toLocaleString("fa-IR")} دستگاه فعال</span>
                 </div>
 
                 <ul className="space-y-2.5 flex-1">
-                  {plan.features.map((feat) => (
-                    <li key={feat} className="flex items-center gap-2 text-[13px] text-foreground/90">
-                      <CheckCircle2 className="w-4 h-4 text-[var(--cf-mint)] shrink-0" />
+                  {plan.featuresFa.map((feat) => (
+                    <li key={feat} className="flex items-start gap-2 text-[13px] text-foreground/90 leading-snug">
+                      <CheckCircle2 className="w-4 h-4 text-[var(--cf-mint)] shrink-0 mt-0.5" />
                       <span>{feat}</span>
                     </li>
                   ))}
@@ -328,34 +401,64 @@ export default function AccountBillingView() {
 
                 <button
                   type="button"
-                  className={`w-full rounded-[10px] py-2.5 text-[13px] font-semibold transition-colors ${
-                    isSelected
-                      ? "bg-[var(--cf-mint)] text-[var(--cf-mint-ink)]"
-                      : "bg-[var(--cf-surface-2)] text-foreground hover:bg-[var(--cf-surface-3)]"
+                  disabled={loading}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleCheckout(plan);
+                  }}
+                  className={`w-full rounded-[8px] py-2.5 text-[13px] font-semibold transition-colors disabled:opacity-50 ${
+                    isRec
+                      ? "bg-[var(--cf-mint)] text-[var(--cf-mint-ink)] hover:opacity-90"
+                      : "bg-[var(--cf-surface-2)] text-foreground border border-[var(--cf-border-default)] hover:bg-[var(--cf-surface-3)]"
                   }`}
                 >
-                  {isSelected ? `انتخاب‌شده · ${plan.name}` : plan.cta}
+                  {loading && selectedId === plan.id ? "در حال اتصال..." : plan.ctaFa}
                 </button>
-              </div>
+              </article>
             );
           })}
         </div>
 
-        {/* Bottom CTA bar */}
-        <div className="rounded-[14px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] px-5 py-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="inline-flex items-center gap-2 text-[13px] text-muted-foreground">
-            <ShieldCheck className="w-4 h-4 text-[var(--cf-mint)]" />
-            <span>ضمانت بازگشت وجه ۱۴ روزه</span>
+        {/* Trial End & Free Partner Policies */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-4 flex items-start gap-3">
+            <ShieldCheck className="w-4 h-4 text-[var(--cf-mint)] shrink-0 mt-0.5" />
+            <div className="text-[13px] leading-relaxed">
+              <p className="font-medium text-foreground mb-0.5">بعد از پایان دوره‌ی تست چه می‌شود؟</p>
+              <p className="text-muted-foreground">{PRICING_META.trialEndPolicy}</p>
+            </div>
           </div>
-          <button
-            type="button"
-            disabled={loading || !isWeb}
-            onClick={handleUpgrade}
-            className="rounded-[10px] bg-[var(--cf-mint)] px-5 py-2.5 text-[13px] font-semibold text-[var(--cf-mint-ink)] hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50"
-          >
-            {loading ? "در حال اتصال..." : `ارتقا به ${selectedPlan.name} — ${selectedPlan.price} تومان`}
-          </button>
+          <div className="rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-4 flex items-start gap-3">
+            <Users className="w-4 h-4 text-[var(--cf-mint)] shrink-0 mt-0.5" />
+            <div className="text-[13px] leading-relaxed">
+              <p className="font-medium text-foreground mb-0.5">دعوت رایگان پارتنر</p>
+              <p className="text-muted-foreground">{PRICING_META.freePartnerPolicy}</p>
+            </div>
+          </div>
         </div>
+
+        {/* Short FAQ */}
+        <div className="space-y-3 pt-2">
+          <h3 className="text-[16px] font-semibold text-foreground">سوالات متداول</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {PRICING_FAQ.map((item) => (
+              <div
+                key={item.q}
+                className="rounded-[12px] border border-[var(--cf-border-subtle)] bg-[var(--cf-surface-1)] p-4 space-y-1.5"
+              >
+                <p className="text-[13px] font-semibold text-foreground">{item.q}</p>
+                <p className="text-[12px] text-muted-foreground leading-relaxed">{item.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Selected Plan note for non-web */}
+        {!isWeb && (
+          <p className="text-[12px] text-muted-foreground">
+            مدیریت و پرداخت اشتراک ({selectedPlan.nameFa}) فقط در نسخه‌ی وب فعال است.
+          </p>
+        )}
       </section>
 
       {/* Edit Profile Modal */}
@@ -368,7 +471,7 @@ export default function AccountBillingView() {
         >
           <form
             onSubmit={handleSaveProfile}
-            className="w-full max-w-[400px] rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 space-y-4"
+            className="w-full max-w-[400px] rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 space-y-4"
           >
             <div className="flex items-center justify-between">
               <h2 className="font-heading text-[17px] font-semibold text-foreground">Edit profile</h2>
@@ -382,7 +485,6 @@ export default function AccountBillingView() {
               </button>
             </div>
 
-            {/* Avatar Upload */}
             <div className="flex items-center gap-4">
               {profileForm.profilePicture ? (
                 <img
@@ -433,7 +535,7 @@ export default function AccountBillingView() {
                 required
                 value={profileForm.displayName}
                 onChange={(e) => setProfileForm((prev) => ({ ...prev, displayName: e.target.value }))}
-                className="w-full rounded-[10px] border border-[var(--cf-border-default)] bg-background px-3 py-2 text-[14px] text-foreground outline-none focus:border-[var(--cf-mint-border)]"
+                className="w-full rounded-[8px] border border-[var(--cf-border-default)] bg-background px-3 py-2 text-[14px] text-foreground outline-none focus:border-[var(--cf-mint-border)]"
               />
             </div>
 
@@ -441,7 +543,7 @@ export default function AccountBillingView() {
               <label htmlFor="prof-username" className="block text-[12px] text-muted-foreground mb-1.5">
                 Username
               </label>
-              <div className="flex items-center rounded-[10px] border border-[var(--cf-border-default)] bg-background px-3 py-2 focus-within:border-[var(--cf-mint-border)]">
+              <div className="flex items-center rounded-[8px] border border-[var(--cf-border-default)] bg-background px-3 py-2 focus-within:border-[var(--cf-mint-border)]">
                 <span className="text-[14px] text-muted-foreground me-1">@</span>
                 <input
                   id="prof-username"
@@ -452,9 +554,6 @@ export default function AccountBillingView() {
                   className="flex-1 bg-transparent text-[14px] text-foreground outline-none"
                 />
               </div>
-              <p className="text-[11px] text-muted-foreground mt-1">
-                Lowercase letters, numbers, dots, underscores, or hyphens.
-              </p>
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-2">

@@ -16,6 +16,7 @@ import NotesView from "./pages/NotesView";
 import AnalyticsView from "./pages/AnalyticsView";
 import SettingsView from "./pages/SettingsView";
 import AccountBillingView from "./pages/AccountBillingView";
+import PricingSurveyView from "./pages/PricingSurveyView";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -54,13 +55,14 @@ const AuthenticatedApp = () => {
     );
   }
 
-  // Not authenticated → show auth screens
+  // Not authenticated → show auth screens (plus public pricing survey)
   if (!isAuthenticated) {
     return (
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/pricing-survey" element={<PricingSurveyView />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     );
@@ -69,6 +71,7 @@ const AuthenticatedApp = () => {
   // Authenticated → show main app
   return (
     <Routes>
+      <Route path="/pricing-survey" element={<PricingSurveyView />} />
       <Route element={<Layout />}>
         <Route path="/" element={<DailyView />} />
         <Route path="/weekly" element={<WeeklyView />} />
@@ -79,6 +82,7 @@ const AuthenticatedApp = () => {
         <Route path="/analytics" element={<AnalyticsView />} />
         <Route path="/settings" element={<SettingsView />} />
         <Route path="/account" element={<AccountBillingView />} />
+        <Route path="/pricing" element={<AccountBillingView />} />
         <Route path="*" element={<PageNotFound />} />
       </Route>
       {/* Redirect auth pages to home if already logged in */}
