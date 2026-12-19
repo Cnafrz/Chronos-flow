@@ -6,9 +6,9 @@ export default function AuthLayout({ title, subtitle, footer, children }) {
       <div className="w-full max-w-[380px]">
         <div className="flex items-center gap-2.5 mb-8">
           <img
-            src="/chronosflow-logo.jpg"
+            src="/chronosflow-logo.png"
             alt="ChronosFlow"
-            className="h-8 w-8 rounded-[8px] object-cover shrink-0 border border-[var(--cf-border-default)]"
+            className="h-8 w-8 object-contain shrink-0"
           />
           <span className="text-[16px] font-heading font-semibold tracking-tight text-foreground">
             ChronosFlow

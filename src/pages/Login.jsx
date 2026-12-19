@@ -123,9 +123,9 @@ export default function Login() {
       <header className="relative z-10 flex items-center justify-center pt-10 sm:pt-14">
         <div className="flex flex-col items-center gap-3.5">
           <img
-            src="/chronosflow-logo.jpg"
+            src="/chronosflow-logo.png"
             alt="ChronosFlow"
-            className="h-16 w-16 rounded-[16px] object-cover border border-white/10"
+            className="h-16 w-16 object-contain"
           />
           <span className="font-heading text-[24px] font-semibold tracking-tight text-[#F4F4F5]">
             ChronosFlow

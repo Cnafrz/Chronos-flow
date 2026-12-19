@@ -124,9 +124,9 @@ export default function Layout() {
         {/* Brand */}
         <div className="flex items-center gap-2.5 px-2 pt-1 pb-6">
           <img
-            src="/chronosflow-logo.jpg"
+            src="/chronosflow-logo.png"
             alt="ChronosFlow"
-            className="h-7 w-7 rounded-[8px] object-cover shrink-0 border border-[var(--cf-border-default)]"
+            className="h-7 w-7 object-contain shrink-0"
           />
           <span className="text-[15px] font-heading font-semibold tracking-tight text-foreground">
             ChronosFlow
@@ -165,9 +165,17 @@ export default function Layout() {
               onClick={() => navigate("/account")}
               className="flex flex-1 min-w-0 items-center gap-2.5 rounded-[8px] p-1 text-start hover:bg-[var(--cf-surface-2)] transition-colors"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--cf-mint)] text-[11px] font-bold text-[var(--cf-mint-ink)]">
-                {initials}
-              </span>
+              {userProfile?.profilePicture || user?.profilePicture ? (
+                <img
+                  src={userProfile?.profilePicture || user?.profilePicture}
+                  alt={displayName}
+                  className="h-8 w-8 rounded-full object-cover shrink-0"
+                />
+              ) : (
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--cf-mint)] text-[11px] font-bold text-[var(--cf-mint-ink)]">
+                  {initials}
+                </span>
+              )}
               <span className="min-w-0 flex-1 block">
                 <span className="block truncate text-[12px] font-semibold text-foreground leading-tight">
                   {displayName}
