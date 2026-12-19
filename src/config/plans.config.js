@@ -7,12 +7,12 @@
 export const PRICING_META = {
   currency: "IRT",
   currencyLabel: "تومان",
-  trialDays: 14,
+  trialDays: 3,
   defaultBillingCycle: "annual", // "monthly" | "annual"
   freePartnerPolicy:
     "هر کاربر پولی می‌تواند یک پارتنر را رایگان دعوت کند (فقط نمایش مشترک و چک‌لیست؛ بدون هوش مصنوعی و آمار).",
   trialEndPolicy:
-    "پس از پایان دوره‌ی تست ۱۴ روزه، هیچ مبلغی به‌صورت خودکار کسر نمی‌شود. حساب شما فقط‌خواندنی (Read-only) می‌شود و خروجی گرفتن از داده‌ها همیشه آزاد خواهد بود.",
+    "پس از پایان دوره‌ی تست ۳ روزه، هیچ مبلغی به‌صورت خودکار کسر نمی‌شود. حساب شما فقط‌خواندنی (Read-only) می‌شود و خروجی گرفتن از داده‌ها همیشه آزاد خواهد بود.",
   founderBatch: {
     total: 100,
     remaining: 100, // [confirm] update dynamically or manually as Founder seats sell
@@ -24,7 +24,7 @@ export const PLANS = [
   {
     id: "spark",
     apiPlan: "monthly",
-    nameFa: "جرقه",
+    nameFa: "Spark",
     nameEn: "Spark",
     recommended: false,
     badgeFa: null,
@@ -33,7 +33,7 @@ export const PLANS = [
     annualPrice: 890000,
     deviceLimit: 1,
     aiLimitLabel: "۳ ثبت تسک هوشمند در روز",
-    ctaFa: "شروع تست ۱۴ روزه",
+    ctaFa: "شروع تست ۳ روزه",
     featuresFa: [
       "تسک و تایم‌لاین نامحدود",
       "تقویم شمسی و میلادی",
@@ -45,7 +45,7 @@ export const PLANS = [
   {
     id: "flow",
     apiPlan: "yearly",
-    nameFa: "جریان",
+    nameFa: "Flow",
     nameEn: "Flow",
     recommended: true,
     badgeFa: "محبوب‌ترین",
@@ -56,9 +56,9 @@ export const PLANS = [
     annualSavingsPercent: 22,
     deviceLimit: 3,
     aiLimitLabel: "ثبت هوشمند نامحدود (مصرف منصفانه)",
-    ctaFa: "شروع تست ۱۴ روزه جریان",
+    ctaFa: "شروع تست ۳ روزه Flow",
     featuresFa: [
-      "همه‌ی امکانات جرقه",
+      "همه‌ی امکانات Spark",
       "ثبت هوشمند نامحدود (مصرف منصفانه)",
       "پیشنهاد هوشمند زمان آزاد",
       "آمار و تحلیل پیشرفت",
@@ -69,7 +69,7 @@ export const PLANS = [
   {
     id: "founder",
     apiPlan: "yearly",
-    nameFa: "بنیان‌گذار",
+    nameFa: "Founder",
     nameEn: "Founder",
     recommended: false,
     badgeFa: "مادام‌العمر",
@@ -77,9 +77,9 @@ export const PLANS = [
     oneTimePrice: 5400000,
     deviceLimit: 3,
     aiLimitLabel: "دسترسی زودهنگام + سقف منصفانه ۲۰۰ درخواست/روز",
-    ctaFa: "رزرو نسخه‌ی بنیان‌گذار",
+    ctaFa: "رزرو نسخه‌ی Founder",
     featuresFa: [
-      "همه‌ی امکانات جریان برای همیشه",
+      "همه‌ی امکانات Flow برای همیشه",
       "۳ دستگاه همزمان",
       "دسترسی زودهنگام به قابلیت‌های AI",
       "سقف مصرف منصفانه (۲۰۰ درخواست AI/روز)",
@@ -91,14 +91,14 @@ export const PLANS = [
 export const PRICING_FAQ = [
   {
     q: "تعداد دستگاه‌های مجاز در هر پلن چقدر است؟",
-    a: "جرقه از ۱ دستگاه فعال و پلن‌های جریان و بنیان‌گذار هرکدام از ۳ دستگاه همزمان (وب، ویندوز و اندروید) پشتیبانی می‌کنند.",
+    a: "Spark از ۱ دستگاه فعال و پلن‌های Flow و Founder هرکدام از ۳ دستگاه همزمان (وب، ویندوز و اندروید) پشتیبانی می‌کنند.",
   },
   {
     q: "اگر اشتراک را لغو کنم چه می‌شود؟",
-    a: "هر زمان می‌توانید تمدید را متوقف کنید. پس از پایان دوره‌ی پرداخت‌شده (یا تست ۱۴ روزه)، حساب شما فقط‌خواندنی می‌شود و همیشه می‌توانید از داده‌هایتان خروجی بگیرید.",
+    a: "هر زمان می‌توانید تمدید را متوقف کنید. پس از پایان دوره‌ی پرداخت‌شده (یا تست ۳ روزه)، حساب شما فقط‌خواندنی می‌شود و همیشه می‌توانید از داده‌هایتان خروجی بگیرید.",
   },
   {
-    q: "مصرف منصفانه (Fair Use) در پلن بنیان‌گذار یعنی چه؟",
+    q: "مصرف منصفانه (Fair Use) در پلن Founder یعنی چه؟",
     a: "برای حفظ کیفیت و سرعت سرور برای همه، سقف روزانه‌ی درخواست‌های هوش مصنوعی تا ۲۰۰ درخواست در روز است که برای استفاده‌ی روزمره بیش از نیاز است.",
   },
   {

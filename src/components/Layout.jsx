@@ -263,7 +263,7 @@ export default function Layout() {
               </span>
             )}
             <span dir="ltr" className="font-mono text-muted-foreground tabular-nums">
-              {subscriptionStatus?.days_remaining ?? 14}d
+              {subscriptionStatus?.days_remaining ?? 3}d
             </span>
           </button>
         </div>

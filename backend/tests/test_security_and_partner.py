@@ -12,12 +12,12 @@ def test_unauthenticated_requests_rejected(client):
     assert client.get("/api/v1/subscriptions/status").status_code == 401
 
 
-def test_trial_is_14_days_on_signup(client):
+def test_trial_is_3_days_on_signup(client):
     headers, user = _register_and_headers(client, "trial@example.com")
     assert user["subscription_status"] == "trial"
     assert user["has_active_access"] is True
     sub = client.get("/api/v1/subscriptions/status", headers=headers).json()
-    assert sub["days_remaining"] >= 13
+    assert 2 <= sub["days_remaining"] <= 3
     assert sub["has_active_access"] is True
 
 

@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     GEMINI_MODEL: str = "gemini-2.5-flash"
 
     # Subscription & Payment
-    TRIAL_DAYS: int = 14
+    TRIAL_DAYS: int = 3
     PAYMENT_PROVIDER: str = "mock"  # mock | stripe | zarinpal
     STRIPE_SECRET_KEY: str = ""
     STRIPE_WEBHOOK_SECRET: str = ""

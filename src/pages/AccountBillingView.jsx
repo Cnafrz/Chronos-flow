@@ -347,11 +347,8 @@ export default function AccountBillingView() {
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-[18px] font-semibold text-foreground">{plan.nameFa}</h3>
-                    <p dir="ltr" className="text-[12px] text-muted-foreground text-start">
-                      {plan.nameEn}
-                    </p>
+                  <div dir="ltr" className="text-start">
+                    <h3 className="font-heading text-[18px] font-semibold text-foreground">{plan.nameEn}</h3>
                   </div>
                   {plan.badgeFa && (
                     <span
