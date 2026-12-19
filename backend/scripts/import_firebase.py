@@ -79,7 +79,11 @@ def import_export_file(path_str: str) -> dict[str, int]:
 
         # 2. Tasks
         t_count = 0
+        skipped_tasks = 0
         for t in cols.get("tasks", []):
+            if not t.get("owner_id"):
+                skipped_tasks += 1
+                continue
             if db.query(Task).filter(Task.id == t["id"]).first():
                 continue
             db.add(
@@ -108,6 +112,8 @@ def import_export_file(path_str: str) -> dict[str, int]:
             )
             t_count += 1
         imported["tasks"] = t_count
+        if skipped_tasks:
+            imported["tasks_skipped_no_owner"] = skipped_tasks
 
         # 3. Categories, Templates, Events, Goals, Notebooks, Notes
         for key, model_cls, mapper in [
@@ -120,6 +126,8 @@ def import_export_file(path_str: str) -> dict[str, int]:
         ]:
             cnt = 0
             for item in cols.get(key, []):
+                if not item.get("owner_id"):
+                    continue
                 if db.query(model_cls).filter(model_cls.id == item["id"]).first():
                     continue
                 db.add(model_cls(id=item["id"], owner_id=item["owner_id"], **mapper(item)))
@@ -130,7 +138,7 @@ def import_export_file(path_str: str) -> dict[str, int]:
         inv_cnt = 0
         for inv in cols.get("partner_invites", []):
             code = inv.get("code") or inv.get("id")
-            if not code or db.query(PartnerInvite).filter(PartnerInvite.code == code).first():
+            if not code or not inv.get("sender_id") or db.query(PartnerInvite).filter(PartnerInvite.code == code).first():
                 continue
             db.add(
                 PartnerInvite(
