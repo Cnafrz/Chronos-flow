@@ -103,12 +103,13 @@ function buildSampleExport() {
 }
 
 async function exportFromFirestore(serviceAccountPath) {
-  let admin;
+  let appMod, firestoreMod;
   try {
-    admin = await import("firebase-admin");
+    appMod = await import("firebase-admin/app");
+    firestoreMod = await import("firebase-admin/firestore");
   } catch {
     throw new Error(
-      "firebase-admin is not installed. Run `npm install -D firebase-admin` or pass `--sample` for local testing."
+      "firebase-admin is not installed. Run `npm install --no-save firebase-admin` or pass `--sample` for local testing."
     );
   }
 
@@ -119,13 +120,13 @@ async function exportFromFirestore(serviceAccountPath) {
   }
 
   const serviceAccount = JSON.parse(fs.readFileSync(serviceAccountPath, "utf-8"));
-  if (!admin.default.apps.length) {
-    admin.default.initializeApp({
-      credential: admin.default.credential.cert(serviceAccount),
+  if (!appMod.getApps().length) {
+    appMod.initializeApp({
+      credential: appMod.cert(serviceAccount),
     });
   }
 
-  const db = admin.default.firestore();
+  const db = firestoreMod.getFirestore();
   const data = {};
 
   for (const colName of COLLECTIONS) {

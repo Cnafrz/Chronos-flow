@@ -165,6 +165,8 @@ class ParseTaskResponse(BaseModel):
     category: Optional[str] = None
     priority: int = 2
     is_focus: bool = False
+    destination: Literal["today", "weekly", "calendar_event"] = "today"
+    day_of_week: Optional[str] = None
     ai_used: bool = False
 
 

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, ListOrdered } from "lucide-react";
+import { AlertTriangle, ListOrdered, Plus } from "lucide-react";
 import { buildDayTimeline, formatMinutesToTime } from "@/lib/timeline";
 
 function getNowMinutes() {
@@ -7,7 +7,15 @@ function getNowMinutes() {
   return now.getHours() * 60 + now.getMinutes();
 }
 
-export default function TodayTimeline({ tasks, weeklyBlocks, calendarEvents }) {
+function formatDurationShort(mins) {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  if (h > 0 && m > 0) return `${h}h ${m}m`;
+  if (h > 0) return `${h}h`;
+  return `${m}m`;
+}
+
+export default function TodayTimeline({ tasks, weeklyBlocks, calendarEvents, onPickFreeSlot }) {
   const [nowMin, setNowMin] = useState(getNowMinutes);
 
   useEffect(() => {
@@ -20,17 +28,51 @@ export default function TodayTimeline({ tasks, weeklyBlocks, calendarEvents }) {
     [tasks, weeklyBlocks, calendarEvents]
   );
 
+  // Merge busy items with Free gap slots (>= 15 min) between them
+  const entries = useMemo(() => {
+    const result = [];
+    let totalPlanned = 0;
+    let totalFree = 0;
+    let maxEnd = 0;
+
+    for (let i = 0; i < timeline.length; i++) {
+      const item = timeline[i];
+      totalPlanned += Math.max(0, item.endMin - item.startMin);
+
+      if (i > 0 && item.startMin > maxEnd) {
+        const gap = item.startMin - maxEnd;
+        if (gap >= 15) {
+          totalFree += gap;
+          result.push({
+            kind: "free",
+            id: `free-${maxEnd}-${item.startMin}`,
+            startMin: maxEnd,
+            endMin: item.startMin,
+            startTime: formatMinutesToTime(maxEnd),
+            endTime: formatMinutesToTime(item.startMin),
+            gapMinutes: gap,
+          });
+        }
+      }
+
+      result.push({ ...item, isEntryTask: true });
+      maxEnd = Math.max(maxEnd, item.endMin);
+    }
+
+    return { entries: result, totalPlanned, totalFree };
+  }, [timeline]);
+
   const conflictCount = timeline.filter((item) => item.hasConflict).length;
-  const totalMinutes = timeline.reduce((sum, item) => sum + Math.max(0, item.endMin - item.startMin), 0);
-  const plannedLabel = totalMinutes >= 60
-    ? `${Math.round((totalMinutes / 60) * 10) / 10}h planned`
-    : totalMinutes > 0 ? `${totalMinutes}m planned` : "Open";
+  const plannedLabel =
+    entries.totalPlanned > 0 ? `${formatDurationShort(entries.totalPlanned)} planned` : "Open";
+  const freeLabel =
+    entries.totalFree > 0 ? `${formatDurationShort(entries.totalFree)} free` : null;
 
   const nowLabel = formatMinutesToTime(nowMin);
   const nowInsertIndex = useMemo(() => {
-    const idx = timeline.findIndex((item) => item.startMin > nowMin);
-    return idx === -1 ? timeline.length : idx;
-  }, [timeline, nowMin]);
+    const idx = entries.entries.findIndex((item) => item.startMin > nowMin);
+    return idx === -1 ? entries.entries.length : idx;
+  }, [entries.entries, nowMin]);
 
   const upNextId = useMemo(() => {
     const next = timeline.find((item) => item.endMin > nowMin && !item.completed);
@@ -61,11 +103,13 @@ export default function TodayTimeline({ tasks, weeklyBlocks, calendarEvents }) {
             {conflictCount} overlap{conflictCount > 1 ? "s" : ""}
           </span>
         ) : (
-          <span dir="ltr" className="font-mono text-[11px] text-muted-foreground tabular-nums">{plannedLabel}</span>
+          <span dir="ltr" className="font-mono text-[11px] text-muted-foreground tabular-nums">
+            {plannedLabel}{freeLabel ? ` · ${freeLabel}` : ""}
+          </span>
         )}
       </div>
 
-      {timeline.length === 0 ? (
+      {entries.entries.length === 0 ? (
         <div className="space-y-3">
           {nowMarker}
           <div className="rounded-[12px] border border-dashed border-[var(--cf-border-default)] px-4 py-6 text-center">
@@ -73,14 +117,30 @@ export default function TodayTimeline({ tasks, weeklyBlocks, calendarEvents }) {
           </div>
         </div>
       ) : (
-        <div className="space-y-2.5">
-          {timeline.map((item, idx) => {
-            const isUpNext = item.id === upNextId && !item.hasConflict;
-            return (
-              <div key={item.id} className="space-y-2.5">
-                {idx === nowInsertIndex && nowMarker}
+        <div className="space-y-2">
+          {entries.entries.map((item, idx) => (
+            <div key={item.id} className="space-y-2">
+              {idx === nowInsertIndex && nowMarker}
+              {item.kind === "free" ? (
+                <div className="grid grid-cols-[44px_minmax(0,1fr)] gap-2.5 items-center">
+                  <span dir="ltr" className="font-mono text-[11px] text-muted-foreground/75 tabular-nums text-end">
+                    {item.startTime}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onPickFreeSlot?.(item.startTime, item.endTime)}
+                    aria-label={`Add task in free slot ${item.startTime} to ${item.endTime}`}
+                    className="w-full flex items-center justify-between gap-2 rounded-[10px] border border-dashed border-[var(--cf-border-default)] bg-transparent px-3 py-2 text-[12px] text-muted-foreground hover:border-[var(--cf-mint-border)] hover:text-foreground transition-colors"
+                  >
+                    <span dir="ltr" className="font-mono tabular-nums">
+                      Free · {item.startTime}–{item.endTime}
+                    </span>
+                    <Plus className="h-3.5 w-3.5 text-[var(--cf-mint)] shrink-0" />
+                  </button>
+                </div>
+              ) : (
                 <div className="grid grid-cols-[44px_minmax(0,1fr)] gap-2.5 items-start">
-                  <span dir="ltr" className="text-[11px] text-muted-foreground tabular-nums pt-2.5 text-end">
+                  <span dir="ltr" className="font-mono text-[11px] text-muted-foreground tabular-nums pt-2.5 text-end">
                     {item.startTime}
                   </span>
                   <div
@@ -102,7 +162,7 @@ export default function TodayTimeline({ tasks, weeklyBlocks, calendarEvents }) {
                         className={`h-2 w-2 rounded-full shrink-0 ${
                           item.hasConflict
                             ? "bg-[var(--cf-amber)]"
-                            : isUpNext
+                            : item.id === upNextId
                             ? "bg-[var(--cf-mint)]"
                             : "bg-muted-foreground/45"
                         }`}
@@ -110,7 +170,13 @@ export default function TodayTimeline({ tasks, weeklyBlocks, calendarEvents }) {
                     </div>
                     <p dir="ltr" className="mt-1 font-mono text-[11px] text-muted-foreground tabular-nums text-start">
                       {item.startTime} – {item.endTime}
-                      {isUpNext ? " · Up next" : item.kind === "weekly" ? " · Weekly" : item.kind === "event" ? " · Event" : ""}
+                      {item.id === upNextId && !item.hasConflict
+                        ? " · Up next"
+                        : item.kind === "weekly"
+                        ? " · Weekly"
+                        : item.kind === "event"
+                        ? " · Event"
+                        : ""}
                     </p>
                     {item.hasConflict && (
                       <p className="mt-1 text-[11px] text-[var(--cf-amber)]">
@@ -119,10 +185,10 @@ export default function TodayTimeline({ tasks, weeklyBlocks, calendarEvents }) {
                     )}
                   </div>
                 </div>
-              </div>
-            );
-          })}
-          {nowInsertIndex === timeline.length && nowMarker}
+              )}
+            </div>
+          ))}
+          {nowInsertIndex === entries.entries.length && nowMarker}
         </div>
       )}
     </section>

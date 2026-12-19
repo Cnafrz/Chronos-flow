@@ -20,6 +20,7 @@ export default function DailyView() {
   const t = useTasks();
   const { userProfile, tasks, calendarEvents } = useAppStore();
   const [filter, setFilter] = useState("all");
+  const [commandPrefill, setCommandPrefill] = useState("");
 
   const calSys = calendarSystem(userProfile?.settings);
   const todayLabel = getWeekdayLabel(new Date(), calSys);
@@ -80,7 +81,10 @@ export default function DailyView() {
       {/* Main Stitch Grid — single DOM order, zero duplication */}
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start">
         <div className="min-w-0 space-y-5 lg:col-start-1 lg:row-start-1">
-          <UnifiedCommandBar />
+          <UnifiedCommandBar
+            prefill={commandPrefill}
+            onPrefillConsumed={() => setCommandPrefill("")}
+          />
           <TodayFocus items={focusItems} onToggle={t.toggleTask} />
         </div>
 
@@ -90,6 +94,7 @@ export default function DailyView() {
             tasks={todayItems}
             weeklyBlocks={todayWeeklyBlocks}
             calendarEvents={todayEvents}
+            onPickFreeSlot={(start, end) => setCommandPrefill(`at ${start}–${end} `)}
           />
         </aside>
 

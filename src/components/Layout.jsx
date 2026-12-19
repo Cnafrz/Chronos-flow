@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   BarChart3,
   CalendarDays,
@@ -10,6 +10,8 @@ import {
   Menu,
   Moon,
   NotebookPen,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
   Sun,
   Target,
@@ -54,18 +56,21 @@ const PAGE_TITLES = {
   "/account": "Account",
 };
 
-function NavItem({ item, mobile = false, onNavigate }) {
+function NavItem({ item, mobile = false, collapsed = false, onNavigate }) {
   const [to, label, Icon] = item;
   return (
     <NavLink
       to={to}
       end={to === "/"}
+      title={collapsed ? label : undefined}
       onClick={onNavigate}
       className={({ isActive }) =>
         [
           "flex items-center transition-colors duration-150",
           mobile
             ? "flex-col gap-1 rounded-[10px] px-2.5 py-1.5 text-[11px] font-medium"
+            : collapsed
+            ? "justify-center rounded-[10px] p-2 text-[13px] font-medium"
             : "gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium",
           isActive
             ? mobile
@@ -76,7 +81,7 @@ function NavItem({ item, mobile = false, onNavigate }) {
       }
     >
       <Icon className="w-4 h-4 shrink-0" />
-      <span>{label}</span>
+      {!collapsed && <span>{label}</span>}
     </NavLink>
   );
 }
@@ -94,9 +99,52 @@ export default function Layout() {
   const { logout, user } = useAuth();
   const { userProfile, subscriptionStatus } = useAppStore();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem("cf_sidebar_collapsed") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [mobileNavHidden, setMobileNavHidden] = useState(false);
+  const lastScrollY = useRef(0);
   const navigate = useNavigate();
   const location = useLocation();
   const mobileTitle = PAGE_TITLES[location.pathname] || "ChronosFlow";
+
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("cf_sidebar_collapsed", next ? "1" : "0");
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  // Auto-hide mobile bottom nav when scrolling down, show on scroll up
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY || 0;
+      if (moreOpen) {
+        setMobileNavHidden(false);
+        lastScrollY.current = y;
+        return;
+      }
+      if (y <= 40) {
+        setMobileNavHidden(false);
+      } else if (y > lastScrollY.current + 8) {
+        setMobileNavHidden(true);
+      } else if (y < lastScrollY.current - 8) {
+        setMobileNavHidden(false);
+      }
+      lastScrollY.current = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [moreOpen]);
 
   // Cmd/Ctrl + D toggles theme (matches Stitch sidebar badge)
   useEffect(() => {
@@ -143,34 +191,49 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen bg-transparent text-foreground">
-      {/* Desktop Sidebar — Stitch Charcoal */}
+      {/* Desktop Sidebar — collapsible 224px <-> 64px */}
       <aside
-        className="fixed inset-y-0 start-0 z-30 hidden w-[224px] border-e border-[var(--cf-border-subtle)] bg-[var(--cf-sidebar)] lg:flex lg:flex-col"
+        className={`fixed inset-y-0 start-0 z-30 hidden border-e border-[var(--cf-border-subtle)] bg-[var(--cf-sidebar)] transition-[width] duration-200 lg:flex lg:flex-col ${
+          collapsed ? "w-[64px]" : "w-[224px]"
+        }`}
         style={{
           paddingTop: "max(1rem, env(safe-area-inset-top))",
-          paddingInline: "0.75rem",
+          paddingInline: collapsed ? "0.5rem" : "0.75rem",
           paddingBottom: "0.875rem",
         }}
       >
-        {/* Brand */}
-        <div className="flex items-center gap-2.5 px-2 pt-1 pb-6">
-          <img
-            src="/chronosflow-logo.png"
-            alt="ChronosFlow"
-            className="h-7 w-7 object-contain shrink-0"
-          />
-          <span className="text-[15px] font-heading font-semibold tracking-tight text-foreground">
-            ChronosFlow
-          </span>
+        {/* Brand + Collapse Toggle */}
+        <div className={`flex items-center pb-6 pt-1 ${collapsed ? "flex-col gap-3" : "justify-between gap-2 px-1"}`}>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img
+              src="/chronosflow-logo.png"
+              alt="ChronosFlow"
+              className="h-7 w-7 object-contain shrink-0"
+            />
+            {!collapsed && (
+              <span className="truncate text-[15px] font-heading font-semibold tracking-tight text-foreground">
+                ChronosFlow
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="rounded-[8px] p-1.5 text-muted-foreground hover:bg-[var(--cf-surface-2)] hover:text-foreground transition-colors shrink-0"
+          >
+            {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+          </button>
         </div>
 
         <nav className="space-y-1">
           {primary.map((item) => (
-            <NavItem key={item[1]} item={item} />
+            <NavItem key={item[1]} item={item} collapsed={collapsed} />
           ))}
-          <div className="my-3 mx-2.5 h-px bg-[var(--cf-border-subtle)]" />
+          <div className="my-3 mx-2 h-px bg-[var(--cf-border-subtle)]" />
           {more.map((item) => (
-            <NavItem key={item[1]} item={item} />
+            <NavItem key={item[1]} item={item} collapsed={collapsed} />
           ))}
         </nav>
 
@@ -179,18 +242,43 @@ export default function Layout() {
           <button
             type="button"
             onClick={toggleDarkLight}
-            className="flex w-full items-center justify-between rounded-[10px] px-2.5 py-1.5 text-[12px] text-muted-foreground hover:bg-[var(--cf-surface-2)] hover:text-foreground transition-colors"
+            title={appliedTheme === "dark" ? "Switch to Light" : "Switch to Dark"}
+            className={`flex w-full items-center rounded-[10px] py-1.5 text-[12px] text-muted-foreground hover:bg-[var(--cf-surface-2)] hover:text-foreground transition-colors ${
+              collapsed ? "justify-center px-1" : "justify-between px-2.5"
+            }`}
           >
             <span className="inline-flex items-center gap-2">
               {appliedTheme === "dark" ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
-              <span>{appliedTheme === "dark" ? "Dark" : "Light"}</span>
+              {!collapsed && <span>{appliedTheme === "dark" ? "Dark" : "Light"}</span>}
             </span>
-            <kbd dir="ltr" className="font-mono text-[10px] text-muted-foreground/70">
-              {/Mac|iPhone|iPad|iPod/i.test(navigator.userAgent || "") && !/Android|Windows/i.test(navigator.userAgent || "") ? "⌘D" : "Ctrl D"}
-            </kbd>
+            {!collapsed && (
+              <kbd dir="ltr" className="font-mono text-[10px] text-muted-foreground/70">
+                {/Mac|iPhone|iPad|iPod/i.test(navigator.userAgent || "") && !/Android|Windows/i.test(navigator.userAgent || "") ? "⌘D" : "Ctrl D"}
+              </kbd>
+            )}
           </button>
 
-          <div className="flex items-center gap-1 rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-1.5">
+          {collapsed ? (
+            <button
+              type="button"
+              onClick={() => navigate("/account")}
+              title={`${displayName} (${subLabel})`}
+              className="mx-auto flex h-9 w-9 items-center justify-center rounded-full border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] hover:border-[var(--cf-mint-border)] transition-colors"
+            >
+              {userProfile?.profilePicture || user?.profilePicture ? (
+                <img
+                  src={userProfile?.profilePicture || user?.profilePicture}
+                  alt={displayName}
+                  className="h-8 w-8 rounded-full object-cover"
+                />
+              ) : (
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--cf-mint)] text-[10px] font-bold text-[var(--cf-mint-ink)]">
+                  {initials}
+                </span>
+              )}
+            </button>
+          ) : (
+            <div className="flex items-center gap-1 rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-1.5">
             <button
               type="button"
               onClick={() => navigate("/account")}
@@ -224,7 +312,8 @@ export default function Layout() {
             >
               <LogOut className="w-3.5 h-3.5" />
             </button>
-          </div>
+            </div>
+          )}
         </div>
       </aside>
 
@@ -279,7 +368,9 @@ export default function Layout() {
 
       {/* Main Content */}
       <main
-        className="mx-auto w-full pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-4 lg:ms-[224px] lg:max-w-[calc(100%-224px)] lg:px-8 lg:py-6"
+        className={`mx-auto w-full pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-4 transition-[margin] duration-200 lg:px-8 lg:py-6 ${
+          collapsed ? "lg:ms-[64px] lg:max-w-[calc(100%-64px)]" : "lg:ms-[224px] lg:max-w-[calc(100%-224px)]"
+        }`}
         style={{
           paddingInlineStart: "max(1rem, env(safe-area-inset-left))",
           paddingInlineEnd: "max(1rem, env(safe-area-inset-right))",
@@ -291,9 +382,11 @@ export default function Layout() {
         </div>
       </main>
 
-      {/* Mobile 5-Tab Bottom Bar */}
+      {/* Mobile 5-Tab Bottom Bar — auto-hides on scroll down, returns on scroll up */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[var(--cf-border-default)] bg-[var(--cf-sidebar)] lg:hidden"
+        className={`fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[var(--cf-border-default)] bg-[var(--cf-sidebar)] transition-transform duration-200 ease-out lg:hidden ${
+          mobileNavHidden ? "translate-y-full" : "translate-y-0"
+        }`}
         style={{
           paddingTop: "0.375rem",
           paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))",

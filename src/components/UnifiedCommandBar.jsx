@@ -5,7 +5,7 @@ import { useAppStore } from "@/store/useAppStore";
 import toast from "react-hot-toast";
 
 const NATURAL_PATTERN =
-  /(\b\d{1,2}:\d{2}\b|\b\d+\s*(?:min|mins|minute|minutes|m|h|hr|hour|hours)\b|دقیقه|ساعت|urgent|important|فوری|مهم)/i;
+  /(\b\d{1,2}:\d{2}\b|\d{1,2}\s*(?:تا|to|-|–)\s*\d{1,2}|[۰-۹]|\b\d+\s*(?:min|mins|minute|minutes|m|h|hr|hour|hours)\b|دقیقه|ساعت|شنبه|جمعه|urgent|important|فوری|مهم|مهمونی|مهمانی|جلسه|هر |هفتگی|weekly|every )/i;
 
 function getShortcutLabel() {
   if (typeof navigator === "undefined") return "Ctrl K";
@@ -14,14 +14,22 @@ function getShortcutLabel() {
   return isApple ? "⌘K" : "Ctrl K";
 }
 
-export default function UnifiedCommandBar() {
-  const { addTaskToToday } = useAppStore();
+export default function UnifiedCommandBar({ prefill = "", onPrefillConsumed }) {
+  const { addTaskToToday, addCalendarEvent, addWeeklyTask, updateWeeklyTask } = useAppStore();
   const [value, setValue] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [suggesting, setSuggesting] = useState(false);
   const [suggestionData, setSuggestionData] = useState(null);
   const inputRef = useRef(null);
   const shortcutLabel = getShortcutLabel();
+
+  useEffect(() => {
+    if (prefill) {
+      setValue(prefill);
+      inputRef.current?.focus();
+      onPrefillConsumed?.();
+    }
+  }, [prefill, onPrefillConsumed]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -48,18 +56,49 @@ export default function UnifiedCommandBar() {
     setSubmitting(true);
     try {
       const parsed = await AiService.parseNaturalTask(text, new Date().toDateString());
-      addTaskToToday(parsed.title, {
-        source: "ai",
-        date: parsed.date,
-        startTime: parsed.start_time,
-        endTime: parsed.end_time,
-        duration: parsed.duration,
-        category: parsed.category,
-        priority: parsed.priority,
-        is_focus: parsed.is_focus,
-      });
+      if (parsed.destination === "calendar_event") {
+        addCalendarEvent({
+          title: parsed.title,
+          date: parsed.date,
+          startDate: parsed.date,
+          endDate: parsed.date,
+          startTime: parsed.start_time,
+          endTime: parsed.end_time,
+          allDay: !parsed.start_time,
+        });
+        toast.success(
+          `Added to Calendar: ${parsed.title}${parsed.start_time ? ` (${parsed.start_time}${parsed.end_time ? `–${parsed.end_time}` : ""})` : ""}`
+        );
+      } else if (parsed.destination === "weekly" && parsed.day_of_week) {
+        addWeeklyTask(parsed.day_of_week);
+        // Immediately patch the newly created weekly task with parsed details
+        const latest = useAppStore.getState().tasks.slice(-1)[0];
+        if (latest) {
+          updateWeeklyTask(latest.id, {
+            title: parsed.title,
+            startTime: parsed.start_time || "09:00",
+            endTime: parsed.end_time || "10:00",
+            duration: parsed.duration || null,
+            category: parsed.category || null,
+          });
+        }
+        toast.success(`Added to Weekly (${parsed.day_of_week}): ${parsed.title}`);
+      } else {
+        addTaskToToday(parsed.title, {
+          source: "ai",
+          date: parsed.date,
+          startTime: parsed.start_time,
+          endTime: parsed.end_time,
+          duration: parsed.duration,
+          category: parsed.category,
+          priority: parsed.priority,
+          is_focus: parsed.is_focus,
+        });
+        toast.success(
+          `Added to Today: ${parsed.title}${parsed.start_time ? ` (${parsed.start_time}${parsed.end_time ? `–${parsed.end_time}` : ""})` : ""}`
+        );
+      }
       setValue("");
-      toast.success(`Added: ${parsed.title}`);
     } catch {
       addTaskToToday(text);
       setValue("");
