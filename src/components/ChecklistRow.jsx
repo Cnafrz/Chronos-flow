@@ -69,7 +69,7 @@ const ChecklistRow = memo(forwardRef(function ChecklistRow(
         />
       </button>
 
-      <div className="flex-1 min-w-0 flex items-center gap-2">
+      <div className="flex-1 min-w-[140px] flex items-center gap-2">
         <span
           className={`text-[14px] font-medium truncate ${
             item.completed ? "line-through text-muted-foreground" : "text-foreground"
