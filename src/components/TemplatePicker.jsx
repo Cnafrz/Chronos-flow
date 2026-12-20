@@ -11,13 +11,17 @@ export default function TemplatePicker({ templates, todayItems, onToggle }) {
   return (
     <section
       aria-label="Flexible task templates"
-      className="rounded-[12px] border border-[var(--cf-border-subtle)] bg-[var(--cf-surface-1)] overflow-hidden"
+      className={`rounded-[10px] border overflow-hidden transition-colors duration-150 ${
+        open
+          ? "border-[var(--cf-border-default)] bg-[var(--cf-surface-1)]"
+          : "border-dashed border-[var(--cf-border-default)] bg-transparent"
+      }`}
     >
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="w-full flex items-center justify-between gap-2 px-4 py-3 text-start hover:bg-[var(--cf-surface-2)] transition-colors duration-150"
+        className="w-full flex items-center justify-between gap-2 px-3.5 py-3 text-start hover:bg-[var(--cf-surface-1)]/60 transition-colors duration-150"
       >
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-[13px] font-medium text-muted-foreground">
@@ -70,9 +74,9 @@ export default function TemplatePicker({ templates, todayItems, onToggle }) {
                     type="button"
                     disabled={isCompleted}
                     onClick={() => onToggle(tpl.id)}
-                    className={`inline-flex items-center gap-2 rounded-[10px] border px-3 py-1.5 text-[12px] font-medium transition-colors duration-150 disabled:opacity-50 ${
+                    className={`inline-flex items-center gap-2 rounded-[8px] border px-3 py-1.5 text-[12px] font-medium transition-colors duration-150 disabled:opacity-50 ${
                       isChecked
-                        ? "border-[var(--cf-accent-border)] bg-[var(--cf-accent-soft)] text-primary"
+                        ? "border-[var(--cf-mint-border)] bg-[var(--cf-mint-soft)] text-[var(--cf-mint)]"
                         : "border-[var(--cf-border-subtle)] bg-[var(--cf-surface-2)] text-foreground hover:border-[var(--cf-border-default)]"
                     }`}
                   >

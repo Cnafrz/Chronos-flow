@@ -8,6 +8,8 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=6, max_length=128)
     display_name: Optional[str] = None
+    username: Optional[str] = None
+    profile_picture: Optional[str] = None
     time_zone: str = "Asia/Tehran"
     preferred_language: str = "fa-IR"
 
@@ -37,6 +39,7 @@ class ChangePasswordRequest(BaseModel):
 
 class UserProfileUpdate(BaseModel):
     display_name: Optional[str] = None
+    username: Optional[str] = None
     profile_picture: Optional[str] = None
     time_zone: Optional[str] = None
     preferred_language: Optional[str] = None
@@ -44,10 +47,18 @@ class UserProfileUpdate(BaseModel):
     settings: Optional[dict[str, Any]] = None
 
 
+class UsernameAvailabilityResponse(BaseModel):
+    username: str
+    valid: bool
+    available: bool
+    reason: Optional[str] = None
+
+
 class UserOut(BaseModel):
     id: str
     email: EmailStr
     display_name: str
+    username: Optional[str] = None
     profile_picture: str
     time_zone: str
     preferred_language: str
@@ -59,6 +70,7 @@ class UserOut(BaseModel):
     subscription_plan: str
     subscription_expires_at: Optional[datetime] = None
     has_active_access: bool = True
+    profile_completed: bool = False
     must_change_password: bool = False
     last_active_at: Optional[datetime] = None
 
@@ -76,6 +88,7 @@ class TokenResponse(BaseModel):
 class PartnerProfileOut(BaseModel):
     id: str
     display_name: str
+    username: Optional[str] = None
     profile_picture: str
     last_active_at: Optional[datetime] = None
 

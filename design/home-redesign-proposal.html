@@ -1,0 +1,1572 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChronosFlow — Home Redesign Proposals</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Vazirmatn:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F7F8;
+      --sidebar: #FFFFFF;
+      --surface-1: #FFFFFF;
+      --surface-2: #F1F3F5;
+      --surface-3: #E6EAEE;
+      --border-subtle: rgba(15, 20, 26, 0.06);
+      --border: rgba(15, 20, 26, 0.10);
+      --border-strong: rgba(15, 20, 26, 0.18);
+      --text: #14171C;
+      --text-2: #555E6B;
+      --text-3: #7A8391;
+      --mint: #0B7A67;
+      --mint-ink: #FFFFFF;
+      --mint-soft: rgba(11, 122, 103, 0.09);
+      --mint-border: rgba(11, 122, 103, 0.28);
+      --amber: #A66509;
+      --amber-soft: rgba(166, 101, 9, 0.09);
+      --amber-border: rgba(166, 101, 9, 0.28);
+      --font-display: "Geist", "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+      --font-body: "IBM Plex Sans", "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+      --cat-prog: #456F9C;
+      --cat-biz: #A67526;
+      --cat-music: #75628E;
+      --cat-pers: #3E7B64;
+      --cat-creat: #9A586B;
+    }
+
+    html.dark {
+      --bg: #0E1013;
+      --sidebar: #0A0B0E;
+      --surface-1: #14171C;
+      --surface-2: #1A1E24;
+      --surface-3: #232830;
+      --border-subtle: rgba(236, 238, 242, 0.06);
+      --border: rgba(236, 238, 242, 0.10);
+      --border-strong: rgba(236, 238, 242, 0.17);
+      --text: #ECEFF3;
+      --text-2: #9AA3B0;
+      --text-3: #6C7583;
+      --mint: #4DB6AC;
+      --mint-ink: #081513;
+      --mint-soft: rgba(77, 182, 172, 0.11);
+      --mint-border: rgba(77, 182, 172, 0.34);
+      --amber: #D99B38;
+      --amber-soft: rgba(217, 155, 56, 0.11);
+      --amber-border: rgba(217, 155, 56, 0.32);
+      --cat-prog: #6B94BF;
+      --cat-biz: #C89643;
+      --cat-music: #9A85B5;
+      --cat-pers: #5E9E86;
+      --cat-creat: #BD7689;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .display { font-family: var(--font-display); }
+
+    /* Preview Chrome Bar */
+    .preview-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 20px;
+      background: var(--sidebar);
+      border-bottom: 1px solid var(--border);
+    }
+    .preview-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+    }
+    .preview-title strong { color: var(--text); font-family: var(--font-display); font-weight: 600; }
+    .variant-tabs {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .variant-tab {
+      border: 0;
+      background: transparent;
+      color: var(--text-2);
+      font: 500 12px/1 var(--font-body);
+      padding: 7px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease;
+    }
+    .variant-tab:hover { color: var(--text); }
+    .variant-tab.active {
+      background: var(--surface-1);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+    }
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-1);
+      color: var(--text-2);
+      font: 500 12px/1 var(--font-body);
+      cursor: pointer;
+      transition: border-color 150ms ease, color 150ms ease;
+    }
+    .theme-btn:hover { border-color: var(--border-strong); color: var(--text); }
+
+    /* App Shell Mock */
+    .shell {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      min-height: calc(100vh - 53px);
+    }
+    .sidebar {
+      background: var(--sidebar);
+      border-right: 1px solid var(--border-subtle);
+      padding: 20px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--mint);
+    }
+    .nav-group { display: flex; flex-direction: column; gap: 2px; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      text-decoration: none;
+    }
+    .nav-item.active {
+      background: var(--surface-2);
+      color: var(--text);
+      box-shadow: inset 2px 0 0 var(--mint);
+    }
+    .nav-sep { height: 1px; background: var(--border-subtle); margin: 8px 8px; }
+    .user-card {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+    }
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--surface-3);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .user-meta { font-size: 12px; line-height: 1.3; }
+    .user-meta span { display: block; color: var(--text-3); font-size: 11px; }
+
+    /* Main Workspace */
+    .main {
+      padding: 28px 36px 48px;
+      max-width: 1280px;
+      width: 100%;
+    }
+    .proposal-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 14px;
+      margin-bottom: 24px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-1);
+      font-size: 12px;
+      color: var(--text-2);
+    }
+    .proposal-note strong { color: var(--text); font-weight: 500; }
+
+    /* Shared interactive atoms */
+    .check-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+    .check-btn:hover { border-color: var(--mint); }
+    .check-btn.done {
+      background: var(--mint);
+      border-color: var(--mint);
+      color: var(--mint-ink);
+    }
+    .check-btn svg { width: 11px; height: 11px; opacity: 0; transition: opacity 120ms ease; }
+    .check-btn.done svg { opacity: 1; }
+    .dot { width: 6px; height: 6px; border-radius: 999px; flex-shrink: 0; display: inline-block; }
+    .cat-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-2);
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-3);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--mint);
+      color: var(--mint-ink);
+      font: 600 13px/1 var(--font-body);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 150ms ease;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-1);
+      color: var(--text-2);
+      font: 500 12px/1 var(--font-body);
+      cursor: pointer;
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--border-strong); }
+
+    /* =====================================================
+       PROPOSAL A — DAY SHEET (EDITORIAL, BORDERLESS CALM)
+       ===================================================== */
+    .a-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 48px;
+      align-items: start;
+    }
+    .a-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 24px;
+    }
+    .a-date {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-3);
+      margin-bottom: 6px;
+    }
+    .a-title {
+      font-family: var(--font-display);
+      font-size: 38px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+    .a-stats {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding-bottom: 4px;
+    }
+    .a-stat { text-align: right; }
+    .a-stat-val {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .a-stat-lbl { font-size: 11px; color: var(--text-3); }
+    .a-progress-line {
+      height: 2px;
+      background: var(--surface-3);
+      border-radius: 2px;
+      margin: -21px 0 24px;
+      overflow: hidden;
+    }
+    .a-progress-fill { height: 100%; background: var(--mint); transition: width 220ms ease; }
+    .a-cmd {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 8px 8px 14px;
+      border-radius: 10px;
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    .a-cmd input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font: 400 14px var(--font-body);
+      outline: none;
+    }
+    .a-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .a-section-title { font-size: 12px; font-weight: 500; color: var(--text-3); }
+    .a-focus-list { margin-bottom: 32px; }
+    .a-focus-row {
+      display: grid;
+      grid-template-columns: 28px 24px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .a-focus-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--mint);
+    }
+    .a-focus-title { font-size: 16px; font-weight: 500; letter-spacing: -0.01em; }
+    .a-focus-title.done { text-decoration: line-through; color: var(--text-3); }
+    .a-focus-meta { font-family: var(--font-mono); font-size: 12px; color: var(--text-3); }
+    .a-filter-row { display: flex; gap: 16px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 8px; }
+    .a-filter-tab {
+      position: relative;
+      border: 0;
+      background: transparent;
+      color: var(--text-3);
+      font: 500 12px var(--font-body);
+      padding: 0 0 10px;
+      cursor: pointer;
+    }
+    .a-filter-tab:hover { color: var(--text-2); }
+    .a-filter-tab.active { color: var(--text); }
+    .a-filter-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -1px;
+      height: 1.5px;
+      background: var(--mint);
+    }
+    .a-task-row {
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr) auto auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      transition: background 140ms ease;
+    }
+    .a-task-row:hover { background: var(--surface-1); }
+    .a-task-title { font-size: 14px; font-weight: 400; }
+    .a-task-title.done { text-decoration: line-through; color: var(--text-3); }
+    .a-axis {
+      position: sticky;
+      top: 76px;
+      padding-left: 20px;
+      border-left: 1px solid var(--border-subtle);
+    }
+    .a-tl-item {
+      position: relative;
+      padding: 12px 0 12px 16px;
+    }
+    .a-tl-item::before {
+      content: "";
+      position: absolute;
+      left: -24px;
+      top: 19px;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      border: 2px solid var(--bg);
+    }
+    .a-tl-item.now-next::before { background: var(--mint); }
+    .a-tl-item.conflict::before { background: var(--amber); }
+    .a-tl-time { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
+    .a-tl-title { font-size: 13px; font-weight: 500; margin-top: 2px; }
+    .a-now-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 0 6px -24px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--mint);
+    }
+    .a-now-line::before {
+      content: "";
+      width: 8px; height: 8px;
+      border-radius: 999px;
+      background: var(--mint);
+      flex-shrink: 0;
+    }
+    .a-now-line span.rule { flex: 1; height: 1px; background: var(--mint); }
+
+    /* =====================================================
+       PROPOSAL B — PRECISION BENTO COCKPIT
+       ===================================================== */
+    .b-pulse {
+      display: grid;
+      grid-template-columns: 1.1fr 1.6fr 0.9fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .b-card {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .b-day-card { display: flex; align-items: center; gap: 18px; }
+    .ring-wrap { position: relative; width: 64px; height: 64px; flex-shrink: 0; }
+    .ring-wrap svg { transform: rotate(-90deg); }
+    .ring-pct {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .b-next-card {
+      background: linear-gradient(180deg, var(--mint-soft), transparent 85%), var(--surface-1);
+      border-color: var(--mint-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .b-eyebrow {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .b-next-title { font-family: var(--font-display); font-size: 18px; font-weight: 500; margin-top: 8px; }
+    .b-mini-stats { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .b-mini-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .b-mini-val { font-family: var(--font-mono); font-size: 18px; font-weight: 500; }
+    .b-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 16px;
+      align-items: start;
+    }
+    .b-focus-bento {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .b-focus-lead {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 156px;
+    }
+    .b-focus-stack { display: flex; flex-direction: column; gap: 12px; }
+    .b-focus-sub {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .b-table {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .b-table-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--surface-2);
+    }
+    .b-row {
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr) auto auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .b-row:last-child { border-bottom: 0; }
+    .b-row:hover { background: var(--surface-2); }
+
+    /* =====================================================
+       PROPOSAL C — TIME-FIRST SPLIT WORKSPACE
+       ===================================================== */
+    .c-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .c-cal {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .c-cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 12px;
+    }
+    .c-hour-row {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr);
+      gap: 12px;
+      min-height: 54px;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 6px;
+    }
+    .c-hour-lbl { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); text-align: right; padding-top: 2px; }
+    .c-block {
+      border-radius: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-left: 3px solid var(--mint);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .c-block.conflict {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      border-left-color: var(--amber);
+    }
+    .c-block.free {
+      background: transparent;
+      border: 1px dashed var(--border);
+      border-left: 1px dashed var(--border);
+      color: var(--text-3);
+      font-size: 12px;
+      padding: 6px 12px;
+    }
+    .c-now-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0 8px 64px;
+      color: var(--mint);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .c-now-divider span.rule { flex: 1; height: 1.5px; background: var(--mint); }
+    .c-panel { display: flex; flex-direction: column; gap: 16px; }
+
+    /* =====================================================
+       PROPOSAL D — A+C HYBRID (EDITORIAL TIME-FIRST SHEET)
+       ===================================================== */
+    .d-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 44px;
+      align-items: start;
+    }
+    .d-schedule { padding-right: 4px; }
+    .d-hour-row {
+      display: grid;
+      grid-template-columns: 50px minmax(0, 1fr);
+      gap: 14px;
+      padding: 10px 0;
+      border-top: 1px solid var(--border-subtle);
+      align-items: start;
+    }
+    .d-hour-lbl {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-3);
+      text-align: right;
+      padding-top: 8px;
+    }
+    .d-block {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border-left: 2.5px solid var(--mint);
+      background: var(--surface-1);
+      transition: background 140ms ease;
+    }
+    .d-block:hover { background: var(--surface-2); }
+    .d-block.next {
+      background: var(--mint-soft);
+      border-left-color: var(--mint);
+    }
+    .d-block.conflict {
+      background: var(--amber-soft);
+      border-left-color: var(--amber);
+    }
+    .d-block.free {
+      background: transparent;
+      border: 1px dashed var(--border);
+      border-left: 1px dashed var(--border);
+      color: var(--text-3);
+      font-size: 12px;
+      padding: 8px 14px;
+    }
+    .d-block.free:hover {
+      border-color: var(--mint-border);
+      color: var(--text-2);
+    }
+    .d-block.past { opacity: 0.55; }
+    .d-now {
+      display: grid;
+      grid-template-columns: 50px minmax(0, 1fr);
+      gap: 14px;
+      align-items: center;
+      padding: 4px 0;
+    }
+    .d-now-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--mint);
+      text-align: right;
+    }
+    .d-now-track {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--mint);
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+    .d-now-track::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--mint);
+      flex-shrink: 0;
+    }
+    .d-now-track span.rule { flex: 1; height: 1.5px; background: var(--mint); }
+    .d-right {
+      border-left: 1px solid var(--border-subtle);
+      padding-left: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .d-focus-row {
+      display: grid;
+      grid-template-columns: 24px 20px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    /* =====================================================
+       PROPOSAL E — A + CURRENT HYBRID (FAMILIAR + EDITORIAL)
+       ===================================================== */
+    .e-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 40px;
+      align-items: start;
+    }
+    .e-focus-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .e-focus-card {
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 118px;
+      transition: border-color 140ms ease;
+    }
+    .e-focus-card:hover { border-color: var(--border-strong); }
+    .e-focus-card.primary { border-color: var(--mint-border); }
+    .e-focus-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .e-tray {
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+      color: var(--text-3);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .e-tray:hover { border-color: var(--border-strong); color: var(--text-2); }
+
+    @media (max-width: 1024px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .main { padding: 20px 16px 40px; }
+      .a-grid, .b-body, .b-pulse, .b-focus-bento, .c-grid, .d-grid, .e-grid { grid-template-columns: 1fr; }
+      .e-focus-grid { grid-template-columns: 1fr; }
+      .a-axis { position: static; border-left: 0; padding-left: 0; border-top: 1px solid var(--border-subtle); padding-top: 20px; }
+      .d-right { border-left: 0; padding-left: 0; border-top: 1px solid var(--border-subtle); padding-top: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="preview-bar">
+    <div class="preview-title">
+      <strong>ChronosFlow</strong>
+      <span>Home redesign proposals · Interactive preview (not yet applied to src/)</span>
+    </div>
+    <div class="variant-tabs" role="tablist">
+      <button class="variant-tab" data-variant="A">A · Day Sheet</button>
+      <button class="variant-tab" data-variant="B">B · Precision Cockpit</button>
+      <button class="variant-tab" data-variant="C">C · Time-First Split</button>
+      <button class="variant-tab" data-variant="D">D · A+C Hybrid</button>
+      <button class="variant-tab active" data-variant="E">E · A+Current</button>
+    </div>
+    <button class="theme-btn" id="themeToggle" type="button">Light mode</button>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </span>
+        <span>ChronosFlow</span>
+      </div>
+      <nav class="nav-group">
+        <a class="nav-item active" href="#home">Home</a>
+        <a class="nav-item" href="#calendar">Calendar</a>
+        <a class="nav-item" href="#goals">Goals</a>
+        <div class="nav-sep"></div>
+        <a class="nav-item" href="#weekly">Weekly</a>
+        <a class="nav-item" href="#notes">Notes</a>
+        <a class="nav-item" href="#partner">Partner</a>
+        <a class="nav-item" href="#analytics">Analytics</a>
+        <a class="nav-item" href="#settings">Settings</a>
+      </nav>
+      <div class="user-card">
+        <div class="avatar">SF</div>
+        <div class="user-meta">Sina <span>Flow · 24d left</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="proposal-note" id="proposalNote"></div>
+      <div id="stage"></div>
+    </main>
+  </div>
+
+  <script>
+    const TASKS = [
+      { id: "1", title: "Finalize Home layout tokens and spacing scale", cat: "programming", catLabel: "Programming", color: "var(--cat-prog)", start: "09:30", end: "11:00", dur: "1h 30m", focus: true, done: false },
+      { id: "2", title: "Review Q4 subscription pricing sheet", cat: "business", catLabel: "Business", color: "var(--cat-biz)", start: "11:30", end: "12:15", dur: "45m", focus: true, done: false },
+      { id: "3", title: "Record acoustic riff draft for track 04", cat: "music", catLabel: "Music", color: "var(--cat-music)", start: "16:00", end: "17:00", dur: "1h", focus: true, done: false },
+      { id: "4", title: "Morning run and mobility warm-up", cat: "personal", catLabel: "Personal", color: "var(--cat-pers)", start: "07:30", end: "08:15", dur: "45m", focus: false, done: true },
+      { id: "5", title: "Reply to beta tester feedback emails", cat: "business", catLabel: "Business", color: "var(--cat-biz)", start: "13:30", end: "14:00", dur: "30m", focus: false, done: false },
+      { id: "6", title: "Sketch onboarding empty-state illustration", cat: "creative", catLabel: "Creative", color: "var(--cat-creat)", start: "14:00", end: "15:00", dur: "1h", focus: false, done: false, conflict: true },
+      { id: "7", title: "Grocery pickup on the way home", cat: "personal", catLabel: "Personal", color: "var(--cat-pers)", start: null, end: null, dur: "25m", focus: false, done: true },
+    ];
+
+    const NOTES = {
+      A: "<strong>Proposal A · Day Sheet:</strong> Removes nested box borders so the page reads like a calm editorial sheet (Things / Cron feel). Oversized day title, hairline progress rule, underlined filter tabs, and a continuous right-hand time axis.",
+      B: "<strong>Proposal B · Precision Cockpit:</strong> Varied bento hierarchy instead of uniform cards. Top Pulse Strip pairs a live progress ring with the active/next time block card. Focus uses a 1+2 asymmetric split above a clean checklist table.",
+      C: "<strong>Proposal C · Time-First Split:</strong> Flips the priority so your hourly schedule leads on the left (55%) with proportional blocks, conflict highlight, and clickable free slots. Focus priorities and quick capture live together in the right rail.",
+      D: "<strong>Proposal D · A+C Hybrid (Editorial Split):</strong> Combines C's time-first hourly schedule on the left with A's calm, borderless editorial sheet craft on the right — oversized day header, hairline progress rule, zero heavy card boxes, open Focus rows, and underline category filters.",
+      E: "<strong>Proposal E · A + Current Hybrid:</strong> Keeps your exact familiar ChronosFlow structure (Quick add → 3-card Focus strip → Checklist → Templates tray, sticky Timeline rail on the right), upgraded with A's editorial day header, hairline progress line, borderless checklist rows, underline filter tabs, and cleaner time axis."
+    };
+
+    let currentVariant = "E";
+    let currentFilter = "all";
+
+    const checkSvg = `<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5 5 9l4.5-6"/></svg>`;
+
+    function stats() {
+      const total = TASKS.length;
+      const done = TASKS.filter(t => t.done).length;
+      const pct = Math.round((done / total) * 100);
+      return { total, done, pct };
+    }
+
+    function filteredTasks() {
+      return currentFilter === "all" ? TASKS : TASKS.filter(t => t.cat === currentFilter);
+    }
+
+    function renderA() {
+      const { total, done, pct } = stats();
+      const focus = TASKS.filter(t => t.focus);
+      const list = filteredTasks();
+      const cats = [
+        ["all", "All"],
+        ["programming", "Programming"],
+        ["business", "Business"],
+        ["music", "Music"],
+        ["creative", "Creative"],
+        ["personal", "Personal"],
+      ];
+
+      return `
+        <div class="a-grid">
+          <div>
+            <div class="a-head">
+              <div>
+                <div class="a-date">Sunday, December 20, 2026</div>
+                <h1 class="a-title">Today</h1>
+              </div>
+              <div class="a-stats">
+                <div class="a-stat">
+                  <div class="a-stat-val">${done}/${total}</div>
+                  <div class="a-stat-lbl">Completed</div>
+                </div>
+                <div class="a-stat">
+                  <div class="a-stat-val" style="color:var(--amber)">12d</div>
+                  <div class="a-stat-lbl">Streak</div>
+                </div>
+                <div class="a-stat">
+                  <div class="a-stat-val">5h 15m</div>
+                  <div class="a-stat-lbl">Planned</div>
+                </div>
+              </div>
+            </div>
+            <div class="a-progress-line"><div class="a-progress-fill" style="width:${pct}%"></div></div>
+
+            <div class="a-cmd">
+              <input type="text" placeholder="Add a task or time block, e.g. Design sync at 15:00 for 30m" />
+              <span class="kbd">Ctrl K</span>
+              <button class="btn-primary" type="button">Add</button>
+            </div>
+
+            <div class="a-section-head">
+              <span class="a-section-title">Focus priorities</span>
+              <span class="a-section-title mono">${focus.filter(f => !f.done).length} remaining</span>
+            </div>
+            <div class="a-focus-list">
+              ${focus.map((t, i) => `
+                <div class="a-focus-row">
+                  <span class="a-focus-num">0${i + 1}</span>
+                  <button class="check-btn ${t.done ? "done" : ""}" data-toggle="${t.id}" aria-label="Toggle ${t.title}">${checkSvg}</button>
+                  <div class="a-focus-title ${t.done ? "done" : ""}">${t.title}</div>
+                  <span class="a-focus-meta">${t.start}–${t.end}</span>
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="a-filter-row">
+              ${cats.map(([k, l]) => `<button class="a-filter-tab ${currentFilter === k ? "active" : ""}" data-filter="${k}">${l}</button>`).join("")}
+            </div>
+            <div>
+              ${list.map(t => `
+                <div class="a-task-row">
+                  <button class="check-btn ${t.done ? "done" : ""}" data-toggle="${t.id}" aria-label="Toggle ${t.title}">${checkSvg}</button>
+                  <span class="a-task-title ${t.done ? "done" : ""}">${t.title}</span>
+                  <span class="cat-tag"><span class="dot" style="background:${t.color}"></span>${t.catLabel}</span>
+                  <span class="a-focus-meta">${t.start || t.dur}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <aside class="a-axis">
+            <div class="a-section-head" style="margin-bottom:14px">
+              <span class="a-section-title">Time axis</span>
+              <span class="a-section-title mono">1h free</span>
+            </div>
+            <div class="a-tl-item">
+              <div class="a-tl-time">07:30 – 08:15</div>
+              <div class="a-tl-title" style="color:var(--text-3);text-decoration:line-through">Morning run</div>
+            </div>
+            <div class="a-tl-item now-next">
+              <div class="a-tl-time">09:30 – 11:00</div>
+              <div class="a-tl-title">Home layout tokens</div>
+            </div>
+            <div class="a-now-line"><span>11:12 Now</span><span class="rule"></span></div>
+            <div class="a-tl-item now-next">
+              <div class="a-tl-time">11:30 – 12:15 · Up next</div>
+              <div class="a-tl-title">Q4 pricing sheet</div>
+            </div>
+            <div class="a-tl-item">
+              <div class="a-tl-time">13:30 – 14:00</div>
+              <div class="a-tl-title">Beta feedback emails</div>
+            </div>
+            <div class="a-tl-item conflict">
+              <div class="a-tl-time" style="color:var(--amber)">14:00 – 15:00 · Overlap</div>
+              <div class="a-tl-title">Onboarding illustration</div>
+            </div>
+            <div class="a-tl-item">
+              <div class="a-tl-time">16:00 – 17:00</div>
+              <div class="a-tl-title">Acoustic riff draft</div>
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function renderB() {
+      const { total, done, pct } = stats();
+      const focus = TASKS.filter(t => t.focus);
+      const circ = 2 * Math.PI * 26;
+      const dash = circ - (pct / 100) * circ;
+
+      return `
+        <div class="b-pulse">
+          <div class="b-card b-day-card">
+            <div class="ring-wrap">
+              <svg width="64" height="64" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="26" fill="none" stroke="var(--surface-3)" stroke-width="5"/>
+                <circle cx="32" cy="32" r="26" fill="none" stroke="var(--mint)" stroke-width="5" stroke-linecap="round"
+                  stroke-dasharray="${circ}" stroke-dashoffset="${dash}" style="transition:stroke-dashoffset 220ms ease"/>
+              </svg>
+              <div class="ring-pct">${pct}%</div>
+            </div>
+            <div>
+              <div class="a-date" style="margin-bottom:2px">Dec 20, 2026</div>
+              <h1 class="display" style="font-size:26px;font-weight:500;letter-spacing:-0.02em">Sunday</h1>
+              <div style="font-size:12px;color:var(--text-3);margin-top:2px" class="mono">${done} of ${total} tasks done</div>
+            </div>
+          </div>
+
+          <div class="b-card b-next-card">
+            <div class="b-eyebrow">
+              <span>Up next · in 18 min</span>
+              <span class="mono" style="color:var(--mint)">11:30–12:15</span>
+            </div>
+            <div class="b-next-title">Review Q4 subscription pricing sheet</div>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:12px">
+              <span class="cat-tag"><span class="dot" style="background:var(--cat-biz)"></span>Business</span>
+              <span class="mono" style="font-size:11px;color:var(--text-3)">45m focus block</span>
+            </div>
+          </div>
+
+          <div class="b-card b-mini-stats">
+            <div class="b-mini-row">
+              <span style="font-size:12px;color:var(--text-3)">Streak</span>
+              <span class="b-mini-val" style="color:var(--amber)">12d</span>
+            </div>
+            <div class="b-mini-row">
+              <span style="font-size:12px;color:var(--text-3)">Planned</span>
+              <span class="b-mini-val">5h 15m</span>
+            </div>
+            <div class="b-mini-row">
+              <span style="font-size:12px;color:var(--text-3)">Free slots</span>
+              <span class="b-mini-val" style="color:var(--mint)">2</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="b-body">
+          <div>
+            <div class="a-cmd" style="margin-bottom:16px">
+              <input type="text" placeholder="Type a task or natural time command" />
+              <span class="kbd">Ctrl K</span>
+              <button class="btn-primary" type="button">Add</button>
+            </div>
+
+            <div class="b-focus-bento">
+              <div class="b-focus-lead">
+                <div class="b-eyebrow">
+                  <span class="mono" style="color:var(--mint)">01 · Lead focus</span>
+                  <button class="check-btn ${focus[0].done ? "done" : ""}" data-toggle="${focus[0].id}">${checkSvg}</button>
+                </div>
+                <div class="display" style="font-size:20px;font-weight:500;line-height:1.3;margin:12px 0;${focus[0].done ? "text-decoration:line-through;color:var(--text-3)" : ""}">${focus[0].title}</div>
+                <div style="display:flex;align-items:center;justify-content:space-between">
+                  <span class="cat-tag"><span class="dot" style="background:${focus[0].color}"></span>${focus[0].catLabel}</span>
+                  <span class="mono" style="font-size:12px;color:var(--text-3)">${focus[0].start}–${focus[0].end}</span>
+                </div>
+              </div>
+              <div class="b-focus-stack">
+                ${focus.slice(1).map((t, i) => `
+                  <div class="b-focus-sub">
+                    <div class="b-eyebrow">
+                      <span class="mono" style="color:var(--text-3)">0${i + 2}</span>
+                      <button class="check-btn ${t.done ? "done" : ""}" data-toggle="${t.id}">${checkSvg}</button>
+                    </div>
+                    <div style="font-size:14px;font-weight:500;${t.done ? "text-decoration:line-through;color:var(--text-3)" : ""}">${t.title}</div>
+                    <span class="mono" style="font-size:11px;color:var(--text-3)">${t.start}–${t.end}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="b-table">
+              <div class="b-table-head">
+                <span style="font-size:12px;font-weight:500">Checklist</span>
+                <span class="mono" style="font-size:11px;color:var(--text-3)">${total} tasks</span>
+              </div>
+              ${TASKS.map(t => `
+                <div class="b-row">
+                  <button class="check-btn ${t.done ? "done" : ""}" data-toggle="${t.id}">${checkSvg}</button>
+                  <span class="a-task-title ${t.done ? "done" : ""}">${t.title}</span>
+                  <span class="cat-tag"><span class="dot" style="background:${t.color}"></span>${t.catLabel}</span>
+                  <span class="mono" style="font-size:11px;color:var(--text-3)">${t.start || t.dur}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <aside class="b-card" style="padding:18px">
+            <div class="b-eyebrow" style="margin-bottom:14px">
+              <span style="color:var(--text);font-size:13px">Timeline</span>
+              <span class="mono" style="color:var(--amber)">1 overlap</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              ${TASKS.filter(t => t.start).map((t, idx) => `
+                ${idx === 2 ? `<div class="a-now-line" style="margin:2px 0"><span>11:12 Now</span><span class="rule"></span></div>` : ""}
+                <div class="c-block ${t.conflict ? "conflict" : ""}" style="margin:0;border-left-color:${t.conflict ? "var(--amber)" : t.color}">
+                  <div style="min-width:0">
+                    <div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${t.done ? "text-decoration:line-through;color:var(--text-3)" : ""}">${t.title}</div>
+                    <div class="mono" style="font-size:11px;color:var(--text-3);margin-top:2px">${t.start} – ${t.end}</div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function renderC() {
+      const { total, done, pct } = stats();
+      const focus = TASKS.filter(t => t.focus);
+
+      return `
+        <div class="c-grid">
+          <section class="c-cal">
+            <div class="c-cal-head">
+              <div>
+                <div class="a-date" style="margin-bottom:2px">Sunday, Dec 20</div>
+                <h1 class="display" style="font-size:24px;font-weight:500;letter-spacing:-0.02em">Today's Schedule</h1>
+              </div>
+              <button class="btn-ghost" type="button">Suggest slot</button>
+            </div>
+
+            <div class="c-hour-row">
+              <span class="c-hour-lbl">08:00</span>
+              <div class="c-block" style="border-left-color:var(--cat-pers);opacity:0.65">
+                <span style="font-size:13px;text-decoration:line-through">Morning run and mobility warm-up</span>
+                <span class="mono" style="font-size:11px;color:var(--text-3)">07:30–08:15</span>
+              </div>
+            </div>
+            <div class="c-hour-row">
+              <span class="c-hour-lbl">09:30</span>
+              <div class="c-block" style="min-height:66px">
+                <div>
+                  <div style="font-size:14px;font-weight:500">Finalize Home layout tokens and spacing scale</div>
+                  <div class="mono" style="font-size:11px;color:var(--text-3);margin-top:4px">09:30 – 11:00 · 1h 30m</div>
+                </div>
+                <span class="cat-tag"><span class="dot" style="background:var(--cat-prog)"></span>Programming</span>
+              </div>
+            </div>
+            <div class="c-now-divider"><span>11:12 Now</span><span class="rule"></span></div>
+            <div class="c-hour-row">
+              <span class="c-hour-lbl">11:30</span>
+              <div class="c-block" style="border-left-color:var(--mint);background:var(--mint-soft);border-color:var(--mint-border)">
+                <div>
+                  <div style="font-size:14px;font-weight:500">Review Q4 subscription pricing sheet</div>
+                  <div class="mono" style="font-size:11px;color:var(--mint);margin-top:2px">11:30 – 12:15 · Up next</div>
+                </div>
+              </div>
+            </div>
+            <div class="c-hour-row">
+              <span class="c-hour-lbl">12:15</span>
+              <div class="c-block free">Free slot · 12:15–13:30 (click to schedule)</div>
+            </div>
+            <div class="c-hour-row">
+              <span class="c-hour-lbl">14:00</span>
+              <div class="c-block conflict">
+                <div>
+                  <div style="font-size:13px;font-weight:500">Onboarding empty-state illustration</div>
+                  <div class="mono" style="font-size:11px;color:var(--amber);margin-top:2px">14:00 – 15:00 · Overlaps beta emails</div>
+                </div>
+              </div>
+            </div>
+            <div class="c-hour-row">
+              <span class="c-hour-lbl">16:00</span>
+              <div class="c-block" style="border-left-color:var(--cat-music)">
+                <span style="font-size:13px;font-weight:500">Record acoustic riff draft for track 04</span>
+                <span class="mono" style="font-size:11px;color:var(--text-3)">16:00–17:00</span>
+              </div>
+            </div>
+          </section>
+
+          <aside class="c-panel">
+            <div class="b-card" style="padding:16px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                <span style="font-size:12px;color:var(--text-3)">Daily progress</span>
+                <span class="mono" style="font-size:12px">${done}/${total} · ${pct}%</span>
+              </div>
+              <div style="height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden">
+                <div style="height:100%;width:${pct}%;background:var(--mint);transition:width 220ms ease"></div>
+              </div>
+            </div>
+
+            <div class="a-cmd" style="margin:0">
+              <input type="text" placeholder="Quick capture task" />
+              <button class="btn-primary" type="button">Add</button>
+            </div>
+
+            <div class="b-card" style="padding:16px">
+              <div class="b-eyebrow" style="margin-bottom:10px">
+                <span style="color:var(--text);font-size:13px">Top 3 focus</span>
+                <span class="mono">12d streak</span>
+              </div>
+              ${focus.map((t, i) => `
+                <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:${i === 0 ? "0" : "1px solid var(--border-subtle)"}">
+                  <button class="check-btn ${t.done ? "done" : ""}" data-toggle="${t.id}">${checkSvg}</button>
+                  <span style="flex:1;font-size:13px;font-weight:500;${t.done ? "text-decoration:line-through;color:var(--text-3)" : ""}">${t.title}</span>
+                  <span class="mono" style="font-size:11px;color:var(--text-3)">${t.start}</span>
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="b-table">
+              <div class="b-table-head">
+                <span style="font-size:12px;font-weight:500">All tasks</span>
+                <span class="mono" style="font-size:11px;color:var(--text-3)">${total}</span>
+              </div>
+              ${TASKS.map(t => `
+                <div class="b-row">
+                  <button class="check-btn ${t.done ? "done" : ""}" data-toggle="${t.id}">${checkSvg}</button>
+                  <span class="a-task-title ${t.done ? "done" : ""}">${t.title}</span>
+                  <span class="dot" style="background:${t.color}"></span>
+                  <span class="mono" style="font-size:11px;color:var(--text-3)">${t.dur}</span>
+                </div>
+              `).join("")}
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function renderD() {
+      const { total, done, pct } = stats();
+      const focus = TASKS.filter(t => t.focus);
+      const list = filteredTasks();
+      const cats = [
+        ["all", "All"],
+        ["programming", "Programming"],
+        ["business", "Business"],
+        ["music", "Music"],
+        ["creative", "Creative"],
+        ["personal", "Personal"],
+      ];
+
+      return `
+        <div>
+          <div class="a-head">
+            <div>
+              <div class="a-date">Sunday, December 20, 2026</div>
+              <h1 class="a-title">Today</h1>
+            </div>
+            <div class="a-stats">
+              <div class="a-stat">
+                <div class="a-stat-val">${done}/${total}</div>
+                <div class="a-stat-lbl">Completed</div>
+              </div>
+              <div class="a-stat">
+                <div class="a-stat-val" style="color:var(--amber)">12d</div>
+                <div class="a-stat-lbl">Streak</div>
+              </div>
+              <div class="a-stat">
+                <div class="a-stat-val">5h 15m</div>
+                <div class="a-stat-lbl">Planned</div>
+              </div>
+            </div>
+          </div>
+          <div class="a-progress-line"><div class="a-progress-fill" style="width:${pct}%"></div></div>
+
+          <div class="d-grid">
+            <section class="d-schedule">
+              <div class="a-section-head" style="margin-bottom:10px">
+                <span class="a-section-title">Day schedule</span>
+                <button class="btn-ghost" type="button" style="height:28px;font-size:11px">Suggest slot</button>
+              </div>
+
+              <div class="d-hour-row">
+                <span class="d-hour-lbl">07:30</span>
+                <div class="d-block past" style="border-left-color:var(--cat-pers)">
+                  <span style="font-size:13px;text-decoration:line-through">Morning run and mobility warm-up</span>
+                  <span class="mono" style="font-size:11px;color:var(--text-3)">45m</span>
+                </div>
+              </div>
+
+              <div class="d-hour-row">
+                <span class="d-hour-lbl">09:30</span>
+                <div class="d-block" style="border-left-color:var(--cat-prog);min-height:68px">
+                  <div>
+                    <div style="font-size:14px;font-weight:500">Finalize Home layout tokens and spacing scale</div>
+                    <div class="mono" style="font-size:11px;color:var(--text-3);margin-top:4px">09:30 – 11:00 · 1h 30m</div>
+                  </div>
+                  <span class="cat-tag"><span class="dot" style="background:var(--cat-prog)"></span>Programming</span>
+                </div>
+              </div>
+
+              <div class="d-now">
+                <span class="d-now-time">11:12</span>
+                <div class="d-now-track"><span>Now</span><span class="rule"></span></div>
+              </div>
+
+              <div class="d-hour-row">
+                <span class="d-hour-lbl">11:30</span>
+                <div class="d-block next">
+                  <div>
+                    <div style="font-size:14px;font-weight:500">Review Q4 subscription pricing sheet</div>
+                    <div class="mono" style="font-size:11px;color:var(--mint);margin-top:3px">11:30 – 12:15 · Up next in 18m</div>
+                  </div>
+                  <span class="cat-tag"><span class="dot" style="background:var(--cat-biz)"></span>Business</span>
+                </div>
+              </div>
+
+              <div class="d-hour-row">
+                <span class="d-hour-lbl">12:15</span>
+                <div class="d-block free">
+                  <span>Free slot · 12:15 – 13:30</span>
+                  <span class="mono" style="font-size:11px">+ Add</span>
+                </div>
+              </div>
+
+              <div class="d-hour-row">
+                <span class="d-hour-lbl">13:30</span>
+                <div class="d-block" style="border-left-color:var(--cat-biz)">
+                  <span style="font-size:13px;font-weight:500">Reply to beta tester feedback emails</span>
+                  <span class="mono" style="font-size:11px;color:var(--text-3)">30m</span>
+                </div>
+              </div>
+
+              <div class="d-hour-row">
+                <span class="d-hour-lbl">14:00</span>
+                <div class="d-block conflict">
+                  <div>
+                    <div style="font-size:13px;font-weight:500">Sketch onboarding empty-state illustration</div>
+                    <div class="mono" style="font-size:11px;color:var(--amber);margin-top:2px">14:00 – 15:00 · Overlap warning</div>
+                  </div>
+                  <span class="cat-tag"><span class="dot" style="background:var(--cat-creat)"></span>Creative</span>
+                </div>
+              </div>
+
+              <div class="d-hour-row">
+                <span class="d-hour-lbl">16:00</span>
+                <div class="d-block" style="border-left-color:var(--cat-music)">
+                  <span style="font-size:13px;font-weight:500">Record acoustic riff draft for track 04</span>
+                  <span class="mono" style="font-size:11px;color:var(--text-3)">16:00–17:00</span>
+                </div>
+              </div>
+            </section>
+
+            <aside class="d-right">
+              <div class="a-cmd" style="margin:0">
+                <input type="text" placeholder="Add task or time block..." />
+                <span class="kbd">Ctrl K</span>
+                <button class="btn-primary" type="button">Add</button>
+              </div>
+
+              <div>
+                <div class="a-section-head">
+                  <span class="a-section-title">Focus priorities</span>
+                  <span class="a-section-title mono">${focus.filter(f => !f.done).length} / 3</span>
+                </div>
+                ${focus.map((t, i) => `
+                  <div class="d-focus-row">
+                    <span class="a-focus-num">0${i + 1}</span>
+                    <button class="check-btn ${t.done ? "done" : ""}" data-toggle="${t.id}" aria-label="Toggle ${t.title}">${checkSvg}</button>
+                    <span style="font-size:14px;font-weight:500;line-height:1.35;${t.done ? "text-decoration:line-through;color:var(--text-3)" : ""}">${t.title}</span>
+                    <span class="a-focus-meta">${t.start}</span>
+                  </div>
+                `).join("")}
+              </div>
+
+              <div>
+                <div class="a-filter-row" style="gap:12px;overflow-x:auto">
+                  ${cats.map(([k, l]) => `<button class="a-filter-tab ${currentFilter === k ? "active" : ""}" data-filter="${k}">${l}</button>`).join("")}
+                </div>
+                <div>
+                  ${list.map(t => `
+                    <div class="a-task-row" style="grid-template-columns:20px minmax(0,1fr) auto;padding:10px 4px">
+                      <button class="check-btn ${t.done ? "done" : ""}" data-toggle="${t.id}" aria-label="Toggle ${t.title}">${checkSvg}</button>
+                      <span class="a-task-title ${t.done ? "done" : ""}" style="font-size:13px">${t.title}</span>
+                      <span class="mono" style="font-size:11px;color:var(--text-3)">${t.start || t.dur}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderE() {
+      const { total, done, pct } = stats();
+      const focus = TASKS.filter(t => t.focus);
+      const list = filteredTasks();
+      const cats = [
+        ["all", "All"],
+        ["programming", "Programming"],
+        ["business", "Business"],
+        ["music", "Music"],
+        ["creative", "Creative"],
+        ["personal", "Personal"],
+      ];
+
+      return `
+        <div>
+          <div class="a-head">
+            <div>
+              <div class="a-date">Sunday, December 20, 2026</div>
+              <h1 class="a-title">Today</h1>
+            </div>
+            <div class="a-stats">
+              <div class="a-stat">
+                <div class="a-stat-val">${done}/${total}</div>
+                <div class="a-stat-lbl">Completed</div>
+              </div>
+              <div class="a-stat">
+                <div class="a-stat-val" style="color:var(--amber)">12d</div>
+                <div class="a-stat-lbl">Streak</div>
+              </div>
+              <div class="a-stat">
+                <div class="a-stat-val">5h 15m</div>
+                <div class="a-stat-lbl">Planned</div>
+              </div>
+            </div>
+          </div>
+          <div class="a-progress-line"><div class="a-progress-fill" style="width:${pct}%"></div></div>
+
+          <div class="e-grid">
+            <div>
+              <div class="a-cmd" style="margin-bottom:24px">
+                <input type="text" placeholder="Code review at 14:30 for 45m" />
+                <span class="kbd">Ctrl K</span>
+                <button class="btn-primary" type="button">Add</button>
+              </div>
+
+              <div class="a-section-head" style="margin-bottom:10px">
+                <span class="a-section-title">Focus</span>
+                <span class="a-section-title mono">${focus.filter(f => !f.done).length} / 3</span>
+              </div>
+              <div class="e-focus-grid">
+                ${focus.map((t, i) => `
+                  <article class="e-focus-card ${i === 0 ? "primary" : ""}">
+                    <div class="e-focus-top">
+                      <span class="a-focus-num" style="color:${i === 0 ? "var(--mint)" : "var(--text-3)"}">0${i + 1}</span>
+                      <button class="check-btn ${t.done ? "done" : ""}" data-toggle="${t.id}" aria-label="Toggle ${t.title}">${checkSvg}</button>
+                    </div>
+                    <div style="font-size:14px;font-weight:500;line-height:1.35;${t.done ? "text-decoration:line-through;color:var(--text-3)" : ""}">${t.title}</div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                      <span class="mono" style="font-size:11px;color:var(--text-3)">${t.start}–${t.end}</span>
+                      <span class="dot" style="background:${t.color}" title="${t.catLabel}"></span>
+                    </div>
+                  </article>
+                `).join("")}
+              </div>
+
+              <div class="a-section-head" style="margin-bottom:6px">
+                <span class="a-section-title">Checklist</span>
+                <span class="a-section-title mono">${list.length} tasks</span>
+              </div>
+              <div class="a-filter-row">
+                ${cats.map(([k, l]) => `<button class="a-filter-tab ${currentFilter === k ? "active" : ""}" data-filter="${k}">${l}</button>`).join("")}
+              </div>
+              <div>
+                ${list.map(t => `
+                  <div class="a-task-row">
+                    <button class="check-btn ${t.done ? "done" : ""}" data-toggle="${t.id}" aria-label="Toggle ${t.title}">${checkSvg}</button>
+                    <span class="a-task-title ${t.done ? "done" : ""}">${t.title}</span>
+                    <span class="cat-tag"><span class="dot" style="background:${t.color}"></span>${t.catLabel}</span>
+                    <span class="a-focus-meta">${t.start || t.dur}</span>
+                  </div>
+                `).join("")}
+              </div>
+
+              <div class="e-tray">
+                <span>Flexible task templates · 4 available</span>
+                <span class="mono">Expand</span>
+              </div>
+            </div>
+
+            <aside class="a-axis">
+              <div class="a-section-head" style="margin-bottom:14px">
+                <span class="a-section-title">Timeline</span>
+                <span class="a-section-title mono" style="color:var(--amber)">1 overlap</span>
+              </div>
+              <div class="a-tl-item">
+                <div class="a-tl-time">07:30 – 08:15</div>
+                <div class="a-tl-title" style="color:var(--text-3);text-decoration:line-through">Morning run</div>
+              </div>
+              <div class="a-tl-item now-next">
+                <div class="a-tl-time">09:30 – 11:00</div>
+                <div class="a-tl-title">Home layout tokens</div>
+              </div>
+              <div class="a-now-line"><span>11:12 Now</span><span class="rule"></span></div>
+              <div class="a-tl-item now-next">
+                <div class="a-tl-time">11:30 – 12:15 · Up next</div>
+                <div class="a-tl-title">Q4 pricing sheet</div>
+              </div>
+              <div class="a-tl-item">
+                <div class="a-tl-time">13:30 – 14:00</div>
+                <div class="a-tl-title">Beta feedback emails</div>
+              </div>
+              <div class="a-tl-item conflict">
+                <div class="a-tl-time" style="color:var(--amber)">14:00 – 15:00 · Overlap</div>
+                <div class="a-tl-title">Onboarding illustration</div>
+              </div>
+              <div class="a-tl-item">
+                <div class="a-tl-time">16:00 – 17:00</div>
+                <div class="a-tl-title">Acoustic riff draft</div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      document.getElementById("proposalNote").innerHTML = NOTES[currentVariant];
+      const stage = document.getElementById("stage");
+      stage.innerHTML =
+        currentVariant === "A" ? renderA() :
+        currentVariant === "B" ? renderB() :
+        currentVariant === "C" ? renderC() :
+        currentVariant === "D" ? renderD() :
+        renderE();
+
+      stage.querySelectorAll("[data-toggle]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = TASKS.find(t => t.id === btn.dataset.toggle);
+          if (item) { item.done = !item.done; render(); }
+        });
+      });
+      stage.querySelectorAll("[data-filter]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentFilter = btn.dataset.filter;
+          render();
+        });
+      });
+    }
+
+    document.querySelectorAll(".variant-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".variant-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        currentVariant = tab.dataset.variant;
+        render();
+      });
+    });
+
+    const themeBtn = document.getElementById("themeToggle");
+    themeBtn.addEventListener("click", () => {
+      const isDark = document.documentElement.classList.toggle("dark");
+      themeBtn.textContent = isDark ? "Light mode" : "Dark mode";
+    });
+
+    render();
+  </script>
+</body>
+</html>

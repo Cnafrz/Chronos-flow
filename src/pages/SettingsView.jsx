@@ -146,6 +146,38 @@ export default function SettingsView() {
               <option value="gregorian">Gregorian</option>
             </select>
           </div>
+
+          <div className="pt-2 border-t border-[var(--cf-border-subtle)] grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="day-start" className="block text-[12px] text-muted-foreground mb-1.5">
+                Wake time
+              </label>
+              <input
+                id="day-start"
+                type="time"
+                dir="ltr"
+                value={settings.dayStart || "08:00"}
+                onChange={(e) => updateUserSettings({ dayStart: e.target.value })}
+                className="w-full rounded-[10px] border border-[var(--cf-border-default)] bg-background px-3 py-2 font-mono text-[13px] text-foreground tabular-nums"
+              />
+            </div>
+            <div>
+              <label htmlFor="day-end" className="block text-[12px] text-muted-foreground mb-1.5">
+                End of day
+              </label>
+              <input
+                id="day-end"
+                type="time"
+                dir="ltr"
+                value={settings.dayEnd || "00:00"}
+                onChange={(e) => updateUserSettings({ dayEnd: e.target.value })}
+                className="w-full rounded-[10px] border border-[var(--cf-border-default)] bg-background px-3 py-2 font-mono text-[13px] text-foreground tabular-nums"
+              />
+            </div>
+          </div>
+          <p className="text-[11px] text-muted-foreground -mt-3">
+            Used to calculate total and remaining free time for suggestions and the Timeline end marker
+          </p>
         </section>
 
         <section className="rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 flex flex-col justify-between gap-5">

@@ -3,39 +3,38 @@ import { CATEGORIES } from "@/lib/categories";
 export default function CategoryFilter({ selected, onChange, categories = [] }) {
   const options = [
     { key: "all", label: "All" },
-    ...CATEGORIES,
+    ...CATEGORIES.map((c) => ({
+      key: c.key,
+      label: c.label,
+    })),
     ...categories.map((category) => ({
       key: category.id,
       label: category.name,
-      color: category.color,
-      emoji: category.icon,
     })),
   ];
 
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div
+      className="no-scrollbar flex items-center gap-4 border-b border-[var(--cf-border-subtle)] overflow-x-auto"
+      role="tablist"
+      aria-label="Filter tasks by category"
+    >
       {options.map((c) => {
         const active = selected === c.key;
         return (
           <button
             key={c.key}
             type="button"
+            role="tab"
+            aria-selected={active}
             onClick={() => onChange(c.key)}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-medium transition-colors duration-150 ${
+            className={`relative whitespace-nowrap pb-2.5 text-[12px] font-medium transition-colors duration-150 shrink-0 ${
               active
-                ? "border-[var(--cf-mint)] bg-[var(--cf-mint)] text-[var(--cf-mint-ink)] font-semibold"
-                : "border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] text-muted-foreground hover:text-foreground hover:border-[var(--cf-border-strong)]"
+                ? "text-foreground after:absolute after:inset-x-0 after:-bottom-[1px] after:h-[1.5px] after:bg-[var(--cf-mint)]"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            {c.color ? (
-              <span
-                className="h-2 w-2 rounded-full shrink-0"
-                style={{ backgroundColor: active ? "var(--cf-mint-ink)" : c.color }}
-              />
-            ) : (
-              "emoji" in c && c.emoji && <span className="text-[11px]">{c.emoji}</span>
-            )}
-            <span className={c.key === "all" ? "" : "hidden sm:inline"}>{c.label}</span>
+            {c.label}
           </button>
         );
       })}

@@ -39,15 +39,15 @@ const ChecklistRow = memo(forwardRef(function ChecklistRow(
       exit={{ opacity: 0 }}
       transition={{ duration: 0.16 }}
       {...draggableProps}
-      className={`group flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1.5 rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] px-3.5 py-3 hover:border-[var(--cf-border-strong)] transition-colors duration-150 ${
+      className={`group flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-2 border-b border-[var(--cf-border-subtle)] px-1.5 py-3 rounded-[6px] hover:bg-[var(--cf-surface-1)] transition-colors duration-150 ${
         item.completed ? "opacity-55" : ""
       }`}
     >
       <span
         {...dragHandleProps}
-        className="cursor-grab text-muted-foreground/35 hover:text-muted-foreground touch-none shrink-0"
+        className="cursor-grab text-muted-foreground/30 hover:text-muted-foreground sm:opacity-0 sm:group-hover:opacity-100 transition-opacity touch-none shrink-0"
       >
-        <GripVertical className="w-4 h-4" />
+        <GripVertical className="w-3.5 h-3.5" />
       </span>
 
       <button
@@ -78,13 +78,7 @@ const ChecklistRow = memo(forwardRef(function ChecklistRow(
           >
             {item.title}
           </span>
-          {item.category ? (
-            <CategoryBadge category={item.category} />
-          ) : (
-            <span className="hidden sm:inline-flex items-center rounded-full border border-[var(--cf-border-subtle)] bg-[var(--cf-surface-2)] px-2 py-0.5 text-[11px] text-muted-foreground shrink-0">
-              General
-            </span>
-          )}
+          {item.category && <CategoryBadge category={item.category} />}
         </div>
         {(timeRange || item.duration) && (
           <div dir="ltr" className="flex items-center gap-2.5 font-mono text-[11px] text-muted-foreground tabular-nums sm:hidden">

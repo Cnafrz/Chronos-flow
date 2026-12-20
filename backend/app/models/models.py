@@ -22,6 +22,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     display_name: Mapped[str] = mapped_column(String(120), nullable=False, default="User")
+    username: Mapped[str | None] = mapped_column(String(32), unique=True, index=True, nullable=True)
     profile_picture: Mapped[str] = mapped_column(Text, default="")
     time_zone: Mapped[str] = mapped_column(String(64), default="Asia/Tehran")
     preferred_language: Mapped[str] = mapped_column(String(16), default="fa-IR")

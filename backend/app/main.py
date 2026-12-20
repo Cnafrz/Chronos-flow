@@ -4,14 +4,30 @@ from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from sqlalchemy import inspect, text
+
 from .core.config import get_settings
 from .core.database import Base, engine
 from .routers import ai, auth, data, partner, subscriptions
 
 
+def _ensure_sqlite_migrations():
+    inspector = inspect(engine)
+    if "users" not in inspector.get_table_names():
+        return
+    cols = {col["name"] for col in inspector.get_columns("users")}
+    with engine.begin() as conn:
+        if "username" not in cols:
+            conn.execute(text("ALTER TABLE users ADD COLUMN username VARCHAR(32)"))
+        conn.execute(
+            text("CREATE UNIQUE INDEX IF NOT EXISTS ux_users_username_lower ON users (lower(username))")
+        )
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    _ensure_sqlite_migrations()
     yield
 
 

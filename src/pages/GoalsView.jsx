@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { Plus, Trash2, X } from "lucide-react";
 import { useAppStore } from "@/store/useAppStore";
-import { TaskService } from "@/services/TaskService";
 
 function parseGoalMeta(goal) {
   let meta = {};
@@ -22,7 +21,7 @@ function parseGoalMeta(goal) {
 }
 
 export default function GoalsView() {
-  const { goals, templates, tasks, categories, addGoal, deleteGoal } = useAppStore();
+  const { goals, templates, tasks, categories, addGoal, deleteGoal, logGoalProgress } = useAppStore();
   const [form, setForm] = useState(null);
 
   const enriched = useMemo(
@@ -103,15 +102,7 @@ export default function GoalsView() {
   const handleLogSession = (goal) => {
     const nextProgress = Math.round(goal.value) + 1;
     const isCompleted = nextProgress >= goal.target;
-    const updated = {
-      ...goal,
-      progress: nextProgress,
-      completed: isCompleted,
-    };
-    useAppStore.setState((s) => ({
-      goals: s.goals.map((g) => (g.id === goal.id ? { ...g, progress: nextProgress, completed: isCompleted } : g)),
-    }));
-    TaskService.saveDocument("goals", updated);
+    logGoalProgress(goal.id, nextProgress, isCompleted);
   };
 
   return (

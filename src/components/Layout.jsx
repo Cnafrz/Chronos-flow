@@ -20,6 +20,8 @@ import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/lib/AuthContext";
 import { useAppStore } from "@/store/useAppStore";
 import NotificationPermissionBanner from "@/components/NotificationPermissionBanner";
+import AnimatedBackground from "@/components/AnimatedBackground";
+import { formatShortcut } from "@/lib/platform";
 
 const primary = [
   ["/", "Home", Home],
@@ -66,22 +68,26 @@ function NavItem({ item, mobile = false, collapsed = false, onNavigate }) {
       onClick={onNavigate}
       className={({ isActive }) =>
         [
-          "flex items-center transition-colors duration-150",
+          "flex items-center transition-colors duration-150 overflow-hidden whitespace-nowrap",
           mobile
             ? "flex-col gap-1 rounded-[10px] px-2.5 py-1.5 text-[11px] font-medium"
-            : collapsed
-            ? "justify-center rounded-[10px] p-2 text-[13px] font-medium"
-            : "gap-2.5 rounded-[10px] px-3 py-2 text-[13px] font-medium",
+            : "h-9 rounded-[10px] ps-[12px] pe-2.5 gap-3 text-[13px] font-medium",
           isActive
             ? mobile
               ? "bg-[var(--cf-surface-2)] text-[var(--cf-mint)] font-medium"
-              : "bg-[var(--cf-surface-2)] text-foreground font-medium border-s-2 border-[var(--cf-mint)] rounded-s-none"
+              : "bg-[var(--cf-surface-2)] text-foreground font-medium border-s-2 border-[var(--cf-mint)] rounded-s-none ps-[10px]"
             : "text-muted-foreground hover:bg-[var(--cf-surface-2)]/70 hover:text-foreground",
         ].join(" ")
       }
     >
       <Icon className="w-4 h-4 shrink-0" />
-      {!collapsed && <span>{label}</span>}
+      <span
+        className={`overflow-hidden whitespace-nowrap transition-[opacity,max-width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          mobile ? "" : collapsed ? "opacity-0 max-w-0 pointer-events-none" : "opacity-100 max-w-[160px]"
+        }`}
+      >
+        {label}
+      </span>
     </NavLink>
   );
 }
@@ -190,42 +196,52 @@ export default function Layout() {
   const closeSheet = () => setMoreOpen(false);
 
   return (
-    <div className="min-h-screen bg-transparent text-foreground">
-      {/* Desktop Sidebar — collapsible 224px <-> 64px */}
+    <div className="relative min-h-screen bg-transparent text-foreground">
+      <AnimatedBackground />
+      {/* Desktop Sidebar — buttery smooth 224px <-> 64px */}
       <aside
-        className={`fixed inset-y-0 start-0 z-30 hidden border-e border-[var(--cf-border-subtle)] bg-[var(--cf-sidebar)] transition-[width] duration-200 lg:flex lg:flex-col ${
+        className={`fixed inset-y-0 start-0 z-30 hidden overflow-hidden border-e border-[var(--cf-border-subtle)] bg-[var(--cf-sidebar)] transition-[width] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[width] lg:flex lg:flex-col ${
           collapsed ? "w-[64px]" : "w-[224px]"
         }`}
         style={{
           paddingTop: "max(1rem, env(safe-area-inset-top))",
-          paddingInline: collapsed ? "0.5rem" : "0.75rem",
+          paddingInline: "0.75rem",
           paddingBottom: "0.875rem",
         }}
       >
-        {/* Brand + Collapse Toggle */}
-        <div className={`flex items-center pb-6 pt-1 ${collapsed ? "flex-col gap-3" : "justify-between gap-2 px-1"}`}>
-          <div className="flex items-center gap-2.5 min-w-0">
-            <img
-              src="/chronosflow-logo.png"
-              alt="ChronosFlow"
-              className="h-7 w-7 object-contain shrink-0"
-            />
-            {!collapsed && (
-              <span className="truncate text-[15px] font-heading font-semibold tracking-tight text-foreground">
-                ChronosFlow
-              </span>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={toggleCollapsed}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="rounded-[8px] p-1.5 text-muted-foreground hover:bg-[var(--cf-surface-2)] hover:text-foreground transition-colors shrink-0"
+        {/* Brand — icon stays pinned at exact x-offset */}
+        <div className="flex h-9 items-center gap-2.5 ps-[6px] mb-3 overflow-hidden whitespace-nowrap">
+          <img
+            src="/chronosflow-logo.png"
+            alt="ChronosFlow"
+            className="h-7 w-7 object-contain shrink-0"
+          />
+          <span
+            className={`truncate text-[15px] font-heading font-semibold tracking-tight text-foreground transition-[opacity,max-width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              collapsed ? "opacity-0 max-w-0 pointer-events-none" : "opacity-100 max-w-[160px]"
+            }`}
           >
-            {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
-          </button>
+            ChronosFlow
+          </span>
         </div>
+
+        {/* Collapse toggle — aligned in exact same icon column */}
+        <button
+          type="button"
+          onClick={toggleCollapsed}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className="mb-3 flex h-9 w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-[10px] ps-[12px] pe-2.5 text-[12px] font-medium text-muted-foreground hover:bg-[var(--cf-surface-2)]/70 hover:text-foreground transition-colors duration-150 shrink-0"
+        >
+          {collapsed ? <PanelLeftOpen className="w-4 h-4 shrink-0" /> : <PanelLeftClose className="w-4 h-4 shrink-0" />}
+          <span
+            className={`overflow-hidden whitespace-nowrap transition-[opacity,max-width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              collapsed ? "opacity-0 max-w-0 pointer-events-none" : "opacity-100 max-w-[140px]"
+            }`}
+          >
+            Collapse
+          </span>
+        </button>
 
         <nav className="space-y-1">
           {primary.map((item) => (
@@ -243,46 +259,35 @@ export default function Layout() {
             type="button"
             onClick={toggleDarkLight}
             title={appliedTheme === "dark" ? "Switch to Light" : "Switch to Dark"}
-            className={`flex w-full items-center rounded-[10px] py-1.5 text-[12px] text-muted-foreground hover:bg-[var(--cf-surface-2)] hover:text-foreground transition-colors ${
-              collapsed ? "justify-center px-1" : "justify-between px-2.5"
-            }`}
+            className="flex h-9 w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-[10px] ps-[12px] pe-2.5 text-[12px] text-muted-foreground hover:bg-[var(--cf-surface-2)] hover:text-foreground transition-colors duration-150"
           >
-            <span className="inline-flex items-center gap-2">
-              {appliedTheme === "dark" ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
-              {!collapsed && <span>{appliedTheme === "dark" ? "Dark" : "Light"}</span>}
+            {appliedTheme === "dark" ? <Moon className="w-4 h-4 shrink-0" /> : <Sun className="w-4 h-4 shrink-0" />}
+            <span
+              className={`flex flex-1 items-center justify-between gap-2 overflow-hidden transition-[opacity,max-width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                collapsed ? "opacity-0 max-w-0 pointer-events-none" : "opacity-100 max-w-[160px]"
+              }`}
+            >
+              <span>{appliedTheme === "dark" ? "Dark" : "Light"}</span>
+              {formatShortcut("D") && (
+                <kbd dir="ltr" className="font-mono text-[10px] text-muted-foreground/70">
+                  {formatShortcut("D")}
+                </kbd>
+              )}
             </span>
-            {!collapsed && (
-              <kbd dir="ltr" className="font-mono text-[10px] text-muted-foreground/70">
-                {/Mac|iPhone|iPad|iPod/i.test(navigator.userAgent || "") && !/Android|Windows/i.test(navigator.userAgent || "") ? "⌘D" : "Ctrl D"}
-              </kbd>
-            )}
           </button>
 
-          {collapsed ? (
+          <div
+            className={`flex items-center gap-1 overflow-hidden rounded-[12px] border p-1 transition-[border-color,background-color] duration-200 ${
+              collapsed
+                ? "border-transparent bg-transparent"
+                : "border-[var(--cf-border-default)] bg-[var(--cf-surface-1)]"
+            }`}
+          >
             <button
               type="button"
               onClick={() => navigate("/account")}
               title={`${displayName} (${subLabel})`}
-              className="mx-auto flex h-9 w-9 items-center justify-center rounded-full border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] hover:border-[var(--cf-mint-border)] transition-colors"
-            >
-              {userProfile?.profilePicture || user?.profilePicture ? (
-                <img
-                  src={userProfile?.profilePicture || user?.profilePicture}
-                  alt={displayName}
-                  className="h-8 w-8 rounded-full object-cover"
-                />
-              ) : (
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--cf-mint)] text-[10px] font-bold text-[var(--cf-mint-ink)]">
-                  {initials}
-                </span>
-              )}
-            </button>
-          ) : (
-            <div className="flex items-center gap-1 rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-1.5">
-            <button
-              type="button"
-              onClick={() => navigate("/account")}
-              className="flex flex-1 min-w-0 items-center gap-2.5 rounded-[8px] p-1 text-start hover:bg-[var(--cf-surface-2)] transition-colors"
+              className="flex flex-1 min-w-0 items-center gap-2.5 overflow-hidden rounded-[8px] p-0.5 text-start hover:bg-[var(--cf-surface-2)] transition-colors duration-150"
             >
               {userProfile?.profilePicture || user?.profilePicture ? (
                 <img
@@ -295,7 +300,11 @@ export default function Layout() {
                   {initials}
                 </span>
               )}
-              <span className="min-w-0 flex-1 block">
+              <span
+                className={`min-w-0 flex-1 overflow-hidden whitespace-nowrap transition-[opacity,max-width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  collapsed ? "opacity-0 max-w-0 pointer-events-none" : "opacity-100 max-w-[120px]"
+                }`}
+              >
                 <span className="block truncate text-[12px] font-semibold text-foreground leading-tight">
                   {displayName}
                 </span>
@@ -308,12 +317,14 @@ export default function Layout() {
               type="button"
               onClick={signOut}
               aria-label="Log out"
-              className="rounded-[8px] p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0"
+              tabIndex={collapsed ? -1 : 0}
+              className={`rounded-[8px] p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-[opacity,width] duration-200 shrink-0 ${
+                collapsed ? "opacity-0 w-0 p-0 overflow-hidden pointer-events-none" : "opacity-100"
+              }`}
             >
               <LogOut className="w-3.5 h-3.5" />
             </button>
-            </div>
-          )}
+          </div>
         </div>
       </aside>
 
@@ -366,9 +377,9 @@ export default function Layout() {
         </div>
       </header>
 
-      {/* Main Content */}
+      {/* Main Content — synced easing with sidebar */}
       <main
-        className={`mx-auto w-full pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-4 transition-[margin] duration-200 lg:px-8 lg:py-6 ${
+        className={`relative z-10 mx-auto w-full pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-4 transition-[margin,max-width] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] lg:px-8 lg:py-6 ${
           collapsed ? "lg:ms-[64px] lg:max-w-[calc(100%-64px)]" : "lg:ms-[224px] lg:max-w-[calc(100%-224px)]"
         }`}
         style={{

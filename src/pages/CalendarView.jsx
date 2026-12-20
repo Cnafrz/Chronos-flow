@@ -30,12 +30,20 @@ export default function CalendarView() {
   const exportICS = () => {
     const formatICSDate = (dateStr, timeStr) => {
       if (!dateStr) return null;
-      const d = new Date(dateStr);
-      if (timeStr) {
-        const [hours, mins] = timeStr.split(':');
-        d.setHours(hours, mins, 0);
+      const isoMatch = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      let d;
+      if (isoMatch) {
+        const [, y, m, day] = isoMatch;
+        d = new Date(Number(y), Number(m) - 1, Number(day), 0, 0, 0, 0);
+      } else {
+        d = new Date(dateStr);
       }
-      return d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+      if (Number.isNaN(d.getTime())) return null;
+      if (timeStr && timeStr.includes(":")) {
+        const [hours, mins] = timeStr.split(":").map(Number);
+        d.setHours(Number.isFinite(hours) ? hours : 0, Number.isFinite(mins) ? mins : 0, 0, 0);
+      }
+      return d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
     };
 
     let icsContent = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//ChronosFlow//EN\n";

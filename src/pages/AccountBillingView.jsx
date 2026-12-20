@@ -12,31 +12,16 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
+import { AuthService } from "@/services/AuthService";
 import { useAppStore } from "@/store/useAppStore";
 import { SubscriptionService } from "@/services/SubscriptionService";
 import { PLANS, PRICING_FAQ, PRICING_META, formatToman } from "@/config/plans.config";
+import {
+  resizeAvatarToDataUrl as resizeAvatarSafe,
+  validateDisplayNameClient,
+  validateUsernameClient,
+} from "@/lib/validation";
 import toast from "react-hot-toast";
-
-function resizeAvatarToDataUrl(file, maxSize = 256) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.85));
-      };
-      img.onerror = reject;
-      img.src = reader.result;
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
 
 function getInitials(name, email) {
   const src = (name || email || "U").trim();
@@ -59,7 +44,7 @@ export default function AccountBillingView() {
   const fileInputRef = useRef(null);
 
   const displayName = userProfile?.displayName || user?.displayName || user?.email?.split("@")[0] || "User";
-  const username = userProfile?.settings?.username || "";
+  const username = userProfile?.username || user?.username || "";
   const profilePicture = userProfile?.profilePicture || user?.profilePicture || "";
   const email = user?.email || "";
   const initials = getInitials(displayName, email);
@@ -115,36 +100,40 @@ export default function AccountBillingView() {
   const handlePhotoChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please select an image file");
-      return;
-    }
     try {
-      const dataUrl = await resizeAvatarToDataUrl(file, 256);
+      const dataUrl = await resizeAvatarSafe(file, 256);
       setProfileForm((prev) => ({ ...prev, profilePicture: dataUrl }));
-    } catch {
-      toast.error("Could not process image");
+    } catch (err) {
+      toast.error(err.message || "Could not process image");
+    } finally {
+      e.target.value = "";
     }
   };
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
-    const cleanName = profileForm.displayName.trim();
-    const cleanUsername = profileForm.username
-      .trim()
-      .replace(/^@+/, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9._-]/g, "");
-    if (!cleanName) {
-      toast.error("Display name is required");
+    const nameCheck = validateDisplayNameClient(profileForm.displayName);
+    if (!nameCheck.valid) {
+      toast.error(nameCheck.error);
+      return;
+    }
+    const userCheck = validateUsernameClient(profileForm.username);
+    if (!userCheck.valid) {
+      toast.error(userCheck.error);
       return;
     }
     setSavingProfile(true);
     try {
+      const avail = await AuthService.checkUsernameAvailable(userCheck.normalized, user?.id);
+      if (!avail.available) {
+        toast.error(avail.reason || "This username is already taken");
+        setSavingProfile(false);
+        return;
+      }
       await updateUserProfile({
-        displayName: cleanName,
+        displayName: nameCheck.cleaned,
+        username: userCheck.normalized,
         profilePicture: profileForm.profilePicture,
-        settings: { ...(userProfile?.settings || {}), username: cleanUsername },
       });
       toast.success("Profile updated");
       setEditOpen(false);

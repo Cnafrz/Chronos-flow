@@ -1,7 +1,8 @@
 import secrets
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from ..core.config import get_settings
@@ -15,6 +16,11 @@ from ..core.security import (
     hash_password,
     verify_password,
 )
+from ..core.validators import (
+    validate_display_name,
+    validate_profile_picture,
+    validate_username,
+)
 from ..models.models import User
 from ..schemas.schemas import (
     ChangePasswordRequest,
@@ -24,6 +30,7 @@ from ..schemas.schemas import (
     RegisterRequest,
     ResetPasswordRequest,
     TokenResponse,
+    UsernameAvailabilityResponse,
     UserOut,
     UserProfileUpdate,
 )
@@ -31,11 +38,17 @@ from ..schemas.schemas import (
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
+def _is_profile_completed(user: User) -> bool:
+    name = (user.display_name or "").strip()
+    return bool(user.username and len(name) >= 2 and name != "User")
+
+
 def _to_user_out(user: User) -> UserOut:
     return UserOut(
         id=user.id,
         email=user.email,
         display_name=user.display_name,
+        username=user.username,
         profile_picture=user.profile_picture or "",
         time_zone=user.time_zone,
         preferred_language=user.preferred_language,
@@ -47,8 +60,37 @@ def _to_user_out(user: User) -> UserOut:
         subscription_plan=user.subscription_plan,
         subscription_expires_at=user.subscription_expires_at,
         has_active_access=has_active_subscription(user),
+        profile_completed=_is_profile_completed(user),
         must_change_password=bool(user.must_change_password),
         last_active_at=user.last_active_at,
+    )
+
+
+@router.get("/username-available", response_model=UsernameAvailabilityResponse)
+def check_username_available(
+    username: str = Query(..., min_length=1, max_length=64),
+    exclude_user_id: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    try:
+        normalized = validate_username(username)
+    except ValueError as exc:
+        return UsernameAvailabilityResponse(
+            username=username.strip().lower(),
+            valid=False,
+            available=False,
+            reason=str(exc),
+        )
+
+    query = db.query(User).filter(func.lower(User.username) == normalized)
+    if exclude_user_id:
+        query = query.filter(User.id != exclude_user_id)
+    taken = query.first() is not None
+    return UsernameAvailabilityResponse(
+        username=normalized,
+        valid=True,
+        available=not taken,
+        reason="This username is already taken" if taken else None,
     )
 
 
@@ -57,6 +99,29 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
     email = payload.email.lower().strip()
     if db.query(User).filter(User.email == email).first():
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already registered")
+
+    clean_username = None
+    if payload.username is not None and payload.username.strip() != "":
+        try:
+            clean_username = validate_username(payload.username)
+        except ValueError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+        if db.query(User).filter(func.lower(User.username) == clean_username).first():
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This username is already taken")
+
+    clean_display_name = email.split("@")[0][:80]
+    if payload.display_name is not None and payload.display_name.strip() != "":
+        try:
+            clean_display_name = validate_display_name(payload.display_name)
+        except ValueError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
+    clean_picture = ""
+    if payload.profile_picture:
+        try:
+            clean_picture = validate_profile_picture(payload.profile_picture)
+        except ValueError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 
     settings = get_settings()
     now = datetime.now(timezone.utc)
@@ -72,7 +137,9 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
     user = User(
         email=email,
         password_hash=hash_password(payload.password),
-        display_name=(payload.display_name or email.split("@")[0])[:120],
+        display_name=clean_display_name,
+        username=clean_username,
+        profile_picture=clean_picture,
         time_zone=payload.time_zone,
         preferred_language=payload.preferred_language,
         settings=default_settings,
@@ -139,9 +206,28 @@ def update_me(
     db: Session = Depends(get_db),
 ):
     if payload.display_name is not None:
-        current_user.display_name = payload.display_name[:120]
+        try:
+            current_user.display_name = validate_display_name(payload.display_name)
+        except ValueError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+    if payload.username is not None:
+        try:
+            clean_username = validate_username(payload.username)
+        except ValueError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+        conflict = (
+            db.query(User)
+            .filter(func.lower(User.username) == clean_username, User.id != current_user.id)
+            .first()
+        )
+        if conflict:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This username is already taken")
+        current_user.username = clean_username
     if payload.profile_picture is not None:
-        current_user.profile_picture = payload.profile_picture
+        try:
+            current_user.profile_picture = validate_profile_picture(payload.profile_picture)
+        except ValueError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
     if payload.time_zone is not None:
         current_user.time_zone = payload.time_zone
     if payload.preferred_language is not None:

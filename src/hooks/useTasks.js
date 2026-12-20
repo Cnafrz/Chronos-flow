@@ -47,11 +47,12 @@ export function useTasks() {
         if (dateRangeIncludes(event)) {
           d.dailyChecklist.items.push({
             ...event,
+            calendarEventId: event.id,
             id: `calendar-${event.id}-${todayKey()}`,
             type: "calendar_event",
-            completed: false, // Calendar events aren't typically checked off, but we can allow it in UI if needed
-            is_focus: false,
-            pinned: false,
+            completed: Boolean(event.completed),
+            is_focus: Boolean(event.is_focus),
+            pinned: Boolean(event.is_focus),
             source: "calendar"
           });
         }

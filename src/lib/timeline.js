@@ -25,6 +25,8 @@ export function buildDayTimeline({ tasks = [], weeklyBlocks = [], calendarEvents
   const items = [];
 
   for (const task of tasks) {
+    // Calendar events are added cleanly in the dedicated calendarEvents loop below
+    if (task.type === "calendar_event") continue;
     const startMin = parseTimeToMinutes(task.startTime);
     if (startMin === null) continue;
     const endMin =
@@ -80,7 +82,7 @@ export function buildDayTimeline({ tasks = [], weeklyBlocks = [], calendarEvents
       endTime: formatMinutesToTime(endMin),
       startMin,
       endMin: Math.max(endMin, startMin + 15),
-      completed: false,
+      completed: Boolean(ev.completed),
       category: null,
       color: ev.color || null,
     });

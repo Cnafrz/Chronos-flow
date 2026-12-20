@@ -23,8 +23,19 @@ export function dateFromKey(value) {
 }
 
 export function dateRangeIncludes(event, value = new Date()) {
+  if (!event) return false;
   const key = dateKey(value);
-  return event.startDate <= key && (event.endDate || event.startDate) >= key;
+  if (event.startDate) {
+    return event.startDate <= key && (event.endDate || event.startDate) >= key;
+  }
+  if (event.date) {
+    if (event.date === key) return true;
+    const parsed = toDate(event.date);
+    if (parsed && !Number.isNaN(parsed.getTime())) {
+      return dateKey(parsed) === key;
+    }
+  }
+  return false;
 }
 
 export function formatCalendarDate(value, system = "jalali", options = {}) {

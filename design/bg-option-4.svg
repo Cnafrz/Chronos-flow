@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <!-- Watchmaker micro dot grid -->
+    <pattern id="dotGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="16" cy="16" r="0.9" fill="#ECEFF3" fill-opacity="0.065" />
+    </pattern>
+
+    <!-- Soft radial fade so grid dissolves calmly toward workspace edges -->
+    <radialGradient id="gridMaskGrad" cx="52%" cy="44%" r="62%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
+      <stop offset="70%" stop-color="#FFFFFF" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+    <mask id="gridFade">
+      <rect width="1600" height="900" fill="url(#gridMaskGrad)" />
+    </mask>
+
+    <!-- Very quiet depth vignette (no color blobs!) -->
+    <radialGradient id="vignette" cx="50%" cy="38%" r="78%">
+      <stop offset="0%" stop-color="#14181E" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#0B0D10" stop-opacity="0.95" />
+    </radialGradient>
+
+    <!-- Soft arc fade -->
+    <radialGradient id="arcFade" cx="100%" cy="0%" r="85%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
+      <stop offset="65%" stop-color="#FFFFFF" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+    <mask id="arcMask">
+      <rect width="1600" height="900" fill="url(#arcFade)" />
+    </mask>
+  </defs>
+
+  <!-- Base matte slate -->
+  <rect width="1600" height="900" fill="#0F1115" />
+  <rect width="1600" height="900" fill="url(#vignette)" />
+
+  <!-- Watchmaker dot matrix -->
+  <rect width="1600" height="900" fill="url(#dotGrid)" mask="url(#gridFade)" />
+
+  <!-- Astrolabe / Horological hairline arcs in top-right -->
+  <g mask="url(#arcMask)" fill="none" stroke-linecap="round">
+    <circle cx="1440" cy="110" r="240" stroke="#ECEFF3" stroke-opacity="0.055" stroke-width="1" />
+    <circle cx="1440" cy="110" r="360" stroke="#ECEFF3" stroke-opacity="0.065" stroke-width="1" />
+    <circle cx="1440" cy="110" r="480" stroke="#ECEFF3" stroke-opacity="0.045" stroke-width="1" />
+    <circle cx="1440" cy="110" r="620" stroke="#ECEFF3" stroke-opacity="0.032" stroke-width="1" />
+
+    <!-- Subtle active meridian arc in mineral teal -->
+    <path d="M 1080 110 A 360 360 0 0 0 1260 421.77" stroke="#4DB6AC" stroke-opacity="0.22" stroke-width="1.25" />
+
+    <!-- Delicate crosshair meridian lines -->
+    <line x1="820" y1="110" x2="1600" y2="110" stroke="#ECEFF3" stroke-opacity="0.035" stroke-width="1" />
+    <line x1="1440" y1="0" x2="1440" y2="730" stroke="#ECEFF3" stroke-opacity="0.035" stroke-width="1" />
+    <line x1="1440" y1="110" x2="1010" y2="540" stroke="#ECEFF3" stroke-opacity="0.03" stroke-width="1" stroke-dasharray="4 8" />
+
+    <!-- Subtle brass & teal index tick marks on the 360px ring -->
+    <line x1="1128.23" y1="290" x2="1114.37" y2="298" stroke="#D99B38" stroke-opacity="0.38" stroke-width="1.5" />
+    <line x1="1260" y1="421.77" x2="1252" y2="435.63" stroke="#4DB6AC" stroke-opacity="0.40" stroke-width="1.5" />
+    <line x1="1080" y1="110" x2="1064" y2="110" stroke="#ECEFF3" stroke-opacity="0.16" stroke-width="1.2" />
+    <line x1="1440" y1="470" x2="1440" y2="486" stroke="#ECEFF3" stroke-opacity="0.16" stroke-width="1.2" />
+
+    <!-- Subtle orbital nodes -->
+    <circle cx="1260" cy="421.77" r="3" fill="#4DB6AC" fill-opacity="0.45" />
+    <circle cx="1128.23" cy="290" r="2.2" fill="#D99B38" fill-opacity="0.42" />
+  </g>
+</svg>

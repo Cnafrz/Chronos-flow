@@ -2,11 +2,20 @@ import { useMemo, useState } from "react";
 import { Plus, Search, Pin, Trash2, StickyNote } from "lucide-react";
 import { useAppStore } from "@/store/useAppStore";
 
+function formatUpdatedAt(value) {
+  if (!value) return "just now";
+  const d = typeof value?.toDate === "function" ? value.toDate() : new Date(value);
+  if (Number.isNaN(d.getTime())) return "just now";
+  return d.toLocaleDateString();
+}
+
 export default function NotesView() {
   const { notebooks, notes, addNotebook, saveNote, deleteNote } = useAppStore();
   const [selectedNotebook, setSelectedNotebook] = useState("");
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState(null);
+  const [creatingNotebook, setCreatingNotebook] = useState(false);
+  const [notebookName, setNotebookName] = useState("");
   
   const filtered = useMemo(() => notes
     .filter((note) => (!selectedNotebook || note.notebookId === selectedNotebook) && `${note.title} ${note.body}`.toLowerCase().includes(query.toLowerCase()))
@@ -19,7 +28,7 @@ export default function NotesView() {
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
           <h1 className="text-[28px] font-semibold tracking-tight text-foreground">
-            Workspace
+            Notes
           </h1>
         </div>
         <button
@@ -45,9 +54,53 @@ export default function NotesView() {
             ))}
           </div>
           <div className="mt-4 pt-4 border-t border-[var(--cf-border-subtle)] px-2">
-            <button onClick={() => { const name = prompt("Notebook name"); if (name) addNotebook(name); }} className="text-[13px] text-[var(--cf-mint)] hover:opacity-80 font-medium flex items-center gap-1.5">
-              <Plus className="w-3.5 h-3.5" /> New notebook
-            </button>
+            {creatingNotebook ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const clean = notebookName.trim();
+                  if (clean) addNotebook(clean);
+                  setNotebookName("");
+                  setCreatingNotebook(false);
+                }}
+                className="flex flex-col gap-2"
+              >
+                <input
+                  type="text"
+                  autoFocus
+                  value={notebookName}
+                  onChange={(e) => setNotebookName(e.target.value)}
+                  placeholder="Notebook name"
+                  className="w-full h-9 rounded-[8px] border border-[var(--cf-border-default)] bg-background px-2.5 text-[13px] text-foreground outline-none focus:border-[var(--cf-mint-border)]"
+                />
+                <div className="flex items-center gap-2">
+                  <button
+                    type="submit"
+                    className="flex-1 h-8 rounded-[8px] bg-[var(--cf-mint)] text-[var(--cf-mint-ink)] text-[12px] font-medium"
+                  >
+                    Create
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNotebookName("");
+                      setCreatingNotebook(false);
+                    }}
+                    className="h-8 px-2.5 rounded-[8px] border border-[var(--cf-border-default)] text-[12px] text-muted-foreground hover:text-foreground"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setCreatingNotebook(true)}
+                className="text-[13px] text-[var(--cf-mint)] hover:opacity-80 font-medium flex items-center gap-1.5"
+              >
+                <Plus className="w-3.5 h-3.5" /> New notebook
+              </button>
+            )}
           </div>
         </aside>
 
@@ -77,7 +130,7 @@ export default function NotesView() {
                     {note.pinned && <Pin className="w-3.5 h-3.5 text-indigo-500 shrink-0" />}
                   </div>
                   <p className="text-sm text-muted-foreground line-clamp-3 mb-4 flex-1 whitespace-pre-wrap">{note.body || "No content"}</p>
-                  <p className="text-xs text-muted-foreground mt-auto pt-4 border-t border-border/50">Updated {note.updatedAt?.toDate?.().toLocaleDateString() || "just now"}</p>
+                  <p className="text-xs text-muted-foreground mt-auto pt-4 border-t border-border/50">Updated {formatUpdatedAt(note.updatedAt || note.updated_at)}</p>
                 </button>
               ))}
             </div>

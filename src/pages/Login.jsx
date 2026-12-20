@@ -99,7 +99,8 @@ export default function Login() {
       style={{
         paddingTop: "max(1.5rem, env(safe-area-inset-top))",
         paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
-        paddingInline: "max(1.5rem, env(safe-area-inset-left))",
+        paddingInlineStart: "max(1.5rem, env(safe-area-inset-left))",
+        paddingInlineEnd: "max(1.5rem, env(safe-area-inset-right))",
       }}
     >
       {/* Full-bleed artwork background */}

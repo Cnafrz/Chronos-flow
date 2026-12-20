@@ -82,13 +82,23 @@ export class AuthService {
     return user;
   }
 
-  static async register(email, password, displayName = null) {
+  static async checkUsernameAvailable(username, excludeUserId = null) {
+    const params = new URLSearchParams({ username });
+    if (excludeUserId) params.set("exclude_user_id", excludeUserId);
+    return apiRequest(`/auth/username-available?${params.toString()}`, {
+      skipAuth: true,
+    });
+  }
+
+  static async register(email, password, displayName = null, username = null, profilePicture = "") {
     const res = await apiRequest("/auth/register", {
       method: "POST",
       body: {
         email,
         password,
         display_name: displayName,
+        username,
+        profile_picture: profilePicture,
         time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         preferred_language: navigator.language || "fa-IR",
       },
@@ -113,7 +123,9 @@ export class AuthService {
     const payload = {
       ...(updates.displayName !== undefined ? { display_name: updates.displayName } : {}),
       ...(updates.display_name !== undefined ? { display_name: updates.display_name } : {}),
+      ...(updates.username !== undefined ? { username: updates.username } : {}),
       ...(updates.profilePicture !== undefined ? { profile_picture: updates.profilePicture } : {}),
+      ...(updates.profile_picture !== undefined ? { profile_picture: updates.profile_picture } : {}),
       ...(updates.timeZone !== undefined ? { time_zone: updates.timeZone } : {}),
       ...(updates.preferredLanguage !== undefined ? { preferred_language: updates.preferredLanguage } : {}),
       ...(updates.themePreference !== undefined ? { theme_preference: updates.themePreference } : {}),

@@ -235,6 +235,14 @@ export const useAppStore = create((set, get) => ({
     set({ calendarEvents: get().calendarEvents.filter((event) => event.id !== id) });
     TaskService.deleteDocument("calendarEvents", id);
   },
+  logGoalProgress: (goalId, nextProgress, isCompleted) => {
+    const next = get().goals.map((g) =>
+      g.id === goalId ? { ...g, progress: nextProgress, completed: isCompleted } : g
+    );
+    set({ goals: next });
+    const target = next.find((g) => g.id === goalId);
+    if (target) TaskService.saveDocument("goals", target);
+  },
   addGoal: (goal) => {
     const item = { id: uid(), owner_id: get().user?.uid, ...goal };
     set({ goals: [...get().goals, item] });
@@ -296,13 +304,38 @@ export const useAppStore = create((set, get) => ({
     if (task) {
       set({ tasks: get().tasks.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)) });
       TaskService.updateTask(id, { completed: !task.completed });
+      return;
+    }
+    if (typeof id === "string" && id.startsWith("calendar-")) {
+      const ev = get().calendarEvents.find((e) => id.startsWith(`calendar-${e.id}-`));
+      if (ev) {
+        get().updateCalendarEvent(ev.id, { completed: !ev.completed });
+      }
     }
   },
 
   toggleFocus: (id) => {
     const state = get();
     const task = state.tasks.find((t) => t.id === id);
-    if (!task) return;
+    if (!task) {
+      if (typeof id === "string" && id.startsWith("calendar-")) {
+        const ev = state.calendarEvents.find((e) => id.startsWith(`calendar-${e.id}-`));
+        if (!ev) return;
+        if (!ev.is_focus) {
+          const currentFocusCount =
+            state.tasks.filter((t) => t.is_focus && !t.completed).length +
+            state.calendarEvents.filter((e) => e.is_focus && !e.completed).length;
+          if (currentFocusCount >= 3) {
+            import("react-hot-toast").then(({ toast }) => {
+              toast.error("You can only have 3 tasks in Focus at a time.", { id: "focus-limit" });
+            });
+            return;
+          }
+        }
+        get().updateCalendarEvent(ev.id, { is_focus: !ev.is_focus });
+      }
+      return;
+    }
 
     if (!task.is_focus) {
       const currentFocusCount = state.tasks.filter((t) => t.is_focus && !t.completed).length;

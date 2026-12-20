@@ -21,21 +21,32 @@ export default function AnalyticsView() {
   const data = useAnalyticsData(dateRange);
 
   const exportCSV = () => {
-    const csvContent = "data:text/csv;charset=utf-8," 
-      + "Category,Completed,Total,Hours\n"
-      + data.categoryStats.map(c => `${c.name},${c.completed},${c.total},${c.hours.toFixed(1)}`).join("\n");
-    const encodedUri = encodeURI(csvContent);
+    const escapeCsv = (val) => {
+      const s = String(val ?? "");
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const rows = [
+      ["Category", "Completed", "Total", "Hours"],
+      ...data.categoryStats.map((c) => [c.name, c.completed, c.total, c.hours.toFixed(1)]),
+    ];
+    const csvContent = rows.map((r) => r.map(escapeCsv).join(",")).join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
+    link.setAttribute("href", url);
     link.setAttribute("download", "analytics_report.csv");
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const exportPDF = async () => {
     if (!dashboardRef.current) return;
-    const canvas = await html2canvas(dashboardRef.current, { backgroundColor: "#09090b" });
+    const isDark = document.documentElement.classList.contains("dark");
+    const canvas = await html2canvas(dashboardRef.current, {
+      backgroundColor: isDark ? "#0E1013" : "#FFFFFF",
+    });
     const imgData = canvas.toDataURL("image/png");
     const pdf = new jsPDF("p", "mm", "a4");
     const pdfWidth = pdf.internal.pageSize.getWidth();
@@ -48,7 +59,7 @@ export default function AnalyticsView() {
     <div className="pb-20">
       <div className="flex flex-wrap items-end justify-between mb-6 gap-4">
         <div>
-          <h1 className="text-[28px] font-semibold tracking-tight text-foreground">Dashboard</h1>
+          <h1 className="text-[28px] font-semibold tracking-tight text-foreground">Analytics</h1>
         </div>
         <div className="flex items-center gap-2">
           <select

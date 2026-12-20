@@ -21,6 +21,9 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
 import ForcePasswordChange from "./pages/ForcePasswordChange";
+import CompleteProfile from "./pages/CompleteProfile";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsOfService from "./pages/TermsOfService";
 
 const AuthenticatedApp = () => {
   const { isAuthenticated, isLoadingAuth, user } = useAuth();
@@ -56,7 +59,7 @@ const AuthenticatedApp = () => {
     );
   }
 
-  // Not authenticated → show auth screens (plus public pricing survey)
+  // Not authenticated → show auth screens (plus public legal & pricing survey pages)
   if (!isAuthenticated) {
     return (
       <Routes>
@@ -64,6 +67,8 @@ const AuthenticatedApp = () => {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/pricing-survey" element={<PricingSurveyView />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<TermsOfService />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     );
@@ -74,10 +79,17 @@ const AuthenticatedApp = () => {
     return <ForcePasswordChange />;
   }
 
+  // Require users to complete their name & unique username before entering workspace
+  if (user && user.profile_completed === false) {
+    return <CompleteProfile />;
+  }
+
   // Authenticated → show main app
   return (
     <Routes>
       <Route path="/pricing-survey" element={<PricingSurveyView />} />
+      <Route path="/privacy" element={<PrivacyPolicy />} />
+      <Route path="/terms" element={<TermsOfService />} />
       <Route element={<Layout />}>
         <Route path="/" element={<DailyView />} />
         <Route path="/weekly" element={<WeeklyView />} />
