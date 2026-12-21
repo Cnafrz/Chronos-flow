@@ -14,7 +14,7 @@ import {
   formatCalendarDate
 } from "@/lib/calendar";
 
-const initialForm = (date) => ({ title: "", description: "", category: "", color: "#6366f1", startDate: dateKey(date), endDate: dateKey(date), startTime: "", endTime: "", reminderMinutes: 30, priority: "medium" });
+const initialForm = (date) => ({ title: "", description: "", category: "", color: "#0B7A67", startDate: dateKey(date), endDate: dateKey(date), startTime: "", endTime: "", reminderMinutes: 30, priority: "medium" });
 
 export default function CalendarView() {
   const { calendarEvents, addCalendarEvent, deleteCalendarEvent, userProfile } = useAppStore();
@@ -22,8 +22,10 @@ export default function CalendarView() {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [form, setForm] = useState(null);
   const system = calendarSystem(userProfile?.settings);
+  const isJalali = system === "jalali";
   const days = useMemo(() => monthGrid(month, system), [month, system]);
   const selectedKey = dateKey(selectedDate);
+  const todayKeyStr = dateKey(new Date());
   const selectedEvents = calendarEvents.filter((event) => event.startDate <= selectedKey && (event.endDate || event.startDate) >= selectedKey);
   const save = (event) => { event.preventDefault(); if (!form.title.trim()) return; addCalendarEvent(form); setForm(null); };
 
@@ -78,39 +80,56 @@ export default function CalendarView() {
         <h1 className="text-[28px] font-semibold tracking-tight text-foreground">Calendar</h1>
       </div>
       <div className="flex items-center gap-2">
-        <button onClick={exportICS} className="inline-flex items-center gap-2 rounded-full border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] px-3.5 py-2 text-[13px] font-medium text-foreground hover:bg-[var(--cf-surface-2)] transition-colors">Export ICS</button>
-        <button onClick={() => setForm(initialForm(selectedDate))} className="inline-flex items-center gap-1.5 rounded-full bg-[var(--cf-mint)] text-[var(--cf-mint-ink)] px-4 py-2 text-[13px] font-semibold hover:opacity-90 transition-opacity"><Plus className="w-4 h-4" />Event</button>
+        <button onClick={exportICS} className="inline-flex items-center gap-2 rounded-[8px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] px-3.5 py-2 text-[13px] font-medium text-foreground hover:bg-[var(--cf-surface-2)] transition-colors">Export ICS</button>
+        <button onClick={() => setForm(initialForm(selectedDate))} className="inline-flex items-center gap-1.5 rounded-[8px] bg-[var(--cf-mint)] text-[var(--cf-mint-ink)] px-4 py-2 text-[13px] font-semibold hover:opacity-90 transition-opacity"><Plus className="w-4 h-4" />Event</button>
       </div>
     </div>
     <div className="rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] overflow-hidden">
       <div className="flex items-center justify-between p-4 border-b border-[var(--cf-border-subtle)]">
-        <button type="button" onClick={() => setMonth(prevMonth(month, system))} className="p-1.5 rounded-[10px] hover:bg-[var(--cf-surface-2)] transition-colors"><ChevronLeft className="w-5 h-5" /></button>
+        <button type="button" onClick={() => setMonth(prevMonth(month, system))} aria-label="Previous month" className="p-1.5 rounded-[10px] hover:bg-[var(--cf-surface-2)] transition-colors"><ChevronLeft className="w-5 h-5" /></button>
         <h2 className="font-semibold text-base sm:text-lg">{calendarMonthLabel(month, system)}</h2>
-        <button type="button" onClick={() => setMonth(nextMonth(month, system))} className="p-1.5 rounded-[10px] hover:bg-[var(--cf-surface-2)] transition-colors"><ChevronRight className="w-5 h-5" /></button>
+        <button type="button" onClick={() => setMonth(nextMonth(month, system))} aria-label="Next month" className="p-1.5 rounded-[10px] hover:bg-[var(--cf-surface-2)] transition-colors"><ChevronRight className="w-5 h-5" /></button>
       </div>
-      <div className="grid grid-cols-7 border-b border-[var(--cf-border-subtle)]">
+      <div dir={isJalali ? "rtl" : "ltr"} className="grid grid-cols-7 border-b border-[var(--cf-border-subtle)]">
         {getWeekdayNames(system).map((day) => <div key={day} className="py-2 text-center text-xs text-muted-foreground font-medium">{day}</div>)}
       </div>
-      <div className="grid grid-cols-7">
+      <div dir={isJalali ? "rtl" : "ltr"} className="grid grid-cols-7">
         {days.map((day) => {
           const key = dateKey(day);
           const inCurrentMonth = isSameMonth(day, month, system);
+          const isToday = key === todayKeyStr;
+          const isSelected = key === selectedKey;
           const events = calendarEvents.filter((event) => event.startDate <= key && (event.endDate || event.startDate) >= key);
           return (
             <button
               key={key}
               type="button"
+              aria-current={isToday ? "date" : undefined}
               onClick={() => setSelectedDate(day)}
               className={`min-h-20 sm:min-h-24 text-start p-1.5 border-e border-b border-[var(--cf-border-subtle)] hover:bg-[var(--cf-surface-2)] transition-colors ${
                 !inCurrentMonth ? "opacity-35" : ""
-              } ${key === selectedKey ? "bg-[var(--cf-mint-soft)] ring-1 ring-inset ring-[var(--cf-mint)]" : ""}`}
+              } ${
+                isSelected
+                  ? "bg-[var(--cf-mint-soft)] ring-1 ring-inset ring-[var(--cf-mint)]"
+                  : isToday
+                  ? "bg-[var(--cf-surface-2)]/70"
+                  : ""
+              }`}
             >
-              <span className="text-xs font-medium">{formatDayNumber(day, system)}</span>
+              <span
+                className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs font-medium tabular-nums ${
+                  isToday
+                    ? "bg-[var(--cf-mint)] text-[var(--cf-mint-ink)] font-semibold"
+                    : ""
+                }`}
+              >
+                {formatDayNumber(day, system)}
+              </span>
               {events.slice(0, 2).map((event) => (
                 <span
                   key={event.id}
                   className="block truncate text-[10px] mt-1 rounded px-1 text-white"
-                  style={{ backgroundColor: event.color || "#6366f1" }}
+                  style={{ backgroundColor: event.color || "#0B7A67" }}
                 >
                   {event.title}
                 </span>

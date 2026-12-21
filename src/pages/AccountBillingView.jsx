@@ -157,7 +157,7 @@ export default function AccountBillingView() {
         await SubscriptionService.verifyCheckout(res.transaction_id);
         await refreshSubscription();
         toast.success(`پلن ${plan.nameFa} فعال شد`);
-      } else if (res.checkout_url) {
+      } else if (res.checkout_url && /^https:\/\//i.test(res.checkout_url)) {
         window.location.href = res.checkout_url;
       }
     } catch (err) {
@@ -190,7 +190,7 @@ export default function AccountBillingView() {
     <div className="space-y-8 pb-8">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
 
       {/* Top Header */}

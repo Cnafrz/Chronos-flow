@@ -1,8 +1,16 @@
+import re
 from datetime import datetime, timezone
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
+
+SAFE_ITEM_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
+
+
+def _validate_item_id(item_id: str) -> None:
+    if not SAFE_ITEM_ID_RE.match(item_id) or ".." in item_id:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid resource id")
 
 from ..core.database import get_db
 from ..core.security import get_current_user
@@ -62,6 +70,7 @@ def upsert_entity(
     db: Session = Depends(get_db),
 ):
     model = MODEL_MAP[entity]
+    _validate_item_id(item_id)
     existing = db.query(model).filter(model.id == item_id).first()
     now = datetime.now(timezone.utc)
     fields = _sanitize_data(entity, payload)
@@ -92,6 +101,7 @@ def delete_entity(
     db: Session = Depends(get_db),
 ):
     model = MODEL_MAP[entity]
+    _validate_item_id(item_id)
     existing = db.query(model).filter(model.id == item_id).first()
     if not existing:
         return {"deleted": True}

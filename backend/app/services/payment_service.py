@@ -58,6 +58,9 @@ class MockPaymentProvider(PaymentProvider):
         )
 
     async def verify_payment(self, provider_ref: str, amount: int) -> bool:
+        settings = get_settings()
+        if settings.ENVIRONMENT not in ("development", "test"):
+            return False
         return provider_ref.startswith("mock_ref_")
 
 
@@ -172,9 +175,19 @@ class ZarinpalPaymentProvider(PaymentProvider):
 
 def get_payment_provider(provider_name: str | None = None) -> PaymentProvider:
     settings = get_settings()
-    selected = (provider_name or settings.PAYMENT_PROVIDER or "mock").lower()
+    is_non_prod = settings.ENVIRONMENT in ("development", "test")
+    # Never allow client-side override to 'mock' outside dev/test environments
+    if is_non_prod:
+        selected = (provider_name or settings.PAYMENT_PROVIDER or "mock").lower()
+    else:
+        selected = (settings.PAYMENT_PROVIDER or "").lower()
+        if selected == "mock" or not selected:
+            raise ValueError("Payment provider is not configured for production")
+
     if selected == "stripe":
         return StripePaymentProvider(settings.STRIPE_SECRET_KEY)
     if selected == "zarinpal":
         return ZarinpalPaymentProvider(settings.ZARINPAL_MERCHANT_ID, settings.ZARINPAL_SANDBOX)
-    return MockPaymentProvider()
+    if selected == "mock" and is_non_prod:
+        return MockPaymentProvider()
+    raise ValueError("Unsupported payment provider")

@@ -65,7 +65,7 @@ export default function AnalyticsView() {
           <select
             value={dateRange}
             onChange={(e) => setDateRange(e.target.value)}
-            className="text-[13px] bg-[var(--cf-surface-1)] border border-[var(--cf-border-default)] rounded-full px-3.5 py-1.5 outline-none focus:border-[var(--cf-mint-border)]"
+            className="text-[13px] bg-[var(--cf-surface-1)] border border-[var(--cf-border-default)] rounded-[8px] px-3.5 py-1.5 outline-none focus:border-[var(--cf-mint-border)]"
           >
             <option value="today">Today</option>
             <option value="this-week">This Week</option>
@@ -73,8 +73,8 @@ export default function AnalyticsView() {
             <option value="last-month">Last Month</option>
             <option value="this-year">This Year</option>
           </select>
-          <button onClick={exportCSV} className="text-[13px] px-3.5 py-1.5 rounded-full border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] hover:bg-[var(--cf-surface-2)] transition-colors">CSV</button>
-          <button onClick={exportPDF} className="text-[13px] px-3.5 py-1.5 rounded-full border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] hover:bg-[var(--cf-surface-2)] transition-colors">PDF</button>
+          <button onClick={exportCSV} className="text-[13px] px-3.5 py-1.5 rounded-[8px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] hover:bg-[var(--cf-surface-2)] transition-colors">CSV</button>
+          <button onClick={exportPDF} className="text-[13px] px-3.5 py-1.5 rounded-[8px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] hover:bg-[var(--cf-surface-2)] transition-colors">PDF</button>
         </div>
       </div>
 
@@ -94,7 +94,7 @@ export default function AnalyticsView() {
 
         {/* WEEKLY REVIEW */}
         {dateRange === "this-week" && (
-          <div className="rounded-[16px] border border-[var(--cf-mint-border)] bg-[var(--cf-mint-soft)] p-5">
+          <div className="rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5">
             <h2 className="text-[13px] font-medium text-[var(--cf-mint)] mb-4">Weekly review</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Loader2, Mail, X } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { getLastAuthMethod, saveLastAuthMethod } from "@/lib/lastAuthMethod";
+import PasswordInput from "@/components/PasswordInput";
 import toast from "react-hot-toast";
 
 function AppleLogo() {
@@ -134,14 +135,14 @@ export default function Login() {
         </div>
       </header>
 
-      {/* Stacked auth buttons anchored low */}
-      <main className="relative z-10 mt-auto w-full max-w-[380px] mx-auto pt-12 pb-6 space-y-3">
+      {/* Stacked auth buttons anchored low on mobile, balanced on desktop */}
+      <main className="relative z-10 mt-auto sm:my-auto w-full max-w-[380px] mx-auto pt-12 pb-6 space-y-3">
         <div className="relative">
           <button
             type="button"
             onClick={() => handleOAuthPlaceholder("apple")}
             aria-label={lastUsed === "apple" ? "Continue with Apple, last used" : "Continue with Apple"}
-            className="w-full h-[52px] rounded-[12px] bg-[#FFFFFF] text-[#0A0A0B] font-medium text-[15px] inline-flex items-center justify-center gap-2.5 hover:bg-[#F1F1F2] active:scale-[0.99] transition-all"
+            className="w-full h-[52px] rounded-[12px] bg-[#FFFFFF] text-[#0A0A0B] font-medium text-[15px] inline-flex items-center justify-center gap-2.5 hover:bg-[#F1F1F2] active:scale-[0.99] transition-[background-color,transform]"
           >
             <AppleLogo />
             <span>Continue with Apple</span>
@@ -154,7 +155,7 @@ export default function Login() {
             type="button"
             onClick={() => handleOAuthPlaceholder("google")}
             aria-label={lastUsed === "google" ? "Continue with Google, last used" : "Continue with Google"}
-            className="w-full h-[52px] rounded-[12px] bg-[#F4F4F6] text-[#111113] font-medium text-[15px] inline-flex items-center justify-center gap-2.5 hover:bg-[#E7E7EB] active:scale-[0.99] transition-all"
+            className="w-full h-[52px] rounded-[12px] bg-[#F4F4F6] text-[#111113] font-medium text-[15px] inline-flex items-center justify-center gap-2.5 hover:bg-[#E7E7EB] active:scale-[0.99] transition-[background-color,transform]"
           >
             <GoogleLogo />
             <span>Continue with Google</span>
@@ -177,11 +178,11 @@ export default function Login() {
       </main>
 
       {/* Low-contrast legal links */}
-      <footer className="relative z-10 flex items-center justify-center gap-5 text-[12px] text-white/45 pb-2">
-        <a href="#/privacy" className="hover:text-white/75 transition-colors">
+      <footer className="relative z-10 flex items-center justify-center gap-5 text-[12px] text-white/60 pb-2">
+        <a href="#/privacy" className="hover:text-white/90 transition-colors">
           Privacy policy
         </a>
-        <a href="#/terms" className="hover:text-white/75 transition-colors">
+        <a href="#/terms" className="hover:text-white/90 transition-colors">
           Terms of service
         </a>
       </footer>
@@ -241,7 +242,7 @@ export default function Login() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full h-12 rounded-[10px] border border-white/15 bg-[#0E1014] px-3.5 text-[15px] text-white placeholder:text-white/35 outline-none focus:border-[var(--cf-mint)]"
+                  className="w-full h-12 rounded-[10px] border border-white/15 bg-[#0E1014] px-3.5 text-[15px] text-white placeholder:text-white/55 outline-none focus:border-[var(--cf-mint)]"
                 />
               </div>
 
@@ -250,16 +251,16 @@ export default function Login() {
                   <label htmlFor="auth-password" className="block text-[12px] text-white/65 mb-1.5">
                     Password
                   </label>
-                  <input
+                  <PasswordInput
                     id="auth-password"
-                    type="password"
                     required
                     minLength={6}
                     autoComplete={mode === "register" ? "new-password" : "current-password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="At least 6 characters"
-                    className="w-full h-12 rounded-[10px] border border-white/15 bg-[#0E1014] px-3.5 text-[15px] text-white placeholder:text-white/35 outline-none focus:border-[var(--cf-mint)]"
+                    className="w-full h-12 rounded-[10px] border border-white/15 bg-[#0E1014] px-3.5 text-[15px] text-white placeholder:text-white/55 outline-none focus:border-[var(--cf-mint)]"
+                    buttonClassName="text-white/55 hover:text-white"
                   />
                 </div>
               )}

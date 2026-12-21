@@ -34,7 +34,7 @@ export default function NotesView() {
         <button
           type="button"
           onClick={newNote}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--cf-mint)] text-[var(--cf-mint-ink)] px-4 py-2 text-[13px] font-semibold hover:opacity-90 transition-opacity"
+          className="inline-flex items-center gap-1.5 rounded-[8px] bg-[var(--cf-mint)] text-[var(--cf-mint-ink)] px-4 py-2 text-[13px] font-semibold hover:opacity-90 transition-opacity"
         >
           <Plus className="w-4 h-4" /> New note
         </button>
@@ -107,13 +107,13 @@ export default function NotesView() {
         <section>
           <div className="relative mb-6">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search notes..." className="w-full border border-border rounded-xl bg-card py-2.5 pl-10 pr-4 outline-none focus:border-indigo-400 transition-colors" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search notes" className="w-full border border-[var(--cf-border-default)] rounded-[10px] bg-[var(--cf-surface-1)] py-2.5 pl-10 pr-4 text-[16px] sm:text-[14px] outline-none focus:border-[var(--cf-mint-border)] transition-colors" />
           </div>
           
           {filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border py-20 text-center">
-              <div className="w-16 h-16 rounded-full bg-indigo-500/10 flex items-center justify-center mb-4">
-                <StickyNote className="w-8 h-8 text-indigo-500/50" />
+              <div className="w-16 h-16 rounded-full bg-[var(--cf-mint-soft)] flex items-center justify-center mb-4">
+                <StickyNote className="w-7 h-7 text-[var(--cf-mint)]" />
               </div>
               <h3 className="font-semibold text-lg mb-2">No notes found</h3>
               <p className="text-sm text-muted-foreground max-w-sm mb-6">You don't have any notes here yet. Create your first note to capture ideas.</p>
@@ -124,10 +124,10 @@ export default function NotesView() {
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
               {filtered.map((note) => (
-                <button key={note.id} onClick={() => setEditing(note)} className="text-left rounded-xl border border-border bg-card p-5 hover:border-indigo-400 transition-all hover:shadow-md flex flex-col h-full">
+                <button key={note.id} onClick={() => setEditing(note)} className="text-start rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 hover:border-[var(--cf-mint-border)] transition-colors flex flex-col h-full">
                   <div className="flex justify-between items-start gap-4 mb-2">
                     <p className="font-semibold text-foreground leading-snug">{note.title}</p>
-                    {note.pinned && <Pin className="w-3.5 h-3.5 text-indigo-500 shrink-0" />}
+                    {note.pinned && <Pin className="w-3.5 h-3.5 text-[var(--cf-mint)] shrink-0" />}
                   </div>
                   <p className="text-sm text-muted-foreground line-clamp-3 mb-4 flex-1 whitespace-pre-wrap">{note.body || "No content"}</p>
                   <p className="text-xs text-muted-foreground mt-auto pt-4 border-t border-border/50">Updated {formatUpdatedAt(note.updatedAt || note.updated_at)}</p>
@@ -155,7 +155,7 @@ export default function NotesView() {
               <textarea value={editing.body} onChange={(e) => setEditing({ ...editing, body: e.target.value })} className="flex-1 min-h-[300px] w-full bg-transparent outline-none resize-y placeholder:text-muted-foreground/50 leading-relaxed" placeholder="Start typing here..." />
             </div>
             <div className="p-4 border-t flex justify-between items-center bg-muted/20 rounded-b-2xl">
-              <button onClick={() => setEditing({ ...editing, pinned: !editing.pinned })} className={`inline-flex items-center gap-2 text-sm px-3 py-1.5 rounded-md transition-colors ${editing.pinned ? "text-indigo-500 bg-indigo-500/10" : "text-muted-foreground hover:bg-muted"}`}>
+              <button onClick={() => setEditing({ ...editing, pinned: !editing.pinned })} className={`inline-flex items-center gap-2 text-sm px-3 py-1.5 rounded-[8px] transition-colors ${editing.pinned ? "text-[var(--cf-mint)] bg-[var(--cf-mint-soft)]" : "text-muted-foreground hover:bg-muted"}`}>
                 <Pin className="w-4 h-4" /> {editing.pinned ? "Pinned" : "Pin"}
               </button>
               <div className="flex gap-2">

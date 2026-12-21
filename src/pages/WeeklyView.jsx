@@ -11,19 +11,29 @@ import DurationInput from "@/components/DurationInput";
 import TimeInput from "@/components/TimeInput";
 import { reorder } from "@/lib/utils";
 
-const WEEKDAYS = [
+const WEEKDAYS_EN = [
+  { key: "saturday", label: "Saturday" },
+  { key: "sunday", label: "Sunday" },
+  { key: "monday", label: "Monday" },
+  { key: "tuesday", label: "Tuesday" },
+  { key: "wednesday", label: "Wednesday" },
+  { key: "thursday", label: "Thursday" },
+  { key: "friday", label: "Friday" },
+];
+const WEEKDAYS_FA = [
   { key: "saturday", label: "شنبه" },
   { key: "sunday", label: "یکشنبه" },
   { key: "monday", label: "دوشنبه" },
   { key: "tuesday", label: "سه‌شنبه" },
   { key: "wednesday", label: "چهارشنبه" },
   { key: "thursday", label: "پنجشنبه" },
-  { key: "friday", label: "جمعه" }
+  { key: "friday", label: "جمعه" },
 ];
 
 export default function WeeklyView() {
   const t = useTasks();
   const [openDay, setOpenDay] = useState("saturday");
+  const WEEKDAYS = document.documentElement.lang === "fa" ? WEEKDAYS_FA : WEEKDAYS_EN;
 
   return (
     <div>
@@ -59,7 +69,7 @@ export default function WeeklyView() {
                 <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""}`} />
               </button>
               {isOpen && (
-                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} className="px-2 pb-2">
+                <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.16 }} className="px-2 pb-2">
                   <DragDropContext onDragEnd={(res) => {
                     if (!res.destination) return;
                     t.reorderWeekly(day.key, reorder(tasks, res.source.index, res.destination.index));
@@ -93,7 +103,7 @@ export default function WeeklyView() {
                       )}
                     </Droppable>
                   </DragDropContext>
-                  <button onClick={() => t.addWeeklyTask(day.key)} className="flex items-center gap-1.5 text-sm text-indigo-600 dark:text-indigo-400 hover:opacity-80 px-3 py-2 transition-opacity">
+                  <button onClick={() => t.addWeeklyTask(day.key)} className="flex items-center gap-1.5 text-sm text-[var(--cf-mint)] hover:opacity-80 px-3 py-2 transition-opacity">
                     <Plus className="w-4 h-4" /> Add task
                   </button>
                 </motion.div>
@@ -105,7 +115,7 @@ export default function WeeklyView() {
 
       {/* Flexible templates */}
       <section>
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-3 px-1">
+        <h2 className="text-[13px] font-medium text-muted-foreground mb-3 px-1">
           Flexible task templates
         </h2>
         <div className="rounded-xl border border-border bg-card p-2">

@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Any, Literal, Optional
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 # ---- Auth & User ----
@@ -143,7 +143,8 @@ class SyncMutation(BaseModel):
 
 
 class SyncPushRequest(BaseModel):
-    mutations: list[SyncMutation] = Field(default_factory=list)
+    model_config = ConfigDict(extra="forbid")
+    mutations: list[SyncMutation] = Field(default_factory=list, max_length=200)
 
 
 class SyncPushResult(BaseModel):

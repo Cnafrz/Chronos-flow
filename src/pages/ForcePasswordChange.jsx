@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Loader2, ShieldAlert } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
+import PasswordInput from "@/components/PasswordInput";
 import AuthLayout from "@/components/AuthLayout";
 
 export default function ForcePasswordChange() {
@@ -53,9 +54,8 @@ export default function ForcePasswordChange() {
           <label htmlFor="cp-current" className="block text-[12px] text-muted-foreground mb-1">
             Temporary password
           </label>
-          <input
+          <PasswordInput
             id="cp-current"
-            type="password"
             required
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
@@ -66,9 +66,8 @@ export default function ForcePasswordChange() {
           <label htmlFor="cp-new" className="block text-[12px] text-muted-foreground mb-1">
             New password (min 8 characters)
           </label>
-          <input
+          <PasswordInput
             id="cp-new"
-            type="password"
             required
             minLength={8}
             value={newPassword}
@@ -80,9 +79,8 @@ export default function ForcePasswordChange() {
           <label htmlFor="cp-confirm" className="block text-[12px] text-muted-foreground mb-1">
             Confirm new password
           </label>
-          <input
+          <PasswordInput
             id="cp-confirm"
-            type="password"
             required
             minLength={8}
             value={confirmPassword}

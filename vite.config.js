@@ -15,6 +15,9 @@ export default defineConfig(({ command }) => ({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  build: {
+    sourcemap: false,
+  },
   server: {
     fs: {
       // Don't serve files from android/releases/electron build dirs

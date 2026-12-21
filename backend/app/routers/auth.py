@@ -1,20 +1,23 @@
 import secrets
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from ..core.config import get_settings
 from ..core.database import get_db
+from ..core.rate_limit import get_client_ip, rate_limiter
 from ..core.security import (
     create_access_token,
     create_refresh_token,
-    decode_token,
+    decode_token_payload,
     get_current_user,
     has_active_subscription,
     hash_password,
+    hash_token,
     verify_password,
+    verify_token_hash,
 )
 from ..core.validators import (
     validate_display_name,
@@ -68,10 +71,12 @@ def _to_user_out(user: User) -> UserOut:
 
 @router.get("/username-available", response_model=UsernameAvailabilityResponse)
 def check_username_available(
+    request: Request,
     username: str = Query(..., min_length=1, max_length=64),
     exclude_user_id: str | None = Query(default=None),
     db: Session = Depends(get_db),
 ):
+    rate_limiter.check(f"username_check:{get_client_ip(request)}", limit=60, window_seconds=60)
     try:
         normalized = validate_username(username)
     except ValueError as exc:
@@ -95,7 +100,8 @@ def check_username_available(
 
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
-def register(payload: RegisterRequest, db: Session = Depends(get_db)):
+def register(payload: RegisterRequest, request: Request, db: Session = Depends(get_db)):
+    rate_limiter.check(f"register:{get_client_ip(request)}", limit=10, window_seconds=300)
     email = payload.email.lower().strip()
     if db.query(User).filter(User.email == email).first():
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already registered")
@@ -153,15 +159,18 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
     db.refresh(user)
 
     return TokenResponse(
-        access_token=create_access_token(user.id),
-        refresh_token=create_refresh_token(user.id),
+        access_token=create_access_token(user.id, token_version=user.token_version or 1),
+        refresh_token=create_refresh_token(user.id, token_version=user.token_version or 1),
         user=_to_user_out(user),
     )
 
 
 @router.post("/login", response_model=TokenResponse)
-def login(payload: LoginRequest, db: Session = Depends(get_db)):
+def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)):
+    ip = get_client_ip(request)
     email = payload.email.lower().strip()
+    rate_limiter.check(f"login_ip:{ip}", limit=20, window_seconds=300)
+    rate_limiter.check(f"login_email:{email}", limit=10, window_seconds=300)
     user = db.query(User).filter(User.email == email).first()
     if not user or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
@@ -170,23 +179,29 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(user)
 
+    tv = user.token_version or 1
     return TokenResponse(
-        access_token=create_access_token(user.id),
-        refresh_token=create_refresh_token(user.id),
+        access_token=create_access_token(user.id, token_version=tv),
+        refresh_token=create_refresh_token(user.id, token_version=tv),
         user=_to_user_out(user),
     )
 
 
 @router.post("/refresh", response_model=TokenResponse)
 def refresh_tokens(payload: RefreshRequest, db: Session = Depends(get_db)):
-    user_id = decode_token(payload.refresh_token, expected_type="refresh")
+    decoded = decode_token_payload(payload.refresh_token, expected_type="refresh")
+    user_id = str(decoded["sub"])
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
+    token_tv = decoded.get("tv")
+    if token_tv is not None and int(token_tv) != int(user.token_version or 1):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Session revoked. Please sign in again.")
 
+    tv = user.token_version or 1
     return TokenResponse(
-        access_token=create_access_token(user.id),
-        refresh_token=create_refresh_token(user.id),
+        access_token=create_access_token(user.id, token_version=tv),
+        refresh_token=create_refresh_token(user.id, token_version=tv),
         user=_to_user_out(user),
     )
 
@@ -246,11 +261,14 @@ def update_me(
 
 
 @router.post("/forgot-password")
-def forgot_password(payload: ForgotPasswordRequest, db: Session = Depends(get_db)):
+def forgot_password(payload: ForgotPasswordRequest, request: Request, db: Session = Depends(get_db)):
+    rate_limiter.check(f"forgot:{get_client_ip(request)}", limit=5, window_seconds=300)
     email = payload.email.lower().strip()
     user = db.query(User).filter(User.email == email).first()
     if user:
-        user.reset_token = secrets.token_urlsafe(32)
+        raw_token = secrets.token_urlsafe(32)
+        # Store only the SHA-256 hash in the database
+        user.reset_token = hash_token(raw_token)
         user.reset_token_expires_at = datetime.now(timezone.utc) + timedelta(hours=1)
         db.commit()
     # Always return 200 to prevent email enumeration
@@ -258,10 +276,12 @@ def forgot_password(payload: ForgotPasswordRequest, db: Session = Depends(get_db
 
 
 @router.post("/reset-password")
-def reset_password(payload: ResetPasswordRequest, db: Session = Depends(get_db)):
+def reset_password(payload: ResetPasswordRequest, request: Request, db: Session = Depends(get_db)):
+    rate_limiter.check(f"reset:{get_client_ip(request)}", limit=10, window_seconds=300)
     now = datetime.now(timezone.utc)
-    user = db.query(User).filter(User.reset_token == payload.token).first()
-    if not user or not user.reset_token_expires_at:
+    hashed = hash_token(payload.token)
+    user = db.query(User).filter(User.reset_token == hashed).first()
+    if not user or not user.reset_token_expires_at or not verify_token_hash(payload.token, user.reset_token):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid or expired reset token")
 
     exp = user.reset_token_expires_at
@@ -273,6 +293,7 @@ def reset_password(payload: ResetPasswordRequest, db: Session = Depends(get_db))
     user.password_hash = hash_password(payload.new_password)
     user.reset_token = None
     user.reset_token_expires_at = None
+    user.token_version = int(user.token_version or 1) + 1  # Revoke all existing sessions
     user.must_change_password = False
     db.commit()
     return {"message": "Password updated successfully"}
@@ -289,6 +310,7 @@ def change_password(
     if payload.new_password == payload.current_password:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="New password must differ from current password")
     current_user.password_hash = hash_password(payload.new_password)
+    current_user.token_version = int(current_user.token_version or 1) + 1
     current_user.must_change_password = False
     current_user.updated_at = datetime.now(timezone.utc)
     db.commit()

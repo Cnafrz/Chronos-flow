@@ -1,12 +1,16 @@
 import secrets
 import string
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from ..core.database import get_db
+from ..core.rate_limit import get_client_ip, rate_limiter
 from ..core.security import get_current_user
+
+ALLOWED_REACTIONS = frozenset({"❤️", "👍", "🔥", "🎉", "👏", "💪", "✅", "⭐"})
+INVITE_TTL_DAYS = 7
 from ..models.models import PartnerInvite, Task, User
 from ..schemas.schemas import (
     PartnerAcceptRequest,
@@ -44,15 +48,22 @@ def generate_invite(
 @router.post("/accept")
 def accept_invite(
     payload: PartnerAcceptRequest,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    rate_limiter.check(f"partner_accept_ip:{get_client_ip(request)}", limit=15, window_seconds=300)
+    rate_limiter.check(f"partner_accept_user:{current_user.id}", limit=10, window_seconds=300)
     code = payload.code.strip().upper()
     invite = db.query(PartnerInvite).filter(PartnerInvite.code == code).first()
     if not invite:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Invalid invite code")
     if invite.status != "pending":
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Invite code already used")
+    if invite.created_at:
+        created = invite.created_at if invite.created_at.tzinfo else invite.created_at.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) - created > timedelta(days=INVITE_TTL_DAYS):
+            raise HTTPException(status_code=status.HTTP_410_GONE, detail="Invite code has expired")
     if invite.sender_id == current_user.id:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot use your own invite code")
 
@@ -137,6 +148,13 @@ def react_to_partner_task(
 ):
     if not current_user.partner_id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No partner linked")
+
+    partner = db.query(User).filter(User.id == current_user.partner_id).first()
+    if not partner or partner.partner_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Partner link is not mutual")
+
+    if payload.emoji is not None and payload.emoji not in ALLOWED_REACTIONS:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Unsupported reaction")
 
     task = db.query(Task).filter(Task.id == task_id, Task.deleted_at.is_(None)).first()
     if not task or task.owner_id != current_user.partner_id:

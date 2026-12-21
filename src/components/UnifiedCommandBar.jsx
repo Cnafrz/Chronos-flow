@@ -203,7 +203,7 @@ export default function UnifiedCommandBar({
           placeholder="Code review at 14:30 for 45m"
           style={{ unicodeBidi: "plaintext" }}
           aria-label="Add task or natural language command"
-          className="flex-1 min-w-0 bg-transparent text-[14px] text-foreground placeholder:text-muted-foreground/70 outline-none"
+          className="flex-1 min-w-0 bg-transparent text-[16px] sm:text-[14px] text-foreground placeholder:text-muted-foreground/70 outline-none"
         />
         {shortcutLabel && (
           <kbd

@@ -38,6 +38,7 @@ class User(Base):
 
     reset_token: Mapped[str | None] = mapped_column(String(128), nullable=True)
     reset_token_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    token_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     must_change_password: Mapped[bool] = mapped_column(Boolean, default=False)
 
     last_active_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

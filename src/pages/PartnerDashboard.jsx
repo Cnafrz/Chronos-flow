@@ -37,7 +37,7 @@ export default function PartnerDashboard() {
     try {
       const code = await PartnerService.generateInviteCode(user.uid);
       setInviteCode(code);
-      toast.success("Invite code generated!");
+      toast.success("Invite code generated");
     } catch (e) {
       console.error("Invite generation error:", e);
       toast.error("Failed to generate code: " + (e.message || "Unknown error"));
@@ -51,7 +51,7 @@ export default function PartnerDashboard() {
     try {
       await PartnerService.acceptInvite(user.uid, inputCode.trim());
       setInputCode("");
-      toast.success("Successfully linked partner!");
+      toast.success("Partner linked");
     } catch (e) {
       console.error("Accept invite error:", e);
       toast.error(e.message || "Invalid or expired code");
@@ -62,7 +62,7 @@ export default function PartnerDashboard() {
   const copyCode = async () => {
     try {
       await navigator.clipboard.writeText(inviteCode);
-      toast.success("Code copied to clipboard!");
+      toast.success("Code copied");
     } catch {
       // Fallback for environments where clipboard API isn't available
       toast.error("Could not copy — please copy manually");
@@ -75,7 +75,7 @@ export default function PartnerDashboard() {
     return (
       <div className="max-w-md mx-auto mt-10 text-center space-y-6">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)]">
-          <Heart className="w-5 h-5 text-pink-400" fill="currentColor" />
+          <Heart className="w-5 h-5 text-[var(--cf-mint)]" fill="currentColor" />
         </div>
         <div>
           <h1 className="text-[28px] font-semibold tracking-tight text-foreground">Partner Mode</h1>
@@ -103,7 +103,7 @@ export default function PartnerDashboard() {
               type="button"
               onClick={generateInvite}
               disabled={loading}
-              className="w-full rounded-full bg-[var(--cf-mint)] py-2.5 text-[13px] font-semibold text-[var(--cf-mint-ink)] hover:opacity-90 transition-opacity disabled:opacity-50"
+              className="w-full rounded-[8px] bg-[var(--cf-mint)] py-2.5 text-[13px] font-semibold text-[var(--cf-mint-ink)] hover:opacity-90 transition-opacity disabled:opacity-50"
             >
               {loading ? "Generating..." : "Generate Code"}
             </button>

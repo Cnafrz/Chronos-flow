@@ -45,7 +45,10 @@ async def create_checkout(
     db: Session = Depends(get_db),
 ):
     settings = get_settings()
-    provider = get_payment_provider(payload.provider)
+    try:
+        provider = get_payment_provider(payload.provider)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     tx = PaymentTransaction(
         user_id=current_user.id,
         provider=provider.name,
