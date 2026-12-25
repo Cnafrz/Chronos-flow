@@ -242,16 +242,18 @@ export default function DailyView() {
         </div>
       </header>
 
-      {/* Full-Width Glass Command Bar */}
-      <UnifiedCommandBar
-        prefill={commandPrefill}
-        onPrefillConsumed={() => setCommandPrefill("")}
-        freeSlots={freeSlots}
-        freeMinutes={freeMinutes}
-        totalFreeMinutes={totalFreeMinutes}
-        dayEndLabel={dayEndLabel}
-        smartSuggestions={smartSuggestions}
-      />
+      {/* Full-Width Glass Command Bar (desktop; mobile uses thumb-zone + bottom sheet) */}
+      <div className="hidden lg:block">
+        <UnifiedCommandBar
+          prefill={commandPrefill}
+          onPrefillConsumed={() => setCommandPrefill("")}
+          freeSlots={freeSlots}
+          freeMinutes={freeMinutes}
+          totalFreeMinutes={totalFreeMinutes}
+          dayEndLabel={dayEndLabel}
+          smartSuggestions={smartSuggestions}
+        />
+      </div>
 
       {/* Mobile Segmented Control: Checklist / Timeline */}
       <div
@@ -279,7 +281,7 @@ export default function DailyView() {
                 <motion.span
                   layoutId="cf-mobile-home-seg"
                   aria-hidden="true"
-                  transition={{ type: "spring", stiffness: 440, damping: 36, mass: 0.8 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 28, mass: 0.85 }}
                   className="cf-seg-pill pointer-events-none absolute inset-0 rounded-full"
                 />
               )}
@@ -291,7 +293,13 @@ export default function DailyView() {
 
       {/* Refined Two-Column Geometry fitting cleanly at 100% desktop zoom */}
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-5 xl:gap-6 items-start">
-        <div className={`min-w-0 space-y-3 ${mobileTab === "checklist" ? "block" : "hidden lg:block"}`}>
+        <motion.div
+          key={`col-checklist-${mobileTab}`}
+          initial={{ opacity: 0.65, x: -10 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ type: "spring", stiffness: 320, damping: 30, mass: 0.75 }}
+          className={`min-w-0 space-y-3 ${mobileTab === "checklist" ? "block" : "hidden lg:block"}`}
+        >
           {/* Focus Hero + Dashed 02/03 Slots */}
           <TodayFocus
             items={focusItems}
@@ -384,10 +392,16 @@ export default function DailyView() {
             categories={t.categories}
             onToggle={t.toggleTemplateInToday}
           />
-        </div>
+        </motion.div>
 
         {/* Right Glass Timeline Card from 6-timeline.html */}
-        <aside className={`min-w-0 lg:sticky lg:top-6 ${mobileTab === "timeline" ? "block" : "hidden lg:block"}`}>
+        <motion.aside
+          key={`col-timeline-${mobileTab}`}
+          initial={{ opacity: 0.65, x: 10 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ type: "spring", stiffness: 320, damping: 30, mass: 0.75 }}
+          className={`min-w-0 lg:sticky lg:top-6 ${mobileTab === "timeline" ? "block" : "hidden lg:block"}`}
+        >
           <TodayTimeline
             tasks={todayItems}
             weeklyBlocks={todayWeeklyBlocks}
@@ -409,7 +423,7 @@ export default function DailyView() {
               });
             }}
           />
-        </aside>
+        </motion.aside>
       </div>
     </div>
   );

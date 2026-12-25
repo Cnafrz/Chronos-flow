@@ -33,6 +33,8 @@ function formatFreeTotal(mins) {
 export default function UnifiedCommandBar({
   prefill = "",
   onPrefillConsumed,
+  onSubmitted,
+  autoFocus = false,
   freeSlots = [],
   freeMinutes = 0,
   totalFreeMinutes = 0,
@@ -74,6 +76,7 @@ export default function UnifiedCommandBar({
     if (!NATURAL_PATTERN.test(text)) {
       addTaskToToday(text);
       setValue("");
+      onSubmitted?.();
       return;
     }
 
@@ -123,9 +126,11 @@ export default function UnifiedCommandBar({
         );
       }
       setValue("");
+      onSubmitted?.();
     } catch {
       addTaskToToday(text);
       setValue("");
+      onSubmitted?.();
     } finally {
       setSubmitting(false);
     }
@@ -180,6 +185,7 @@ export default function UnifiedCommandBar({
           ref={inputRef}
           type="text"
           dir="auto"
+          autoFocus={autoFocus}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           placeholder="Type a task or time block: Code review 14:30 45m"

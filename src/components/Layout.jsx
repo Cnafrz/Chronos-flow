@@ -1,6 +1,6 @@
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
+import { LayoutGroup, motion } from "framer-motion";
 import {
   BarChart3,
   CalendarDays,
@@ -13,6 +13,7 @@ import {
   NotebookPen,
   PanelLeftClose,
   PanelLeftOpen,
+  Plus,
   Settings,
   Sun,
   Target,
@@ -22,6 +23,9 @@ import { useAuth } from "@/lib/AuthContext";
 import { useAppStore } from "@/store/useAppStore";
 import NotificationPermissionBanner from "@/components/NotificationPermissionBanner";
 import AnimatedBackground from "@/components/AnimatedBackground";
+import PageTransition from "@/components/PageTransition";
+import BottomSheet from "@/components/BottomSheet";
+import UnifiedCommandBar from "@/components/UnifiedCommandBar";
 import { formatShortcut } from "@/lib/platform";
 
 const primary = [
@@ -30,10 +34,10 @@ const primary = [
   ["/goals", "Goals", Target],
 ];
 
+// Clean 4-tab mobile navigation: Home, Calendar, Weekly, More
 const mobilePrimary = [
   ["/", "Home", Home],
   ["/calendar", "Calendar", CalendarDays],
-  ["/goals", "Goals", Target],
   ["/weekly", "Weekly", CalendarRange],
 ];
 
@@ -45,7 +49,15 @@ const more = [
   ["/settings", "Settings", Settings],
 ];
 
-const mobileMore = more.filter(([to]) => to !== "/weekly");
+const mobileMore = [
+  ["/goals", "Goals", Target],
+  ["/notes", "Notes", NotebookPen],
+  ["/partner", "Partner", Heart],
+  ["/analytics", "Analytics", BarChart3],
+  ["/settings", "Settings", Settings],
+];
+
+const MOBILE_MORE_PATHS = new Set(["/goals", "/notes", "/partner", "/analytics", "/settings", "/account", "/pricing"]);
 
 const PAGE_TITLES = {
   "/": "ChronosFlow",
@@ -70,7 +82,7 @@ function NavItem({ item, mobile = false, collapsed = false, onNavigate }) {
       className={({ isActive }) =>
         mobile
           ? [
-              "relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full py-2 px-1 text-[10.5px] font-medium transition-colors duration-150 active:scale-[0.94]",
+              "relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full py-2 px-1 text-[10.5px] font-medium transition-colors duration-200 group",
               isActive
                 ? "text-[#6d28d9] dark:text-white"
                 : "text-muted-foreground hover:text-foreground",
@@ -88,7 +100,7 @@ function NavItem({ item, mobile = false, collapsed = false, onNavigate }) {
             <motion.span
               layoutId="cf-mobile-nav-pill"
               aria-hidden="true"
-              transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.8 }}
+              transition={{ type: "spring", stiffness: 290, damping: 27, mass: 0.9 }}
               className="cf-mobile-nav-pill pointer-events-none absolute inset-0 rounded-full"
             />
           )}
@@ -96,17 +108,17 @@ function NavItem({ item, mobile = false, collapsed = false, onNavigate }) {
             <motion.span
               layoutId="cf-sidebar-active-pill"
               aria-hidden="true"
-              transition={{ type: "spring", stiffness: 420, damping: 36, mass: 0.85 }}
+              transition={{ type: "spring", stiffness: 340, damping: 30, mass: 0.85 }}
               className="cf-nav-pill pointer-events-none absolute inset-0 rounded-[12px]"
             />
           )}
           <Icon
-            className={`relative z-10 shrink-0 transition-transform duration-150 ${
+            className={`relative z-10 shrink-0 transition-transform duration-150 group-active:scale-[0.9] ${
               mobile ? "w-[19px] h-[19px]" : "w-[16px] h-[16px]"
             } ${
               isActive
                 ? mobile
-                  ? "text-[#7c3aed] dark:text-[#ddd6fe] scale-[1.06]"
+                  ? "text-[#7c3aed] dark:text-[#ddd6fe] scale-[1.08]"
                   : "scale-[1.04]"
                 : "group-hover:scale-[1.04]"
             }`}
@@ -140,6 +152,7 @@ export default function Layout() {
   const { logout, user } = useAuth();
   const { userProfile, subscriptionStatus } = useAppStore();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [quickAddOpen, setQuickAddOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.lang = "en";
@@ -240,10 +253,13 @@ export default function Layout() {
 
   const closeSheet = () => setMoreOpen(false);
 
+  const isMoreRouteActive = MOBILE_MORE_PATHS.has(location.pathname);
+
   return (
     <div className="relative min-h-screen bg-transparent text-foreground">
       <AnimatedBackground />
       {/* Desktop Floating Glass Sidebar — Logo top, Nav vertically centered, Profile bottom */}
+      <LayoutGroup id="desktop-nav">
       <aside
         className={`cf-sidebar-transition no-scrollbar fixed inset-y-6 start-5 z-30 hidden overflow-y-auto overflow-x-hidden will-change-[width] lg:flex lg:flex-col lg:justify-between ${
           collapsed ? "w-[64px]" : "w-[200px]"
@@ -376,6 +392,7 @@ export default function Layout() {
           )}
         </div>
       </aside>
+      </LayoutGroup>
 
       {/* Mobile Compact Top App Bar */}
       <header
@@ -434,83 +451,122 @@ export default function Layout() {
       >
         <div className="mx-auto max-w-[1140px]">
           <NotificationPermissionBanner />
-          <Outlet />
+          <PageTransition />
         </div>
       </main>
 
-      {/* Mobile Floating Glass Pill Tab Bar matching mockup */}
-      <nav
-        className={`cf-glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-1 rounded-full p-1.5 transition-transform duration-200 ease-out lg:hidden ${
-          mobileNavHidden ? "translate-y-[140%]" : "translate-y-0"
+      {/* Floating Mobile Quick-Add (+) FAB above right edge of tab bar */}
+      <button
+        type="button"
+        onClick={() => setQuickAddOpen(true)}
+        aria-label="Quick add task"
+        className={`cf-btn-violet fixed end-4 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 flex h-12 w-12 items-center justify-center rounded-full p-0 transition-[transform,opacity] duration-200 ease-out lg:hidden ${
+          mobileNavHidden ? "translate-y-6 opacity-0 pointer-events-none" : "translate-y-0 opacity-100"
         }`}
-        aria-label="Mobile navigation"
       >
-        {mobilePrimary.map((item) => (
-          <NavItem key={item[1]} item={item} mobile />
-        ))}
-        <button
-          type="button"
-          onClick={() => setMoreOpen((v) => !v)}
-          className={`relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full py-2 px-1 text-[10.5px] font-medium transition-colors active:scale-[0.94] ${
-            moreOpen ? "text-[#6d28d9] dark:text-white" : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          {moreOpen && (
-            <span
-              aria-hidden="true"
-              className="cf-mobile-nav-pill pointer-events-none absolute inset-0 rounded-full"
-            />
-          )}
-          <Menu className="relative z-10 w-[19px] h-[19px]" strokeWidth={1.7} />
-          <span className="relative z-10 whitespace-nowrap leading-tight">More</span>
-        </button>
-      </nav>
+        <Plus className="w-5 h-5" strokeWidth={2.2} />
+      </button>
 
-      {/* Mobile More Sheet */}
-      {moreOpen && (
-        <>
-          <div
-            className="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm lg:hidden"
-            onClick={closeSheet}
-            aria-hidden="true"
-          />
-          <div className="cf-glass fixed inset-x-3 bottom-[5.25rem] z-40 rounded-[22px] p-2.5 lg:hidden">
-            <div className="grid grid-cols-2 gap-1">
-              {mobileMore.map((item) => (
-                <NavItem key={item[1]} item={item} onNavigate={closeSheet} />
-              ))}
-            </div>
-            <div className="mt-2 pt-2 border-t border-[var(--cf-border-subtle)] flex items-center gap-1">
+      {/* Mobile 4-Tab Floating Glass Capsule Bar (Home · Calendar · Weekly · More) */}
+      <LayoutGroup id="mobile-nav">
+        <nav
+          className={`cf-glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-1 rounded-full p-1.5 transition-transform duration-200 ease-out lg:hidden ${
+            mobileNavHidden ? "translate-y-[140%]" : "translate-y-0"
+          }`}
+          aria-label="Mobile navigation"
+        >
+          {mobilePrimary.map((item) => (
+            <NavItem key={item[1]} item={item} mobile />
+          ))}
+          <button
+            type="button"
+            onClick={() => setMoreOpen((v) => !v)}
+            className={`relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full py-2 px-1 text-[10.5px] font-medium transition-colors duration-200 group ${
+              moreOpen || isMoreRouteActive ? "text-[#6d28d9] dark:text-white" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {(moreOpen || isMoreRouteActive) && (
+              <motion.span
+                layoutId="cf-mobile-nav-pill"
+                aria-hidden="true"
+                transition={{ type: "spring", stiffness: 290, damping: 27, mass: 0.9 }}
+                className="cf-mobile-nav-pill pointer-events-none absolute inset-0 rounded-full"
+              />
+            )}
+            <Menu
+              className={`relative z-10 w-[19px] h-[19px] transition-transform duration-150 group-active:scale-[0.9] ${
+                moreOpen || isMoreRouteActive ? "text-[#7c3aed] dark:text-[#ddd6fe] scale-[1.08]" : ""
+              }`}
+              strokeWidth={moreOpen || isMoreRouteActive ? 2 : 1.7}
+            />
+            <span className="relative z-10 whitespace-nowrap leading-tight">More</span>
+          </button>
+        </nav>
+      </LayoutGroup>
+
+      {/* Drag-to-Close Mobile More Bottom Sheet */}
+      <BottomSheet open={moreOpen} onClose={closeSheet} title="More">
+        <div className="grid grid-cols-2 gap-2">
+          {mobileMore.map(([to, label, Icon]) => {
+            const active = location.pathname === to;
+            return (
               <button
+                key={label}
                 type="button"
                 onClick={() => {
                   closeSheet();
-                  navigate("/account");
+                  navigate(to);
                 }}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-[10px] px-2 py-2 text-[12px] font-medium text-[var(--cf-mint)] hover:bg-[var(--cf-mint-soft)]"
+                className={`flex min-h-[48px] items-center gap-3 rounded-[14px] border px-3.5 text-[13.5px] font-medium active:scale-[0.97] transition-[background-color,border-color,transform] duration-150 ${
+                  active
+                    ? "border-[#8B5CF6]/45 bg-[#8B5CF6]/15 text-[#6d28d9] dark:text-white"
+                    : "border-black/[0.06] dark:border-white/[0.08] bg-black/[0.02] dark:bg-white/[0.03] text-foreground hover:bg-black/[0.05] dark:hover:bg-white/[0.06]"
+                }`}
               >
-                <span>Account</span>
+                <Icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.7} />
+                <span className="truncate">{label}</span>
               </button>
-              <button
-                type="button"
-                onClick={toggleDarkLight}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-[10px] px-2 py-2 text-[12px] text-muted-foreground hover:bg-[var(--cf-surface-2)]"
-              >
-                {appliedTheme === "dark" ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-                <span>Theme</span>
-              </button>
-              <button
-                type="button"
-                onClick={signOut}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-[10px] px-2 py-2 text-[12px] text-destructive hover:bg-destructive/10"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>Log out</span>
-              </button>
-            </div>
-          </div>
-        </>
-      )}
+            );
+          })}
+        </div>
+
+        <div className="mt-3 pt-3 border-t border-[var(--cf-border-subtle)] flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              closeSheet();
+              navigate("/account");
+            }}
+            className="flex min-h-[44px] flex-1 items-center justify-center rounded-[12px] bg-[#8B5CF6]/14 text-[12.5px] font-medium text-[#6d28d9] dark:text-[#ddd6fe] active:scale-[0.97]"
+          >
+            Account
+          </button>
+          <button
+            type="button"
+            onClick={toggleDarkLight}
+            className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-[12px] bg-black/[0.04] dark:bg-white/[0.06] text-[12.5px] text-foreground active:scale-[0.97]"
+          >
+            {appliedTheme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            <span>Theme</span>
+          </button>
+          <button
+            type="button"
+            onClick={signOut}
+            className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-[12px] bg-destructive/10 text-[12.5px] font-medium text-destructive active:scale-[0.97]"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Log out</span>
+          </button>
+        </div>
+      </BottomSheet>
+
+      {/* Drag-to-Close Mobile Quick-Add Bottom Sheet */}
+      <BottomSheet open={quickAddOpen} onClose={() => setQuickAddOpen(false)} title="Quick add">
+        <UnifiedCommandBar
+          autoFocus
+          onSubmitted={() => setQuickAddOpen(false)}
+        />
+      </BottomSheet>
     </div>
   );
 }
