@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Plus } from "lucide-react";
+import { AlertTriangle, CalendarDays, Clock, X } from "lucide-react";
 import { buildDayTimeline, formatMinutesToTime } from "@/lib/timeline";
 
 function getNowMinutes() {
@@ -21,9 +21,13 @@ export default function TodayTimeline({
   calendarEvents,
   dayEndMin = 24 * 60,
   dayEndLabel = "00:00",
+  freeMinutes,
   onPickFreeSlot,
+  onBlockFreeSlot,
 }) {
   const [nowMin, setNowMin] = useState(getNowMinutes);
+  const [blockingSlotId, setBlockingSlotId] = useState(null);
+  const [blockTitle, setBlockTitle] = useState("");
 
   useEffect(() => {
     const id = window.setInterval(() => setNowMin(getNowMinutes()), 60000);
@@ -35,7 +39,6 @@ export default function TodayTimeline({
     [tasks, weeklyBlocks, calendarEvents]
   );
 
-  // Merge busy items with Free gap slots (>= 15 min) between them
   const entries = useMemo(() => {
     const result = [];
     let totalPlanned = 0;
@@ -85,8 +88,8 @@ export default function TodayTimeline({
   }, [timeline, dayEndMin, dayEndLabel]);
 
   const conflictCount = timeline.filter((item) => item.hasConflict).length;
-  const freeLabel =
-    entries.totalFree > 0 ? `${formatDurationShort(entries.totalFree)} free` : "No gaps";
+  const shownFree = typeof freeMinutes === "number" ? freeMinutes : entries.totalFree;
+  const freeLabel = shownFree > 0 ? `${formatDurationShort(shownFree)} free` : "No gaps";
 
   const nowLabel = formatMinutesToTime(nowMin);
   const nowInsertIndex = useMemo(() => {
@@ -94,7 +97,9 @@ export default function TodayTimeline({
     return idx === -1 ? entries.entries.length : idx;
   }, [entries.entries, nowMin]);
 
-  const upNextId = useMemo(() => {
+  const activeId = useMemo(() => {
+    const running = timeline.find((item) => item.startMin <= nowMin && item.endMin > nowMin && !item.completed);
+    if (running) return running.id;
     const next = timeline.find((item) => item.endMin > nowMin && !item.completed);
     return next?.id || null;
   }, [timeline, nowMin]);
@@ -103,127 +108,224 @@ export default function TodayTimeline({
     <div
       key="now-marker"
       aria-label={`Current time ${nowLabel}`}
-      className="flex items-center gap-2 py-1.5 -ms-[24.5px]"
+      className="relative flex items-center gap-2 ps-6 text-[11.5px] py-0.5"
     >
-      <span className="h-2 w-2 rounded-full bg-[var(--cf-mint)] shrink-0 ring-2 ring-background" />
-      <span dir="ltr" className="font-mono text-[11px] font-medium text-[var(--cf-mint)] tabular-nums shrink-0">
-        {nowLabel} Now
+      <span
+        aria-hidden="true"
+        className="absolute start-[2px] h-2.5 w-2.5 rounded-full bg-[#c084fc] shadow-[0_0_12px_2px_rgba(168,85,247,0.85)] ring-[3px] ring-[#a855f7]/25"
+      />
+      <b dir="ltr" className="text-foreground font-semibold tabular-nums">{nowLabel}</b>
+      <span className="rounded-[6px] border border-[#8B5CF6]/45 bg-[#8B5CF6]/15 px-1.5 py-0.5 text-[10.5px] font-medium text-[#6d28d9] dark:text-[#ddd6fe]">
+        Now
       </span>
-      <div className="h-[1px] flex-1 bg-[var(--cf-mint)]" />
+      <span
+        className="flex-1 h-[1.5px] bg-gradient-to-r rtl:bg-gradient-to-l from-[#a855f7]/80 to-transparent"
+      />
     </div>
   );
 
   const endOfDayMarker = (
-    <div className="flex items-center gap-2 pt-3 pb-1 -ms-[24px]">
-      <span className="h-[7px] w-[7px] rounded-full border border-[var(--cf-border-strong)] bg-background shrink-0" />
-      <span dir="ltr" className="font-mono text-[11px] text-muted-foreground/80 tabular-nums shrink-0">
+    <div className="relative flex items-center ps-6 pt-0.5">
+      <span
+        aria-hidden="true"
+        className="absolute start-[3px] h-2 w-2 rounded-full border border-black/25 dark:border-white/30 bg-background dark:bg-[#0e0c15]"
+      />
+      <span dir="ltr" className="text-[11px] text-muted-foreground tabular-nums">
         {entries.endOfDayLabel} · End of day
       </span>
-      <div className="h-px flex-1 bg-[var(--cf-border-subtle)]" />
     </div>
   );
 
   return (
     <section
       aria-label="Timeline"
-      className="lg:border-s lg:border-[var(--cf-border-subtle)] lg:ps-5 border-t border-[var(--cf-border-subtle)] pt-6 lg:border-t-0 lg:pt-0"
+      className="cf-glass rounded-[20px] w-full p-4 flex flex-col gap-3"
     >
-      <div className="flex items-center justify-between gap-2 mb-4">
-        <h2 className="text-[12px] font-medium text-muted-foreground">Timeline</h2>
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-black/[0.06] dark:border-white/[0.07]">
+        <h2 className="text-[14px] font-semibold text-foreground">Timeline</h2>
         {conflictCount > 0 ? (
-          <span dir="ltr" className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[var(--cf-amber)] tabular-nums">
-            <AlertTriangle className="h-3 w-3" />
+          <span dir="ltr" className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--cf-conflict)] tabular-nums">
+            <AlertTriangle className="h-3.5 w-3.5" />
             {conflictCount} overlap{conflictCount > 1 ? "s" : ""}
           </span>
         ) : (
-          <span dir="ltr" className="font-mono text-[11px] text-muted-foreground tabular-nums">
+          <span dir="ltr" className="text-[11.5px] text-muted-foreground tabular-nums">
             {freeLabel}
           </span>
         )}
       </div>
 
       {entries.entries.length === 0 ? (
-        <div className="space-y-4">
+        <div className="relative flex flex-col gap-2.5">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-3 bottom-3 start-[6.5px] w-px bg-black/10 dark:bg-white/[0.11]"
+          />
           {nowMarker}
-          <div className="rounded-[10px] border border-dashed border-[var(--cf-border-default)] bg-[var(--cf-surface-1)]/40 p-4 text-center">
-            <img
-              src="/empty-timeline.jpg"
-              alt=""
-              className="mx-auto mb-3 w-full max-w-[200px] rounded-[8px] object-cover opacity-90 hidden dark:block"
-              onError={(e) => { e.currentTarget.style.display = "none"; }}
-            />
-            <p className="text-[12px] text-muted-foreground">No timed blocks yet today</p>
+          <div className="relative ps-6">
+            <div className="rounded-[14px] border border-dashed border-[#171420]/15 dark:border-white/[0.14] bg-black/[0.015] dark:bg-white/[0.02] p-4 text-center">
+              <p className="text-[11.5px] text-muted-foreground">No timed blocks yet today</p>
+            </div>
           </div>
           {endOfDayMarker}
         </div>
       ) : (
-        <div className="space-y-1">
-          {entries.entries.map((item, idx) => (
-            <div key={item.id}>
-              {idx === nowInsertIndex && nowMarker}
-              {item.kind === "free" ? (
-                <div className="py-1.5">
-                  <button
-                    type="button"
-                    onClick={() => onPickFreeSlot?.(item.startTime, item.endTime)}
-                    aria-label={`Add task in free slot ${item.startTime} to ${item.endTime}`}
-                    className="w-full flex items-center justify-between gap-2 rounded-[8px] border border-dashed border-[var(--cf-border-default)] bg-transparent px-3 py-1.5 text-[11px] text-muted-foreground hover:border-[var(--cf-mint-border)] hover:text-foreground transition-colors duration-150"
-                  >
-                    <span dir="ltr" className="font-mono tabular-nums">
-                      Free · {item.startTime}–{item.endTime}
-                    </span>
-                    <Plus className="h-3 w-3 text-[var(--cf-mint)] shrink-0" />
-                  </button>
-                </div>
-              ) : (
-                <div className="relative py-2.5">
-                  <span
-                    className={`hidden lg:block absolute -start-[24px] top-[15px] h-[7px] w-[7px] rounded-full ring-2 ring-background ${
-                      item.hasConflict
-                        ? "bg-[var(--cf-amber)]"
-                        : item.id === upNextId
-                        ? "bg-[var(--cf-mint)]"
-                        : "bg-[var(--cf-border-strong)]"
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <div
-                    dir="ltr"
-                    className={`font-mono text-[11px] tabular-nums ${
-                      item.hasConflict
-                        ? "text-[var(--cf-amber)]"
-                        : item.id === upNextId
-                        ? "text-[var(--cf-mint)]"
-                        : "text-muted-foreground"
-                    }`}
-                  >
-                    {item.startTime} – {item.endTime}
-                    {item.hasConflict
-                      ? " · Overlap"
-                      : item.id === upNextId
-                      ? " · Up next"
-                      : item.kind === "weekly"
-                      ? " · Weekly"
-                      : item.kind === "event"
-                      ? " · Event"
-                      : ""}
+        <div className="relative flex flex-col gap-2.5">
+          {/* Vertical timeline rail matching Image 3 */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-4 bottom-3 start-[6.5px] w-px bg-gradient-to-b from-black/15 via-black/10 to-transparent dark:from-white/[0.16] dark:via-white/[0.10] dark:to-transparent"
+          />
+          {entries.entries.map((item, idx) => {
+            const isActive = item.id === activeId;
+            return (
+              <div key={item.id} className="flex flex-col gap-2.5">
+                {idx === nowInsertIndex && nowMarker}
+                {item.kind === "free" ? (
+                  <div className="relative ps-6">
+                    <span
+                      aria-hidden="true"
+                      className="absolute start-[3px] top-4 h-2 w-2 rounded-full border border-black/25 dark:border-white/30 bg-background dark:bg-[#0e0c15]"
+                    />
+                    <div className="rounded-[14px] border border-dashed border-[#171420]/18 dark:border-white/[0.16] bg-black/[0.015] dark:bg-white/[0.02] px-3.5 py-2.5">
+                      <div dir="ltr" className="text-[12px]">
+                        <b className="text-foreground font-semibold">Free</b>{" "}
+                        <span className="text-[11.5px] text-muted-foreground tabular-nums ms-1">
+                          {item.startTime} – {item.endTime}
+                        </span>
+                      </div>
+                      {blockingSlotId === item.id ? (
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            const clean = blockTitle.trim() || "Focus block";
+                            onBlockFreeSlot?.(item.startTime, item.endTime, clean);
+                            setBlockTitle("");
+                            setBlockingSlotId(null);
+                          }}
+                          className="mt-2 flex items-center gap-1.5"
+                        >
+                          <input
+                            type="text"
+                            autoFocus
+                            value={blockTitle}
+                            onChange={(e) => setBlockTitle(e.target.value)}
+                            placeholder="Focus block"
+                            className="flex-1 min-w-0 h-7 rounded-[8px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-2)] px-2 text-[11.5px] text-foreground placeholder:text-muted-foreground/70 outline-none focus:border-[var(--cf-mint-border)]"
+                          />
+                          <button
+                            type="submit"
+                            className="h-7 rounded-[8px] bg-[#8B5CF6] px-2.5 text-[11px] font-semibold text-white hover:opacity-90 active:scale-[0.96] shrink-0"
+                          >
+                            Save
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setBlockTitle("");
+                              setBlockingSlotId(null);
+                            }}
+                            aria-label="Cancel block time"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] text-muted-foreground hover:text-foreground shrink-0"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </form>
+                      ) : (
+                        <div className="flex items-center gap-3.5 mt-1">
+                          <button
+                            type="button"
+                            onClick={() => onPickFreeSlot?.(item.startTime, item.endTime)}
+                            className="h-7 text-[11.5px] text-muted-foreground hover:text-foreground transition-colors"
+                          >
+                            + Add task
+                          </button>
+                          {onBlockFreeSlot && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setBlockTitle("");
+                                setBlockingSlotId(item.id);
+                              }}
+                              className="h-7 text-[11.5px] text-muted-foreground hover:text-foreground transition-colors"
+                            >
+                              + Block time
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                  <p
-                    className={`mt-0.5 text-[13px] font-medium truncate ${
-                      item.completed ? "line-through text-muted-foreground" : "text-foreground"
-                    }`}
-                  >
-                    {item.title}
-                  </p>
-                  {item.hasConflict && item.conflictTitles?.length > 0 && (
-                    <p className="mt-0.5 text-[11px] text-[var(--cf-amber)]/90 truncate">
-                      with {item.conflictTitles.join(", ")}
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-          ))}
+                ) : (
+                  <div className="relative ps-6">
+                    {/* Timeline node dot */}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute rounded-full ${
+                        isActive
+                          ? "start-[1.5px] top-4 h-3 w-3 bg-[#e9d5ff] shadow-[0_0_16px_4px_rgba(168,85,247,0.82)] ring-[3px] ring-[#a855f7]/35"
+                          : item.hasConflict
+                          ? "start-[2.5px] top-4 h-2.5 w-2.5 bg-[var(--cf-conflict)] shadow-[0_0_8px_rgba(244,63,94,0.65)]"
+                          : "start-[2.5px] top-4 h-2.5 w-2.5 bg-[#a855f7] shadow-[0_0_8px_rgba(168,85,247,0.5)]"
+                      }`}
+                    />
+                    <div
+                      className={`cf-glass rounded-[14px] px-3.5 py-2.5 ${
+                        item.hasConflict
+                          ? "border-[var(--cf-conflict-border)] bg-[var(--cf-conflict-soft)]"
+                          : isActive
+                          ? "cf-timeline-active"
+                          : ""
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div dir="ltr" className="flex items-center gap-2 text-[11px] text-muted-foreground tabular-nums">
+                            <span>{item.startTime} – {item.endTime}</span>
+                            <span
+                              className={`rounded-[7px] px-1.5 py-[1px] text-[10px] font-medium ${
+                                item.hasConflict
+                                  ? "bg-[var(--cf-conflict-soft)] text-[var(--cf-conflict)]"
+                                  : "bg-[#8B5CF6]/20 text-[#6d28d9] dark:text-[#d8b4fe]"
+                              }`}
+                            >
+                              {item.hasConflict
+                                ? "Overlap"
+                                : isActive
+                                ? "Active"
+                                : item.kind === "weekly"
+                                ? "Weekly"
+                                : item.kind === "event"
+                                ? "Event"
+                                : "Task"}
+                            </span>
+                          </div>
+                          <div
+                            dir="auto"
+                            className={`mt-1 text-start text-[13px] font-semibold truncate ${
+                              item.completed ? "line-through text-muted-foreground" : "text-foreground"
+                            }`}
+                          >
+                            {item.title}
+                          </div>
+                        </div>
+                        {item.kind === "event" ? (
+                          <CalendarDays className={`w-4 h-4 shrink-0 mt-0.5 ${isActive ? "text-[#d8b4fe]" : "text-muted-foreground/55"}`} strokeWidth={1.6} />
+                        ) : (
+                          <Clock className={`w-4 h-4 shrink-0 mt-0.5 ${isActive ? "text-[#d8b4fe]" : "text-muted-foreground/55"}`} strokeWidth={1.6} />
+                        )}
+                      </div>
+                      {item.hasConflict && item.conflictTitles?.length > 0 && (
+                        <p className="mt-1 text-[10.5px] text-[var(--cf-conflict)] truncate">
+                          with {item.conflictTitles.join(", ")}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
           {nowInsertIndex === entries.entries.length && nowMarker}
           {endOfDayMarker}
         </div>

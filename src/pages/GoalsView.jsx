@@ -129,7 +129,7 @@ export default function GoalsView() {
 
       {/* Empty State */}
       {!enriched.length && !form && (
-        <div className="rounded-[16px] border border-dashed border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] py-14 px-6 text-center space-y-3">
+        <div className="cf-glass rounded-[18px] border-dashed py-14 px-6 text-center space-y-3">
           <p className="text-[15px] font-medium text-foreground">No goals yet</p>
           <p className="text-[13px] text-muted-foreground">
             Create a goal with a target session count or link it to a flexible task template.
@@ -154,7 +154,7 @@ export default function GoalsView() {
           return (
             <article
               key={goal.id}
-              className="rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 flex flex-col gap-4 group hover:border-[var(--cf-border-strong)] transition-colors"
+              className="cf-glass rounded-[18px] p-5 flex flex-col gap-4 group hover:border-[var(--cf-mint-border)] transition-colors"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
@@ -238,7 +238,7 @@ export default function GoalsView() {
       {form && (
         <form
           onSubmit={handleSave}
-          className="max-w-md mx-auto rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 space-y-4"
+          className="cf-glass max-w-md mx-auto rounded-[20px] p-5 space-y-4"
         >
           <div className="flex justify-between items-center">
             <h2 className="font-semibold text-[16px] text-foreground">New goal</h2>

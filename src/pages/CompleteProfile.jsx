@@ -106,13 +106,27 @@ export default function CompleteProfile() {
   const initials = (displayName.trim() || user?.email || "U").slice(0, 2).toUpperCase();
 
   return (
-    <div className="min-h-[100dvh] w-full flex items-center justify-center px-4 py-10 bg-background text-foreground">
-      <div className="w-full max-w-[420px] rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-6 sm:p-8 space-y-6">
+    <div className="relative min-h-[100dvh] w-full flex items-center justify-center px-4 py-10 bg-[#09080e] text-[#F4F4F5] overflow-hidden">
+      <img
+        src="/login-bg.jpg"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 h-full w-full object-cover object-center"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0"
+        style={{
+          background:
+            "radial-gradient(60% 55% at 62% 52%, rgba(109, 63, 224, 0.14) 0%, rgba(9, 8, 14, 0.65) 65%, rgba(9, 8, 14, 0.88) 100%)",
+        }}
+      />
+      <div className="cf-glass dark relative z-10 w-full max-w-[420px] rounded-[22px] p-6 sm:p-8 space-y-6">
         <div className="space-y-1.5 text-center">
           <img
             src="/chronosflow-logo.png"
             alt="ChronosFlow"
-            className="h-10 w-10 object-contain mx-auto mb-3"
+            className="h-10 w-10 rounded-[10px] object-cover mx-auto mb-3"
           />
           <h1 className="font-heading text-[22px] font-medium tracking-[-0.02em] text-foreground">
             Complete your profile

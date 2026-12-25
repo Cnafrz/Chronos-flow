@@ -55,7 +55,7 @@ export default function WeeklyView() {
           const isOpen = openDay === day.key;
           const tasks = t.data.weeklySchedule[day.key] || [];
           return (
-            <div key={day.key} className="rounded-xl border border-border bg-card overflow-hidden">
+            <div key={day.key} className="cf-glass rounded-[18px] overflow-hidden">
               <button
                 onClick={() => setOpenDay(isOpen ? null : day.key)}
                 className="w-full flex items-center justify-between px-4 py-3 hover:bg-muted/50 transition-colors"
@@ -118,7 +118,7 @@ export default function WeeklyView() {
         <h2 className="text-[13px] font-medium text-muted-foreground mb-3 px-1">
           Flexible task templates
         </h2>
-        <div className="rounded-xl border border-border bg-card p-2">
+        <div className="cf-glass rounded-[18px] p-2">
           <DragDropContext onDragEnd={(res) => {
             if (!res.destination) return;
             t.reorderTemplates(reorder(t.data.flexibleTemplates, res.source.index, res.destination.index));

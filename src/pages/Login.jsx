@@ -96,7 +96,7 @@ export default function Login() {
 
   return (
     <div
-      className="relative min-h-[100dvh] w-full overflow-hidden flex flex-col bg-[#0D0E11] text-[#F4F4F5]"
+      className="relative min-h-[100dvh] w-full overflow-hidden flex flex-col bg-[#09080e] text-[#F4F4F5]"
       style={{
         paddingTop: "max(1.5rem, env(safe-area-inset-top))",
         paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
@@ -104,20 +104,20 @@ export default function Login() {
         paddingInlineEnd: "max(1.5rem, env(safe-area-inset-right))",
       }}
     >
-      {/* Full-bleed artwork background */}
+      {/* Full-bleed cosmic horological background */}
       <img
-        src="/auth-hero.jpg"
+        src="/login-bg.jpg"
         alt=""
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 h-full w-full object-cover object-center"
       />
-      {/* Lower scrim for readable buttons */}
+      {/* Subtle scrim preserving the violet orbital glow */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0"
         style={{
           background:
-            "linear-gradient(180deg, rgba(10,12,15,0.38) 0%, rgba(10,12,15,0.52) 48%, rgba(10,12,15,0.92) 86%, rgba(10,12,15,0.98) 100%)",
+            "linear-gradient(180deg, rgba(9,8,14,0.28) 0%, rgba(9,8,14,0.34) 48%, rgba(9,8,14,0.82) 86%, rgba(9,8,14,0.94) 100%)",
         }}
       />
 
@@ -127,7 +127,7 @@ export default function Login() {
           <img
             src="/chronosflow-logo.png"
             alt="ChronosFlow"
-            className="h-16 w-16 object-contain"
+            className="h-16 w-16 rounded-[16px] object-cover"
           />
           <span className="font-heading text-[24px] font-semibold tracking-tight text-[#F4F4F5]">
             ChronosFlow
@@ -196,7 +196,7 @@ export default function Login() {
           aria-label="Continue with email"
         >
           <div
-            className="w-full sm:max-w-[400px] rounded-t-[20px] sm:rounded-[16px] border border-white/10 bg-[#14161B] p-6 space-y-5"
+            className="cf-glass dark w-full sm:max-w-[400px] rounded-t-[24px] sm:rounded-[22px] p-6 space-y-5"
             style={{ paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))" }}
           >
             <div className="flex items-center justify-between">

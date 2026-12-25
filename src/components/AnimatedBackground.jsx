@@ -1,120 +1,105 @@
-import { useMemo } from "react";
-
-const CX = 600;
-const CY = 120;
-
 export default function AnimatedBackground() {
-  // Precompute 60 horological minute ticks around the middle ring (r=290)
-  const ticks = useMemo(() => {
-    return Array.from({ length: 60 }, (_, i) => {
-      const angle = (i * 6 * Math.PI) / 180;
-      const isMajor = i % 5 === 0;
-      const r1 = 290;
-      const r2 = isMajor ? 276 : 283;
-      return {
-        i,
-        isMajor,
-        x1: +(CX + r1 * Math.cos(angle)).toFixed(2),
-        y1: +(CY + r1 * Math.sin(angle)).toFixed(2),
-        x2: +(CX + r2 * Math.cos(angle)).toFixed(2),
-        y2: +(CY + r2 * Math.sin(angle)).toFixed(2),
-      };
-    });
-  }, []);
-
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
     >
-      {/* Watchmaker micro-dot matrix fading calmly toward edges */}
-      <div className="cf-dot-matrix absolute inset-0" />
+      {/* Ambient violet light blooms for glass refraction depth */}
+      <div
+        className="hidden dark:block absolute inset-0"
+        style={{
+          background: [
+            "radial-gradient(62% 58% at 84% 12%, rgba(139, 92, 246, 0.24) 0%, rgba(109, 63, 224, 0.08) 40%, transparent 74%)",
+            "radial-gradient(46% 42% at 6% 18%, rgba(124, 58, 237, 0.14) 0%, transparent 65%)",
+            "radial-gradient(50% 45% at 32% 96%, rgba(88, 28, 135, 0.13) 0%, transparent 70%)",
+          ].join(","),
+        }}
+      />
+      <div
+        className="block dark:hidden absolute inset-0"
+        style={{
+          background: [
+            "radial-gradient(55% 50% at 86% 10%, rgba(139, 92, 246, 0.12) 0%, transparent 70%)",
+            "radial-gradient(45% 40% at 8% 18%, rgba(192, 132, 252, 0.08) 0%, transparent 65%)",
+          ].join(","),
+        }}
+      />
 
-      {/* Rotating Swiss-horology / astrolabe hairline dial anchored top-end */}
+      {/* Refined horological astrolabe dial with layered slow orbital rotation */}
       <svg
-        viewBox="0 0 800 800"
-        className="absolute -top-[140px] -end-[180px] h-[760px] w-[760px] md:h-[900px] md:w-[900px] cf-astrolabe"
+        aria-hidden="true"
+        viewBox="0 0 1920 1080"
+        preserveAspectRatio="xMidYMid slice"
+        className="relative h-full w-full"
         fill="none"
       >
         <defs>
-          <radialGradient id="cfArcFade" cx="75%" cy="15%" r="72%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="1" />
-            <stop offset="68%" stopColor="#FFFFFF" stopOpacity="0.58" />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          <radialGradient id="cf-dial-fade" cx="1580" cy="140" r="880" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#c4b5fd" stopOpacity="0.28" />
+            <stop offset="45%" stopColor="#a78bfa" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#7c3aed" stopOpacity="0.02" />
           </radialGradient>
-          <mask id="cfArcMask">
-            <rect width="800" height="800" fill="url(#cfArcFade)" />
-          </mask>
         </defs>
 
-        <g mask="url(#cfArcMask)">
-          {/* Static structural crosshair meridians */}
-          <line x1={CX - 520} y1={CY} x2={CX + 260} y2={CY} className="cf-stroke-faint" strokeWidth="1" />
-          <line x1={CX} y1={CY - 220} x2={CX} y2={CY + 520} className="cf-stroke-faint" strokeWidth="1" />
-          <line
-            x1={CX}
-            y1={CY}
-            x2={CX - 360}
-            y2={CY + 360}
-            className="cf-stroke-faint"
-            strokeWidth="1"
-            strokeDasharray="3 8"
+        <g stroke="url(#cf-dial-fade)" strokeWidth="1">
+          <circle cx="1580" cy="140" r="170" strokeOpacity="0.8" />
+          <circle cx="1580" cy="140" r="290" strokeOpacity="0.7" />
+          <circle cx="1580" cy="140" r="430" strokeOpacity="0.6" />
+          <circle cx="1580" cy="140" r="590" strokeOpacity="0.5" />
+          <circle cx="1580" cy="140" r="760" strokeOpacity="0.4" />
+          <path d="M1580 140L720 1080" strokeOpacity="0.55" />
+        </g>
+
+        {/* Fine 60-tick outer ring rotating calmly clockwise */}
+        <g className="cf-ring-cw" style={{ transformOrigin: "1580px 140px" }}>
+          <circle
+            cx="1580"
+            cy="140"
+            r="675"
+            stroke="#a78bfa"
+            strokeOpacity="0.16"
+            strokeWidth="7"
+            strokeDasharray="1.5 22"
           />
+          <circle cx="1580" cy="-535" r="3" fill="#c4b5fd" fillOpacity="0.45" />
+          <circle cx="905" cy="140" r="2.5" fill="#c4b5fd" fillOpacity="0.35" />
+        </g>
 
-          {/* Outer slow-drifting bezel ring (clockwise) */}
-          <g className="cf-ring-cw" style={{ transformOrigin: `${CX}px ${CY}px` }}>
-            <circle cx={CX} cy={CY} r="440" className="cf-stroke-subtle" strokeWidth="1" strokeDasharray="2 10" />
-            <circle cx={CX} cy={CY} r="395" className="cf-stroke-faint" strokeWidth="1" />
-            <circle cx={CX - 395} cy={CY} r="2.2" className="cf-fill-muted" />
-          </g>
+        {/* 12-hour cardinal marker ring rotating counter-clockwise */}
+        <g className="cf-ring-ccw" style={{ transformOrigin: "1580px 140px" }}>
+          <circle
+            cx="1580"
+            cy="140"
+            r="360"
+            stroke="#c4b5fd"
+            strokeOpacity="0.22"
+            strokeWidth="12"
+            strokeDasharray="1.5 186.9"
+          />
+          <circle
+            cx="1580"
+            cy="140"
+            r="510"
+            stroke="#a78bfa"
+            strokeOpacity="0.14"
+            strokeWidth="1"
+            strokeDasharray="6 14"
+          />
+          <circle cx="1580" cy="-220" r="2.5" fill="#e9d5ff" fillOpacity="0.5" />
+          <circle cx="1220" cy="140" r="2" fill="#a78bfa" fillOpacity="0.4" />
+        </g>
 
-          {/* Middle 60-tick calibrated horological ring (counter-clockwise) */}
-          <g className="cf-ring-ccw" style={{ transformOrigin: `${CX}px ${CY}px` }}>
-            <circle cx={CX} cy={CY} r="290" className="cf-stroke-default" strokeWidth="1" />
-            {ticks.map((t) => (
-              <line
-                key={t.i}
-                x1={t.x1}
-                y1={t.y1}
-                x2={t.x2}
-                y2={t.y2}
-                className={t.isMajor ? "cf-stroke-strong" : "cf-stroke-faint"}
-                strokeWidth={t.isMajor ? "1.15" : "0.85"}
-              />
-            ))}
-            {/* Active mineral-teal meridian sweep arc */}
-            <path
-              d={`M ${CX - 290} ${CY} A 290 290 0 0 0 ${CX - 145} ${CY + 251.15}`}
-              className="cf-stroke-mint cf-breathe"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-            <circle cx={CX - 145} cy={CY + 251.15} r="3" className="cf-fill-mint cf-breathe" />
-          </g>
-
-          {/* Inner brass escapement ring (gentle drift) */}
-          <g className="cf-ring-inner" style={{ transformOrigin: `${CX}px ${CY}px` }}>
-            <circle cx={CX} cy={CY} r="175" className="cf-stroke-default" strokeWidth="1" />
-            <path
-              d={`M ${CX} ${CY + 175} A 175 175 0 0 1 ${CX - 151.55} ${CY + 87.5}`}
-              className="cf-stroke-amber"
-              strokeWidth="1.25"
-              strokeLinecap="round"
-            />
-            <circle cx={CX - 151.55} cy={CY + 87.5} r="2.4" className="cf-fill-amber" />
-            <line
-              x1={CX - 151.55}
-              y1={CY + 87.5}
-              x2={CX - 166}
-              y2={CY + 95.8}
-              className="cf-stroke-amber"
-              strokeWidth="1.25"
-              strokeLinecap="round"
-            />
-          </g>
-
-          {/* Innermost calm jewel ring */}
-          <circle cx={CX} cy={CY} r="84" className="cf-stroke-subtle" strokeWidth="1" />
+        {/* Subtle inner precision ring */}
+        <g className="cf-ring-inner" style={{ transformOrigin: "1580px 140px" }}>
+          <circle
+            cx="1580"
+            cy="140"
+            r="230"
+            stroke="#ddd6fe"
+            strokeOpacity="0.16"
+            strokeWidth="6"
+            strokeDasharray="1 59.2"
+          />
         </g>
       </svg>
     </div>

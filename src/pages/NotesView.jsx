@@ -41,7 +41,7 @@ export default function NotesView() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[240px_1fr]">
-        <aside className="rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-4 h-max">
+        <aside className="cf-glass rounded-[18px] p-4 h-max">
           <h3 className="text-[12px] font-medium text-muted-foreground mb-3 px-2">Notebooks</h3>
           <div className="space-y-1">
             <button onClick={() => setSelectedNotebook("")} className={`w-full text-start px-3 py-2 text-[13px] rounded-[10px] transition-colors ${!selectedNotebook ? "bg-[var(--cf-mint-soft)] text-[var(--cf-mint)] font-medium" : "text-muted-foreground hover:bg-[var(--cf-surface-2)] hover:text-foreground"}`}>
@@ -107,7 +107,7 @@ export default function NotesView() {
         <section>
           <div className="relative mb-6">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search notes" className="w-full border border-[var(--cf-border-default)] rounded-[10px] bg-[var(--cf-surface-1)] py-2.5 pl-10 pr-4 text-[16px] sm:text-[14px] outline-none focus:border-[var(--cf-mint-border)] transition-colors" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search notes" className="cf-glass w-full rounded-[12px] py-2.5 pl-10 pr-4 text-[16px] sm:text-[13px] outline-none focus:border-[var(--cf-mint-border)] transition-colors" />
           </div>
           
           {filtered.length === 0 ? (
@@ -124,7 +124,7 @@ export default function NotesView() {
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
               {filtered.map((note) => (
-                <button key={note.id} onClick={() => setEditing(note)} className="text-start rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 hover:border-[var(--cf-mint-border)] transition-colors flex flex-col h-full">
+                <button key={note.id} onClick={() => setEditing(note)} className="cf-glass text-start rounded-[16px] p-5 hover:border-[var(--cf-mint-border)] transition-colors flex flex-col h-full">
                   <div className="flex justify-between items-start gap-4 mb-2">
                     <p className="font-semibold text-foreground leading-snug">{note.title}</p>
                     {note.pinned && <Pin className="w-3.5 h-3.5 text-[var(--cf-mint)] shrink-0" />}
@@ -140,7 +140,7 @@ export default function NotesView() {
 
       {editing && (
         <div className="fixed inset-0 z-50 bg-black/40 p-4 overflow-y-auto backdrop-blur-sm flex items-start justify-center">
-          <div className="w-full max-w-2xl mt-12 mb-12 bg-card rounded-2xl border shadow-xl flex flex-col">
+          <div className="cf-glass w-full max-w-2xl mt-12 mb-12 rounded-[20px] shadow-2xl flex flex-col">
             <div className="p-6 border-b flex items-center gap-4">
               <input value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} className="flex-1 text-2xl font-bold bg-transparent outline-none placeholder:text-muted-foreground" placeholder="Note Title" />
               <button type="button" onClick={() => setEditing(null)} className="text-muted-foreground hover:text-foreground">Close</button>

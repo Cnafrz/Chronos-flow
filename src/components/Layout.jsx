@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
+import { motion } from "framer-motion";
 import {
   BarChart3,
   CalendarDays,
@@ -67,27 +68,61 @@ function NavItem({ item, mobile = false, collapsed = false, onNavigate }) {
       title={collapsed ? label : undefined}
       onClick={onNavigate}
       className={({ isActive }) =>
-        [
-          "flex items-center transition-colors duration-150 overflow-hidden whitespace-nowrap",
-          mobile
-            ? "flex-col gap-1 rounded-[10px] px-2.5 py-1.5 text-[11px] font-medium"
-            : "h-9 rounded-[10px] ps-[12px] pe-2.5 gap-3 text-[13px] font-medium",
-          isActive
-            ? mobile
-              ? "bg-[var(--cf-surface-2)] text-[var(--cf-mint)] font-medium"
-              : "bg-[var(--cf-surface-2)] text-foreground font-medium border-s-2 border-[var(--cf-mint)] rounded-s-none ps-[10px]"
-            : "text-muted-foreground hover:bg-[var(--cf-surface-2)]/70 hover:text-foreground",
-        ].join(" ")
+        mobile
+          ? [
+              "relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full py-2 px-1 text-[10.5px] font-medium transition-colors duration-150 active:scale-[0.94]",
+              isActive
+                ? "text-[#6d28d9] dark:text-white"
+                : "text-muted-foreground hover:text-foreground",
+            ].join(" ")
+          : [
+              "cf-nl overflow-hidden whitespace-nowrap group",
+              collapsed ? "w-10 h-10 min-h-0 mx-auto p-0 gap-0 justify-center" : "w-full",
+              isActive ? "font-semibold" : "hover:bg-black/[0.04] dark:hover:bg-white/[0.05]",
+            ].join(" ")
       }
     >
-      <Icon className="w-4 h-4 shrink-0" />
-      <span
-        className={`overflow-hidden whitespace-nowrap transition-[opacity,max-width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          mobile ? "" : collapsed ? "opacity-0 max-w-0 pointer-events-none" : "opacity-100 max-w-[160px]"
-        }`}
-      >
-        {label}
-      </span>
+      {({ isActive }) => (
+        <>
+          {mobile && isActive && (
+            <motion.span
+              layoutId="cf-mobile-nav-pill"
+              aria-hidden="true"
+              transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.8 }}
+              className="cf-mobile-nav-pill pointer-events-none absolute inset-0 rounded-full"
+            />
+          )}
+          {!mobile && isActive && (
+            <motion.span
+              layoutId="cf-sidebar-active-pill"
+              aria-hidden="true"
+              transition={{ type: "spring", stiffness: 420, damping: 36, mass: 0.85 }}
+              className="cf-nav-pill pointer-events-none absolute inset-0 rounded-[12px]"
+            />
+          )}
+          <Icon
+            className={`relative z-10 shrink-0 transition-transform duration-150 ${
+              mobile ? "w-[19px] h-[19px]" : "w-[16px] h-[16px]"
+            } ${
+              isActive
+                ? mobile
+                  ? "text-[#7c3aed] dark:text-[#ddd6fe] scale-[1.06]"
+                  : "scale-[1.04]"
+                : "group-hover:scale-[1.04]"
+            }`}
+            strokeWidth={isActive ? 2 : 1.7}
+          />
+          {mobile ? (
+            <span className="relative z-10 whitespace-nowrap leading-tight">{label}</span>
+          ) : (
+            !collapsed && (
+              <span className="relative z-10 overflow-hidden whitespace-nowrap">
+                {label}
+              </span>
+            )
+          )}
+        </>
+      )}
     </NavLink>
   );
 }
@@ -105,6 +140,16 @@ export default function Layout() {
   const { logout, user } = useAuth();
   const { userProfile, subscriptionStatus } = useAppStore();
   const [moreOpen, setMoreOpen] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.lang = "en";
+    document.documentElement.dir = "ltr";
+    try {
+      localStorage.removeItem("cf_lang");
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
   const [collapsed, setCollapsed] = useState(() => {
     try {
       return localStorage.getItem("cf_sidebar_collapsed") === "1";
@@ -198,133 +243,137 @@ export default function Layout() {
   return (
     <div className="relative min-h-screen bg-transparent text-foreground">
       <AnimatedBackground />
-      {/* Desktop Sidebar — buttery smooth 224px <-> 64px */}
+      {/* Desktop Floating Glass Sidebar — Logo top, Nav vertically centered, Profile bottom */}
       <aside
-        className={`fixed inset-y-0 start-0 z-30 hidden overflow-hidden border-e border-[var(--cf-border-subtle)] bg-[var(--cf-sidebar)] transition-[width] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[width] lg:flex lg:flex-col ${
-          collapsed ? "w-[64px]" : "w-[224px]"
+        className={`cf-sidebar-transition no-scrollbar fixed inset-y-6 start-5 z-30 hidden overflow-y-auto overflow-x-hidden will-change-[width] lg:flex lg:flex-col lg:justify-between ${
+          collapsed ? "w-[64px]" : "w-[200px]"
         }`}
-        style={{
-          paddingTop: "max(1rem, env(safe-area-inset-top))",
-          paddingInline: "0.75rem",
-          paddingBottom: "0.875rem",
-        }}
       >
-        {/* Brand — icon stays pinned at exact x-offset */}
-        <div className="flex h-9 items-center gap-2.5 ps-[6px] mb-3 overflow-hidden whitespace-nowrap">
+        {/* Brand pinned at top */}
+        <div
+          className={`flex items-center gap-2.5 px-2 pt-0.5 overflow-hidden whitespace-nowrap shrink-0 ${
+            collapsed ? "justify-center px-0" : ""
+          }`}
+        >
           <img
             src="/chronosflow-logo.png"
             alt="ChronosFlow"
-            className="h-7 w-7 object-contain shrink-0"
+            className="h-8 w-8 rounded-[9px] object-cover shrink-0"
           />
           <span
-            className={`truncate text-[15px] font-heading font-semibold tracking-tight text-foreground transition-[opacity,max-width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              collapsed ? "opacity-0 max-w-0 pointer-events-none" : "opacity-100 max-w-[160px]"
-            }`}
-          >
-            ChronosFlow
-          </span>
-        </div>
-
-        {/* Collapse toggle — aligned in exact same icon column */}
-        <button
-          type="button"
-          onClick={toggleCollapsed}
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="mb-3 flex h-9 w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-[10px] ps-[12px] pe-2.5 text-[12px] font-medium text-muted-foreground hover:bg-[var(--cf-surface-2)]/70 hover:text-foreground transition-colors duration-150 shrink-0"
-        >
-          {collapsed ? <PanelLeftOpen className="w-4 h-4 shrink-0" /> : <PanelLeftClose className="w-4 h-4 shrink-0" />}
-          <span
-            className={`overflow-hidden whitespace-nowrap transition-[opacity,max-width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`truncate text-[15px] font-heading font-semibold tracking-[-0.02em] text-foreground transition-[opacity,max-width] duration-200 ease-out ${
               collapsed ? "opacity-0 max-w-0 pointer-events-none" : "opacity-100 max-w-[140px]"
             }`}
           >
-            Collapse
+            ChronosFlow<span className="text-[var(--cf-mint)]">.</span>
           </span>
-        </button>
+        </div>
 
-        <nav className="space-y-1">
-          {primary.map((item) => (
-            <NavItem key={item[1]} item={item} collapsed={collapsed} />
-          ))}
-          <div className="my-3 mx-2 h-px bg-[var(--cf-border-subtle)]" />
-          {more.map((item) => (
-            <NavItem key={item[1]} item={item} collapsed={collapsed} />
-          ))}
-        </nav>
+        {/* Main Glass Nav Card centered vertically */}
+        <div className="my-auto py-4">
+          <div className={`cf-glass rounded-[22px] flex flex-col gap-0.5 ${collapsed ? "p-2 items-center" : "p-2"}`}>
+            <nav className={`flex flex-col gap-0.5 ${collapsed ? "items-center" : "w-full"}`} aria-label="Main">
+              {primary.map((item) => (
+                <NavItem key={item[1]} item={item} collapsed={collapsed} />
+              ))}
+              {more.map((item) => (
+                <NavItem key={item[1]} item={item} collapsed={collapsed} />
+              ))}
+            </nav>
 
-        {/* Bottom Controls + Account Card */}
-        <div className="mt-auto space-y-2 pt-3 border-t border-[var(--cf-border-subtle)]">
-          <button
-            type="button"
-            onClick={toggleDarkLight}
-            title={appliedTheme === "dark" ? "Switch to Light" : "Switch to Dark"}
-            className="flex h-9 w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-[10px] ps-[12px] pe-2.5 text-[12px] text-muted-foreground hover:bg-[var(--cf-surface-2)] hover:text-foreground transition-colors duration-150"
-          >
-            {appliedTheme === "dark" ? <Moon className="w-4 h-4 shrink-0" /> : <Sun className="w-4 h-4 shrink-0" />}
-            <span
-              className={`flex flex-1 items-center justify-between gap-2 overflow-hidden transition-[opacity,max-width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                collapsed ? "opacity-0 max-w-0 pointer-events-none" : "opacity-100 max-w-[160px]"
-              }`}
-            >
-              <span>{appliedTheme === "dark" ? "Dark" : "Light"}</span>
-              {formatShortcut("D") && (
-                <kbd dir="ltr" className="font-mono text-[10px] text-muted-foreground/70">
-                  {formatShortcut("D")}
-                </kbd>
-              )}
-            </span>
-          </button>
-
-          <div
-            className={`flex items-center gap-1 overflow-hidden rounded-[12px] border p-1 transition-[border-color,background-color] duration-200 ${
-              collapsed
-                ? "border-transparent bg-transparent"
-                : "border-[var(--cf-border-default)] bg-[var(--cf-surface-1)]"
-            }`}
-          >
+            {/* Theme Toggle */}
             <button
               type="button"
-              onClick={() => navigate("/account")}
-              title={`${displayName} (${subLabel})`}
-              className="flex flex-1 min-w-0 items-center gap-2.5 overflow-hidden rounded-[8px] p-0.5 text-start hover:bg-[var(--cf-surface-2)] transition-colors duration-150"
+              onClick={toggleDarkLight}
+              title={appliedTheme === "dark" ? "Switch to Light" : "Switch to Dark"}
+              className={`cf-nl overflow-hidden whitespace-nowrap hover:bg-black/[0.04] dark:hover:bg-white/[0.05] ${
+                collapsed ? "w-10 h-10 min-h-0 mx-auto p-0 gap-0 justify-center" : "w-full"
+              }`}
             >
-              {userProfile?.profilePicture || user?.profilePicture ? (
-                <img
-                  src={userProfile?.profilePicture || user?.profilePicture}
-                  alt={displayName}
-                  className="h-8 w-8 rounded-full object-cover shrink-0"
-                />
+              {appliedTheme === "dark" ? (
+                <Moon className="w-[16px] h-[16px] shrink-0" strokeWidth={1.7} />
               ) : (
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--cf-mint)] text-[11px] font-bold text-[var(--cf-mint-ink)]">
-                  {initials}
+                <Sun className="w-[16px] h-[16px] shrink-0" strokeWidth={1.7} />
+              )}
+              {!collapsed && (
+                <span className="flex flex-1 items-center justify-between gap-2 overflow-hidden">
+                  <span>{appliedTheme === "dark" ? "Dark" : "Light"}</span>
+                  {formatShortcut("D") && (
+                    <kbd dir="ltr" className="font-mono text-[10px] opacity-65">
+                      {formatShortcut("D")}
+                    </kbd>
+                  )}
                 </span>
               )}
-              <span
-                className={`min-w-0 flex-1 overflow-hidden whitespace-nowrap transition-[opacity,max-width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  collapsed ? "opacity-0 max-w-0 pointer-events-none" : "opacity-100 max-w-[120px]"
-                }`}
-              >
-                <span className="block truncate text-[12px] font-semibold text-foreground leading-tight">
-                  {displayName}
-                </span>
-                <span dir="ltr" className="block truncate text-[11px] text-[var(--cf-amber)] leading-tight mt-0.5 tabular-nums text-start">
-                  {subLabel}
-                </span>
-              </span>
             </button>
+
+            {/* Collapse toggle */}
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              className={`cf-nl overflow-hidden whitespace-nowrap hover:bg-black/[0.04] dark:hover:bg-white/[0.05] ${
+                collapsed ? "w-10 h-10 min-h-0 mx-auto p-0 gap-0 justify-center" : "w-full"
+              }`}
+            >
+              {collapsed ? (
+                <PanelLeftOpen className="w-[16px] h-[16px] shrink-0" strokeWidth={1.7} />
+              ) : (
+                <PanelLeftClose className="w-[16px] h-[16px] shrink-0" strokeWidth={1.7} />
+              )}
+              {!collapsed && (
+                <span className="overflow-hidden whitespace-nowrap">
+                  Collapse
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Detached Floating Account Pill pinned at bottom */}
+        <div className="cf-glass rounded-[18px] p-1.5 flex items-center justify-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => navigate("/account")}
+            title={`${displayName} (${subLabel})`}
+            className="flex flex-1 min-w-0 items-center justify-center gap-2 rounded-[12px] px-2 py-2 text-[12px] text-muted-foreground hover:text-foreground hover:bg-black/[0.04] dark:hover:bg-white/[0.05] active:scale-[0.97] transition-[color,background-color,transform] duration-150"
+          >
+            {userProfile?.profilePicture || user?.profilePicture ? (
+              <img
+                src={userProfile?.profilePicture || user?.profilePicture}
+                alt={displayName}
+                className="h-7 w-7 rounded-full object-cover ring-1 ring-[#8B5CF6]/40 shrink-0"
+              />
+            ) : (
+              <span
+                className="h-2.5 w-2.5 rounded-full bg-[#a855f7] shadow-[0_0_8px_rgba(168,85,247,0.85)] shrink-0"
+                aria-hidden="true"
+              />
+            )}
+            <span
+              className={`truncate font-medium text-foreground/90 transition-[opacity,max-width] duration-200 ${
+                collapsed ? "opacity-0 max-w-0 pointer-events-none" : "opacity-100 max-w-[92px]"
+              }`}
+            >
+              {displayName}
+            </span>
+            {!collapsed && (
+              <span dir="ltr" className="text-[11px] font-semibold text-[#7c3aed] dark:text-[#c4b5fd] tabular-nums shrink-0">
+                {subscriptionStatus?.days_remaining ?? 3}d
+              </span>
+            )}
+          </button>
+          {!collapsed && (
             <button
               type="button"
               onClick={signOut}
               aria-label="Log out"
-              tabIndex={collapsed ? -1 : 0}
-              className={`rounded-[8px] p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-[opacity,width] duration-200 shrink-0 ${
-                collapsed ? "opacity-0 w-0 p-0 overflow-hidden pointer-events-none" : "opacity-100"
-              }`}
+              className="rounded-[10px] p-1.5 text-muted-foreground/75 hover:text-destructive hover:bg-destructive/10 active:scale-[0.94] transition-[color,background-color,transform] duration-150 shrink-0"
             >
               <LogOut className="w-3.5 h-3.5" />
             </button>
-          </div>
+          )}
         </div>
       </aside>
 
@@ -337,7 +386,7 @@ export default function Layout() {
           <img
             src="/chronosflow-logo.png"
             alt="ChronosFlow"
-            className="h-7 w-7 object-contain shrink-0"
+            className="h-7 w-7 rounded-[8px] object-cover shrink-0"
           />
           <span className="truncate font-heading text-[16px] font-semibold tracking-tight text-foreground">
             {mobileTitle}
@@ -377,32 +426,24 @@ export default function Layout() {
         </div>
       </header>
 
-      {/* Main Content — synced easing with sidebar */}
+      {/* Main Content — glides smoothly with padding only (no inline override!) */}
       <main
-        className={`relative z-10 mx-auto w-full pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-4 transition-[margin,max-width] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] lg:px-8 lg:py-6 ${
-          collapsed ? "lg:ms-[64px] lg:max-w-[calc(100%-64px)]" : "lg:ms-[224px] lg:max-w-[calc(100%-224px)]"
+        className={`cf-main-transition relative z-10 w-full px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-4 lg:py-5 lg:pe-8 ${
+          collapsed ? "lg:ps-[100px]" : "lg:ps-[240px]"
         }`}
-        style={{
-          paddingInlineStart: "max(1rem, env(safe-area-inset-left))",
-          paddingInlineEnd: "max(1rem, env(safe-area-inset-right))",
-        }}
       >
-        <div className="mx-auto max-w-[1200px]">
+        <div className="mx-auto max-w-[1140px]">
           <NotificationPermissionBanner />
           <Outlet />
         </div>
       </main>
 
-      {/* Mobile 5-Tab Bottom Bar — auto-hides on scroll down, returns on scroll up */}
+      {/* Mobile Floating Glass Pill Tab Bar matching mockup */}
       <nav
-        className={`fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[var(--cf-border-default)] bg-[var(--cf-sidebar)] transition-transform duration-200 ease-out lg:hidden ${
-          mobileNavHidden ? "translate-y-full" : "translate-y-0"
+        className={`cf-glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-1 rounded-full p-1.5 transition-transform duration-200 ease-out lg:hidden ${
+          mobileNavHidden ? "translate-y-[140%]" : "translate-y-0"
         }`}
-        style={{
-          paddingTop: "0.375rem",
-          paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))",
-          paddingInline: "0.25rem",
-        }}
+        aria-label="Mobile navigation"
       >
         {mobilePrimary.map((item) => (
           <NavItem key={item[1]} item={item} mobile />
@@ -410,12 +451,18 @@ export default function Layout() {
         <button
           type="button"
           onClick={() => setMoreOpen((v) => !v)}
-          className={`flex flex-col items-center gap-1 rounded-[10px] px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
-            moreOpen ? "text-[var(--cf-mint)]" : "text-muted-foreground hover:text-foreground"
+          className={`relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full py-2 px-1 text-[10.5px] font-medium transition-colors active:scale-[0.94] ${
+            moreOpen ? "text-[#6d28d9] dark:text-white" : "text-muted-foreground hover:text-foreground"
           }`}
         >
-          <Menu className="w-4 h-4" />
-          <span>More</span>
+          {moreOpen && (
+            <span
+              aria-hidden="true"
+              className="cf-mobile-nav-pill pointer-events-none absolute inset-0 rounded-full"
+            />
+          )}
+          <Menu className="relative z-10 w-[19px] h-[19px]" strokeWidth={1.7} />
+          <span className="relative z-10 whitespace-nowrap leading-tight">More</span>
         </button>
       </nav>
 
@@ -423,11 +470,11 @@ export default function Layout() {
       {moreOpen && (
         <>
           <div
-            className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+            className="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm lg:hidden"
             onClick={closeSheet}
             aria-hidden="true"
           />
-          <div className="fixed inset-x-3 bottom-[4.75rem] z-40 rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-2 lg:hidden">
+          <div className="cf-glass fixed inset-x-3 bottom-[5.25rem] z-40 rounded-[22px] p-2.5 lg:hidden">
             <div className="grid grid-cols-2 gap-1">
               {mobileMore.map((item) => (
                 <NavItem key={item[1]} item={item} onNavigate={closeSheet} />

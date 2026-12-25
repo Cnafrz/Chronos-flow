@@ -65,7 +65,7 @@ export default function AnalyticsView() {
           <select
             value={dateRange}
             onChange={(e) => setDateRange(e.target.value)}
-            className="text-[13px] bg-[var(--cf-surface-1)] border border-[var(--cf-border-default)] rounded-[8px] px-3.5 py-1.5 outline-none focus:border-[var(--cf-mint-border)]"
+            className="cf-glass text-[13px] rounded-[10px] px-3.5 py-1.5 outline-none focus:border-[var(--cf-mint-border)]"
           >
             <option value="today">Today</option>
             <option value="this-week">This Week</option>
@@ -73,8 +73,8 @@ export default function AnalyticsView() {
             <option value="last-month">Last Month</option>
             <option value="this-year">This Year</option>
           </select>
-          <button onClick={exportCSV} className="text-[13px] px-3.5 py-1.5 rounded-[8px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] hover:bg-[var(--cf-surface-2)] transition-colors">CSV</button>
-          <button onClick={exportPDF} className="text-[13px] px-3.5 py-1.5 rounded-[8px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] hover:bg-[var(--cf-surface-2)] transition-colors">PDF</button>
+          <button onClick={exportCSV} className="cf-pill h-8 px-3.5 text-[12.5px]">CSV</button>
+          <button onClick={exportPDF} className="cf-pill h-8 px-3.5 text-[12.5px]">PDF</button>
         </div>
       </div>
 
@@ -84,7 +84,7 @@ export default function AnalyticsView() {
         {data.insights.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {data.insights.map((insight, idx) => (
-              <div key={idx} className="rounded-[14px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-4 flex items-start gap-3">
+              <div key={idx} className="cf-glass rounded-[16px] p-4 flex items-start gap-3">
                 <div className="w-2 h-2 rounded-full mt-1.5 bg-[var(--cf-mint)] shrink-0" />
                 <p className="text-[13px] text-muted-foreground leading-relaxed">{insight}</p>
               </div>
@@ -94,7 +94,7 @@ export default function AnalyticsView() {
 
         {/* WEEKLY REVIEW */}
         {dateRange === "this-week" && (
-          <div className="rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5">
+          <div className="cf-glass rounded-[16px] p-5">
             <h2 className="text-[13px] font-medium text-[var(--cf-mint)] mb-4">Weekly review</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
@@ -127,12 +127,25 @@ export default function AnalyticsView() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* CATEGORY PERFORMANCE */}
-          <div className="rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5">
+          <div className="cf-glass rounded-[16px] p-5">
             <h2 className="text-[13px] font-medium text-muted-foreground mb-4">Category performance</h2>
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={data.categoryStats} onClick={(e) => { if(e && e.activePayload) setFilterCategory(e.activePayload[0].payload.name) }}>
-                  <XAxis dataKey="name" stroke="currentColor" className="text-muted-foreground" fontSize={12} tickLine={false} axisLine={false} />
+                <BarChart
+                  data={data.categoryStats}
+                  margin={{ top: 8, right: 8, left: 8, bottom: 18 }}
+                  onClick={(e) => { if(e && e.activePayload) setFilterCategory(e.activePayload[0].payload.name) }}
+                >
+                  <XAxis
+                    dataKey="name"
+                    interval={0}
+                    stroke="currentColor"
+                    className="text-muted-foreground"
+                    tick={{ fontSize: 11, fill: "currentColor" }}
+                    tickLine={false}
+                    axisLine={false}
+                    tickFormatter={(val) => String(val || "Uncategorized")}
+                  />
                   <Tooltip cursor={{fill: 'rgba(255,255,255,0.04)'}} contentStyle={{ backgroundColor: 'var(--cf-surface-1)', borderColor: 'var(--cf-border-default)', borderRadius: '8px' }} />
                   <Bar dataKey="completed" fill="var(--cf-mint)" radius={[4, 4, 0, 0]} />
                 </BarChart>
@@ -141,7 +154,7 @@ export default function AnalyticsView() {
           </div>
 
           {/* GOAL PROGRESS */}
-          <div className="rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5">
+          <div className="cf-glass rounded-[16px] p-5">
             <h2 className="text-[13px] font-medium text-muted-foreground mb-4">Goal progress</h2>
             <div className="space-y-4">
               {data.goalProgress.length === 0 ? (
@@ -174,7 +187,7 @@ export default function AnalyticsView() {
 
         {/* HEATMAP & MISSED TASKS */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 overflow-hidden">
+          <div className="cf-glass lg:col-span-2 rounded-[16px] p-5 overflow-hidden">
             <h2 className="text-[13px] font-medium text-muted-foreground mb-4">Activity heatmap</h2>
             <div className="flex flex-wrap gap-1">
                {data.heatmapData.slice(0, 120).map((day, i) => (
@@ -192,7 +205,7 @@ export default function AnalyticsView() {
             </div>
           </div>
 
-          <div className="rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 flex flex-col max-h-[300px]">
+          <div className="cf-glass rounded-[16px] p-5 flex flex-col max-h-[300px]">
             <h2 className="text-[13px] font-medium text-[var(--cf-conflict)] mb-4">Top missed tasks</h2>
             <div className="flex-1 overflow-y-auto space-y-2 pr-2">
               {data.missedRanked.length === 0 ? (
@@ -210,7 +223,7 @@ export default function AnalyticsView() {
         </div>
 
         {/* ACTIVITY TIMELINE */}
-        <div className="rounded-2xl border border-border bg-card p-5">
+        <div className="cf-glass rounded-[18px] p-5">
            <div className="flex items-center justify-between mb-4">
              <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Activity Timeline</h2>
              {filterCategory && (

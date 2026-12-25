@@ -314,6 +314,19 @@ export const useAppStore = create((set, get) => ({
     }
   },
 
+  updateTask: (id, patch) => {
+    const state = get();
+    if (typeof id === "string" && id.startsWith("calendar-")) {
+      const ev = state.calendarEvents.find((e) => id.startsWith(`calendar-${e.id}-`));
+      if (ev) get().updateCalendarEvent(ev.id, patch);
+      return;
+    }
+    const task = state.tasks.find((t) => t.id === id);
+    if (!task) return;
+    set({ tasks: state.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)) });
+    TaskService.updateTask(id, patch);
+  },
+
   toggleFocus: (id) => {
     const state = get();
     const task = state.tasks.find((t) => t.id === id);
@@ -419,9 +432,30 @@ export const useAppStore = create((set, get) => ({
   },
 
   reorderToday: (newOrderItems) => {
+    const state = get();
     const updated = newOrderItems.map((t, idx) => ({ ...t, order: idx }));
-    set({ tasks: get().tasks.map((t) => updated.find((u) => u.id === t.id) || t) });
-    updated.forEach((t) => TaskService.updateTask(t.id, { order: t.order }));
+    const taskUpdates = updated.filter((u) => !String(u.id).startsWith("calendar-"));
+    const calOrderMap = new Map();
+    updated.forEach((u) => {
+      if (String(u.id).startsWith("calendar-") && u.calendarEventId) {
+        calOrderMap.set(u.calendarEventId, u.order);
+      }
+    });
+
+    set({
+      tasks: state.tasks.map((t) => taskUpdates.find((u) => u.id === t.id) || t),
+      calendarEvents: calOrderMap.size
+        ? state.calendarEvents.map((ev) =>
+            calOrderMap.has(ev.id) ? { ...ev, order: calOrderMap.get(ev.id) } : ev
+          )
+        : state.calendarEvents,
+    });
+
+    taskUpdates.forEach((t) => TaskService.updateTask(t.id, { order: t.order }));
+    calOrderMap.forEach((order, evId) => {
+      const target = state.calendarEvents.find((ev) => ev.id === evId);
+      if (target) state.updateCalendarEvent(evId, { order });
+    });
   },
 
   // ---- Template Actions ----

@@ -60,7 +60,7 @@ export default function WeeklyDashboard() {
   return (
     <div className="mb-10 space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-card border rounded-xl p-4 flex flex-col justify-between">
+        <div className="cf-glass rounded-[16px] p-4 flex flex-col justify-between">
           <div className="flex items-center gap-2 text-muted-foreground mb-4">
             <CheckCircle2 className="w-4 h-4" />
             <span className="text-sm font-semibold uppercase tracking-wider">Completed</span>
@@ -71,7 +71,7 @@ export default function WeeklyDashboard() {
           </div>
         </div>
 
-        <div className="bg-card border rounded-xl p-4 flex flex-col justify-between">
+        <div className="cf-glass rounded-[16px] p-4 flex flex-col justify-between">
           <div className="flex items-center gap-2 text-muted-foreground mb-4">
             <Target className="w-4 h-4" />
             <span className="text-sm font-semibold uppercase tracking-wider">Completion Rate</span>
@@ -81,7 +81,7 @@ export default function WeeklyDashboard() {
           </div>
         </div>
 
-        <div className="bg-card border rounded-xl p-4 flex flex-col justify-between">
+        <div className="cf-glass rounded-[16px] p-4 flex flex-col justify-between">
           <div className="flex items-center gap-2 text-muted-foreground mb-4">
             <CalendarDays className="w-4 h-4" />
             <span className="text-sm font-semibold uppercase tracking-wider">Scheduled</span>
@@ -93,7 +93,7 @@ export default function WeeklyDashboard() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-border bg-card p-5">
+      <div className="cf-glass rounded-[18px] p-5">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-1.5">
             <BarChart3 className="w-4 h-4 text-muted-foreground" />

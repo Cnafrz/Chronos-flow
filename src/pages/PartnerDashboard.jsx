@@ -74,7 +74,7 @@ export default function PartnerDashboard() {
   if (!isLinked) {
     return (
       <div className="max-w-md mx-auto mt-10 text-center space-y-6">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)]">
+        <div className="cf-glass mx-auto flex h-12 w-12 items-center justify-center rounded-full">
           <Heart className="w-5 h-5 text-[var(--cf-mint)]" fill="currentColor" />
         </div>
         <div>
@@ -84,7 +84,7 @@ export default function PartnerDashboard() {
           </p>
         </div>
 
-        <div className="rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 text-start space-y-3">
+        <div className="cf-glass rounded-[18px] p-5 text-start space-y-3">
           <div>
             <h2 className="text-[15px] font-semibold text-foreground">Generate Invite Code</h2>
             <p className="text-[12px] text-muted-foreground mt-0.5">
@@ -116,7 +116,7 @@ export default function PartnerDashboard() {
           <div className="flex-grow border-t border-[var(--cf-border-subtle)]" />
         </div>
 
-        <div className="rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 text-start space-y-3">
+        <div className="cf-glass rounded-[18px] p-5 text-start space-y-3">
           <div>
             <h2 className="text-[15px] font-semibold text-foreground">Enter Partner&apos;s Code</h2>
             <p className="text-[12px] text-muted-foreground mt-0.5">
@@ -189,7 +189,7 @@ export default function PartnerDashboard() {
         </Button>
       </div>
 
-      <div className="mb-8 rounded-2xl border border-border bg-card p-5">
+      <div className="cf-glass mb-8 rounded-[18px] p-5">
         <div className="flex items-center justify-between mb-3">
           <span className="text-sm font-medium">Partner's Progress Today</span>
           <span className="text-sm text-muted-foreground tabular-nums">
@@ -208,7 +208,7 @@ export default function PartnerDashboard() {
         ) : (
           <div className="space-y-2">
             {todaysTasks.map((task) => (
-              <div key={task.id} className={`flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 ${task.completed ? "opacity-60" : ""}`}>
+              <div key={task.id} className={`cf-glass flex items-center gap-3 rounded-[14px] px-4 py-3 ${task.completed ? "opacity-60" : ""}`}>
                 <span className={`flex h-5 w-5 items-center justify-center rounded-md border-2 ${task.completed ? "border-green-500 bg-green-500" : "border-border"}`}>
                   {task.completed && <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />}
                 </span>
@@ -239,7 +239,7 @@ export default function PartnerDashboard() {
           ) : (
             <div className="space-y-2">
               {focusTasks.map(t => (
-                <div key={t.id} className="p-3 bg-card border rounded-xl flex items-center gap-3">
+                <div key={t.id} className="cf-glass p-3 rounded-[14px] flex items-center gap-3">
                   <div className="w-2 h-2 rounded-full bg-pink-500"></div>
                   <span className="text-sm font-medium">{t.title}</span>
                 </div>
@@ -274,7 +274,7 @@ export default function PartnerDashboard() {
             const tasks = weeklyTasksByDay[day.key];
             const isOpen = openDay === day.key;
             return (
-              <div key={day.key} className="rounded-xl border border-border bg-card overflow-hidden">
+              <div key={day.key} className="cf-glass rounded-[16px] overflow-hidden">
                 <button
                   onClick={() => setOpenDay(isOpen ? null : day.key)}
                   className="w-full flex items-center justify-between px-4 py-3 hover:bg-muted/50 transition-colors"

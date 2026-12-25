@@ -172,27 +172,9 @@ export default function UnifiedCommandBar({
 
   return (
     <section aria-label="Quick add and AI suggestions">
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <h2 className="inline-flex items-center gap-1.5 text-[12px] font-medium text-muted-foreground">
-          <Plus className="w-3.5 h-3.5 text-muted-foreground" strokeWidth={1.75} />
-          <span>Quick add</span>
-        </h2>
-        <button
-          type="button"
-          onClick={handleToggleSuggest}
-          className="inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2 text-[12px] font-medium text-muted-foreground hover:text-foreground hover:bg-[var(--cf-surface-1)] transition-colors duration-150"
-        >
-          <span className="tabular-nums">
-            {freeMinutes > 0
-              ? `${formatFreeTotal(freeMinutes)} left · Suggest`
-              : "Suggest"}
-          </span>
-        </button>
-      </div>
-
       <form
         onSubmit={handleSubmit}
-        className="flex items-center gap-2.5 rounded-[10px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-2 ps-3.5 focus-within:border-[var(--cf-mint-border)] transition-colors duration-150"
+        className="cf-glass rounded-[16px] flex items-center gap-3 p-1.5 ps-3 focus-within:border-[var(--cf-mint-border)] transition-colors duration-150"
       >
         <input
           ref={inputRef}
@@ -200,31 +182,37 @@ export default function UnifiedCommandBar({
           dir="auto"
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          placeholder="Code review at 14:30 for 45m"
+          placeholder="Type a task or time block: Code review 14:30 45m"
           style={{ unicodeBidi: "plaintext" }}
-          aria-label="Add task or natural language command"
-          className="flex-1 min-w-0 bg-transparent text-[16px] sm:text-[14px] text-foreground placeholder:text-muted-foreground/70 outline-none"
+          aria-label="New task"
+          className="flex-1 min-w-0 h-[38px] bg-transparent px-1.5 text-[15px] sm:text-[13px] text-foreground placeholder:text-muted-foreground/70 outline-none"
         />
-        {shortcutLabel && (
-          <kbd
-            dir="ltr"
-            className="hidden sm:inline-flex font-mono text-[10px] text-muted-foreground border border-[var(--cf-border-default)] bg-[var(--cf-surface-2)] rounded-[5px] px-1.5 py-0.5 shrink-0"
+        <span className="hidden sm:inline-flex items-center gap-1 text-[11.5px] text-muted-foreground tabular-nums shrink-0">
+          {freeMinutes > 0 && <span>{formatFreeTotal(freeMinutes)} left ·</span>}
+          <button
+            type="button"
+            onClick={handleToggleSuggest}
+            className="text-[#7c3aed] dark:text-[#c4b5fd] hover:underline font-medium"
           >
+            Suggest
+          </button>
+        </span>
+        {shortcutLabel && (
+          <kbd dir="ltr" className="hidden sm:inline-flex items-center rounded-[6px] border border-black/10 dark:border-white/12 bg-black/[0.03] dark:bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground shrink-0">
             {shortcutLabel}
           </kbd>
         )}
         <button
           type="submit"
           disabled={submitting || !value.trim()}
-          className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-[var(--cf-mint)] px-3.5 text-[13px] font-semibold text-[var(--cf-mint-ink)] hover:opacity-90 active:scale-[0.98] transition-[opacity,transform] duration-150 disabled:opacity-45 shrink-0"
+          className="cf-btn-violet inline-flex items-center gap-1.5 text-[13px] disabled:opacity-45 shrink-0"
         >
-          {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
-          <span>Add</span>
+          {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <span>+ Add</span>}
         </button>
       </form>
 
       {suggestOpen && (
-        <div className="mt-3 rounded-[12px] border border-[var(--cf-border-subtle)] bg-[var(--cf-surface-1)]/75 p-3 space-y-2.5">
+        <div className="cf-glass mt-3 rounded-[16px] p-3.5 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
               {freeSlots.length > 0

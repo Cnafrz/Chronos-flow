@@ -6,7 +6,6 @@ import {
   Camera,
   CheckCircle2,
   Hourglass,
-  Laptop,
   ShieldCheck,
   Users,
   X,
@@ -204,15 +203,8 @@ export default function AccountBillingView() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => navigate("/pricing-survey")}
-            className="rounded-[8px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] px-3 py-2 text-[12px] font-medium text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Pricing survey
-          </button>
-          <button
-            type="button"
             onClick={() => navigate("/")}
-            className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] px-3.5 py-2 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+            className="cf-pill inline-flex items-center gap-1.5 h-9 px-3.5 text-[12.5px] font-medium text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Home</span>
@@ -222,7 +214,7 @@ export default function AccountBillingView() {
 
       {/* Profile + Trial Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <section className="rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 flex flex-col justify-between gap-5">
+        <section className="cf-glass rounded-[18px] p-5 flex flex-col justify-between gap-5">
           <div className="flex items-center gap-3.5">
             {profilePicture ? (
               <img
@@ -261,7 +253,7 @@ export default function AccountBillingView() {
           </div>
         </section>
 
-        <section className="rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 flex flex-col justify-between gap-5">
+        <section className="cf-glass rounded-[18px] p-5 flex flex-col justify-between gap-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="inline-flex items-center gap-1.5 text-[12px] font-medium text-muted-foreground">
@@ -302,14 +294,14 @@ export default function AccountBillingView() {
             </p>
           </div>
 
-          {/* Monthly / Annual Toggle */}
-          <div className="inline-flex items-center rounded-[10px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-1">
+          {/* Monthly / Annual Pill Toggle */}
+          <div className="cf-glass inline-flex items-center gap-1 rounded-full p-1">
             <button
               type="button"
               onClick={() => setCycle("monthly")}
-              className={`rounded-[8px] px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
+              className={`rounded-full px-4 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
                 cycle === "monthly"
-                  ? "bg-[var(--cf-surface-3)] text-foreground"
+                  ? "bg-[#7c3aed] text-white"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -318,9 +310,9 @@ export default function AccountBillingView() {
             <button
               type="button"
               onClick={() => setCycle("annual")}
-              className={`rounded-[8px] px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
+              className={`rounded-full px-4 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap ${
                 cycle === "annual"
-                  ? "bg-[var(--cf-mint)] text-[var(--cf-mint-ink)] font-semibold"
+                  ? "bg-[#7c3aed] text-white font-semibold"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -329,8 +321,44 @@ export default function AccountBillingView() {
           </div>
         </div>
 
-        {/* Good / Better / Best Plan Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Subtle 4-Column Plan Grid (Free Demo + 3 Paid Plans) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+          {/* Free / Demo Starter Card */}
+          <article className="cf-glass rounded-[16px] p-5 flex flex-col gap-4 border border-black/[0.08] dark:border-white/[0.08]">
+            <div className="flex items-start justify-between gap-2">
+              <div dir="ltr" className="text-start">
+                <h3 className="font-heading text-[16px] font-semibold text-foreground">Free</h3>
+              </div>
+              <span className="rounded-[6px] bg-black/[0.05] dark:bg-white/[0.06] px-2 py-0.5 text-[10.5px] font-medium text-muted-foreground">
+                {PRICING_META.trialDays} روز تست
+              </span>
+            </div>
+
+            <div className="pb-4 border-b border-[var(--cf-border-subtle)]">
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-[28px] font-semibold text-foreground tabular-nums">۰</span>
+                <span className="text-[12px] text-muted-foreground">تومان</span>
+              </div>
+              <p className="text-[11.5px] text-muted-foreground mt-1">
+                بدون نیاز به کارت بانکی
+              </p>
+            </div>
+
+            <ul className="space-y-2 flex-1 text-[12.5px] text-muted-foreground">
+              <li className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" /><span>چک‌لیست و تایم‌لاین روزانه</span></li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" /><span>تقویم شمسی و میلادی</span></li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" /><span>۱ دستگاه فعال</span></li>
+            </ul>
+
+            <button
+              type="button"
+              disabled
+              className="w-full rounded-[10px] py-2 text-[12.5px] font-medium bg-black/[0.04] dark:bg-white/[0.05] text-muted-foreground border border-[var(--cf-border-subtle)] cursor-default"
+            >
+              {isSubActive ? "رایگان" : "پلن فعلی (تست)"}
+            </button>
+          </article>
+
           {PLANS.map((plan) => {
             const isSelected = selectedId === plan.id;
             const isCurrentActive = activePlanId === plan.id;
@@ -340,74 +368,59 @@ export default function AccountBillingView() {
               <article
                 key={plan.id}
                 onClick={() => setSelectedId(plan.id)}
-                className={`relative rounded-[12px] border p-5 flex flex-col gap-4 cursor-pointer transition-all duration-150 ${
+                className={`cf-glass relative rounded-[16px] p-5 flex flex-col gap-4 cursor-pointer transition-[border-color,transform,box-shadow] duration-150 ${
                   isRec
-                    ? "border-[var(--cf-mint)] ring-1 ring-[var(--cf-mint-border)] bg-[var(--cf-surface-1)] hover:-translate-y-0.5"
+                    ? "border-[#8B5CF6]/80 bg-[#8B5CF6]/[0.10] shadow-[0_14px_38px_-14px_rgba(139,92,246,0.48),inset_0_1px_0_rgba(221,214,254,0.32)] ring-1 ring-[#8B5CF6]/35 hover:-translate-y-0.5"
                     : isSelected
-                    ? "border-[var(--cf-border-strong)] bg-[var(--cf-surface-2)] -translate-y-0.5"
-                    : "border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] hover:border-[var(--cf-border-strong)] hover:bg-[var(--cf-surface-2)]/60 hover:-translate-y-0.5"
+                    ? "border-[var(--cf-border-strong)] -translate-y-0.5"
+                    : "hover:border-[var(--cf-border-strong)] hover:-translate-y-0.5"
                 }`}
-                style={
-                  isRec
-                    ? {
-                        backgroundImage:
-                          "radial-gradient(360px 180px at 50% 0%, var(--cf-mint-soft), transparent 72%)",
-                      }
-                    : undefined
-                }
               >
+                {isRec && !isCurrentActive && (
+                  <span className="absolute -top-3 inset-x-0 mx-auto w-fit rounded-full bg-[#7c3aed] px-3 py-0.5 text-[10.5px] font-semibold text-white shadow-[0_4px_14px_-2px_rgba(124,58,237,0.7)]">
+                    {plan.badgeFa || "محبوب‌ترین"}
+                  </span>
+                )}
                 <div className="flex items-start justify-between gap-2">
                   <div dir="ltr" className="text-start">
-                    <h3 className="font-heading text-[18px] font-semibold text-foreground">{plan.nameEn}</h3>
+                    <h3 className="font-heading text-[16px] font-semibold text-foreground">{plan.nameEn}</h3>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    {isCurrentActive && (
-                      <span className="rounded-[6px] bg-[var(--cf-mint)] px-2 py-0.5 text-[11px] font-semibold text-[var(--cf-mint-ink)]">
+                    {isCurrentActive ? (
+                      <span className="rounded-[6px] bg-[#8B5CF6]/20 px-2 py-0.5 text-[10.5px] font-medium text-[#6d28d9] dark:text-[#ddd6fe]">
                         فعال
                       </span>
-                    )}
-                    {plan.badgeFa && !isCurrentActive && (
-                      <span
-                        className={`rounded-[6px] px-2 py-0.5 text-[11px] font-medium ${
-                          isRec
-                            ? "bg-[var(--cf-mint-soft)] text-[var(--cf-mint)] border border-[var(--cf-mint-border)]"
-                            : "bg-[var(--cf-surface-2)] text-muted-foreground border border-[var(--cf-border-subtle)]"
-                        }`}
-                      >
+                    ) : plan.badgeFa && !isRec ? (
+                      <span className="rounded-[6px] px-2 py-0.5 text-[10.5px] font-medium bg-black/[0.04] dark:bg-white/[0.05] text-muted-foreground border border-[var(--cf-border-subtle)]">
                         {plan.badgeFa}
                       </span>
-                    )}
+                    ) : null}
                   </div>
                 </div>
 
                 {/* Real text price */}
                 <div className="pb-4 border-b border-[var(--cf-border-subtle)]">
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-[30px] font-semibold text-foreground tabular-nums">
+                    <span className="text-[28px] font-semibold text-foreground tabular-nums">
                       {price.main}
                     </span>
                     <span className="text-[12px] text-muted-foreground">{price.unit}</span>
                   </div>
                   {price.sub && (
-                    <p className="text-[12px] text-muted-foreground mt-1">{price.sub}</p>
+                    <p className="text-[11.5px] text-muted-foreground mt-1">{price.sub}</p>
                   )}
                   {plan.billingType === "lifetime" && (
-                    <p className="text-[12px] font-medium text-[var(--cf-amber)] mt-2 tabular-nums">
+                    <p className="text-[11.5px] font-medium text-[#7c3aed] dark:text-[#c4b5fd] mt-1.5 tabular-nums">
                       {PRICING_META.founderBatch.remaining.toLocaleString("fa-IR")} از{" "}
                       {PRICING_META.founderBatch.total.toLocaleString("fa-IR")} باقی‌مانده
                     </p>
                   )}
                 </div>
 
-                <div className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
-                  <Laptop className="w-3.5 h-3.5 shrink-0" />
-                  <span>تا {plan.deviceLimit.toLocaleString("fa-IR")} دستگاه فعال</span>
-                </div>
-
-                <ul className="space-y-2.5 flex-1">
-                  {plan.featuresFa.map((feat) => (
-                    <li key={feat} className="flex items-start gap-2 text-[13px] text-foreground/90 leading-snug">
-                      <CheckCircle2 className="w-4 h-4 text-[var(--cf-mint)] shrink-0 mt-0.5" />
+                <ul className="space-y-2 flex-1">
+                  {plan.featuresFa.slice(0, 4).map((feat) => (
+                    <li key={feat} className="flex items-start gap-2 text-[12.5px] text-foreground/85 leading-snug">
+                      <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${isRec ? "text-[#7c3aed] dark:text-[#a78bfa]" : "text-muted-foreground"}`} />
                       <span>{feat}</span>
                     </li>
                   ))}
@@ -420,12 +433,12 @@ export default function AccountBillingView() {
                     e.stopPropagation();
                     handleCheckout(plan);
                   }}
-                  className={`w-full rounded-[8px] py-2.5 text-[13px] font-semibold transition-colors disabled:opacity-70 ${
+                  className={`w-full rounded-[10px] py-2 text-[12.5px] font-semibold transition-colors disabled:opacity-70 ${
                     isCurrentActive
-                      ? "bg-[var(--cf-mint-soft)] text-[var(--cf-mint)] border border-[var(--cf-mint-border)] cursor-default"
+                      ? "bg-[#8B5CF6]/15 text-[#6d28d9] dark:text-[#ddd6fe] border border-[#8B5CF6]/35 cursor-default"
                       : isRec
-                      ? "bg-[var(--cf-mint)] text-[var(--cf-mint-ink)] hover:opacity-90"
-                      : "bg-[var(--cf-surface-2)] text-foreground border border-[var(--cf-border-default)] hover:bg-[var(--cf-surface-3)]"
+                      ? "cf-btn-violet h-auto py-2"
+                      : "bg-black/[0.04] dark:bg-white/[0.06] text-foreground border border-[var(--cf-border-default)] hover:bg-black/[0.07] dark:hover:bg-white/[0.10]"
                   }`}
                 >
                   {isCurrentActive
@@ -439,16 +452,55 @@ export default function AccountBillingView() {
           })}
         </div>
 
+        {/* Modern Feature Comparison Table */}
+        <div className="cf-glass rounded-[18px] overflow-x-auto">
+          <table className="w-full min-w-[600px] text-[12.5px]">
+            <thead>
+              <tr className="border-b border-[var(--cf-border-subtle)] text-muted-foreground">
+                <th className="py-3 px-4 text-start font-medium">مقایسه امکانات</th>
+                <th className="py-3 px-3 text-center font-medium">Free</th>
+                <th className="py-3 px-3 text-center font-medium">Spark</th>
+                <th className="py-3 px-3 text-center font-semibold text-[#6d28d9] dark:text-[#ddd6fe]">Flow</th>
+                <th className="py-3 px-3 text-center font-medium">Founder</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--cf-border-subtle)]">
+              {[
+                { label: "دستگاه فعال هم‌زمان", values: ["۱", "۱", "۳", "۳"] },
+                { label: "ثبت تسک هوشمند (AI)", values: ["محدود", "۳ / روز", "نامحدود (منصفانه)", "۲۰۰ / روز"] },
+                { label: "پیشنهاد هوشمند زمان آزاد", values: ["—", "✓", "✓", "✓"] },
+                { label: "آمار و تحلیل پیشرفت", values: ["پایه", "استاندارد", "کامل", "کامل"] },
+                { label: "حالت پارتنر", values: ["—", "۱ پارتنر", "پارتنر و تیم", "پارتنر و تیم"] },
+                { label: "نوع پرداخت", values: ["رایگان", "دوره‌ای", "دوره‌ای", "یک‌بار (مادام‌العمر)"] },
+              ].map((row) => (
+                <tr key={row.label} className="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors">
+                  <td className="py-2.5 px-4 text-foreground/90 font-medium">{row.label}</td>
+                  {row.values.map((val, i) => (
+                    <td
+                      key={i}
+                      className={`py-2.5 px-3 text-center tabular-nums ${
+                        i === 2 ? "text-foreground font-medium bg-[#8B5CF6]/[0.04]" : "text-muted-foreground"
+                      }`}
+                    >
+                      {val}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
         {/* Trial End & Free Partner Policies */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-4 flex items-start gap-3">
+          <div className="cf-glass rounded-[16px] p-4 flex items-start gap-3">
             <ShieldCheck className="w-4 h-4 text-[var(--cf-mint)] shrink-0 mt-0.5" />
             <div className="text-[13px] leading-relaxed">
               <p className="font-medium text-foreground mb-0.5">بعد از پایان دوره‌ی تست چه می‌شود؟</p>
               <p className="text-muted-foreground">{PRICING_META.trialEndPolicy}</p>
             </div>
           </div>
-          <div className="rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-4 flex items-start gap-3">
+          <div className="cf-glass rounded-[16px] p-4 flex items-start gap-3">
             <Users className="w-4 h-4 text-[var(--cf-mint)] shrink-0 mt-0.5" />
             <div className="text-[13px] leading-relaxed">
               <p className="font-medium text-foreground mb-0.5">دعوت رایگان پارتنر</p>
@@ -464,7 +516,7 @@ export default function AccountBillingView() {
             {PRICING_FAQ.map((item) => (
               <div
                 key={item.q}
-                className="rounded-[12px] border border-[var(--cf-border-subtle)] bg-[var(--cf-surface-1)] p-4 space-y-1.5"
+                className="cf-glass rounded-[16px] p-4 space-y-1.5"
               >
                 <p className="text-[13px] font-semibold text-foreground">{item.q}</p>
                 <p className="text-[12px] text-muted-foreground leading-relaxed">{item.a}</p>
@@ -491,7 +543,7 @@ export default function AccountBillingView() {
         >
           <form
             onSubmit={handleSaveProfile}
-            className="w-full max-w-[400px] rounded-[12px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 space-y-4"
+            className="cf-glass w-full max-w-[400px] rounded-[20px] p-5 space-y-4"
           >
             <div className="flex items-center justify-between">
               <h2 className="font-heading text-[17px] font-semibold text-foreground">Edit profile</h2>

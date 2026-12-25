@@ -105,7 +105,7 @@ export default function SettingsView() {
 
       {/* Top Grid: Appearance & Calendar | Subscription & Sync */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <section className="rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 space-y-5">
+        <section className="cf-glass rounded-[18px] p-5 space-y-5">
           <h2 className="text-[16px] font-semibold text-foreground">Appearance &amp; Calendar</h2>
 
           <div>
@@ -180,7 +180,7 @@ export default function SettingsView() {
           </p>
         </section>
 
-        <section className="rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 flex flex-col justify-between gap-5">
+        <section className="cf-glass rounded-[18px] p-5 flex flex-col justify-between gap-5">
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[16px] font-semibold text-foreground">Subscription &amp; Sync</h2>
@@ -237,7 +237,7 @@ export default function SettingsView() {
       </div>
 
       {/* Notifications */}
-      <section className="rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5">
+      <section className="cf-glass rounded-[18px] p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[var(--cf-mint-soft)] text-[var(--cf-mint)]">
@@ -277,7 +277,7 @@ export default function SettingsView() {
       </section>
 
       {/* Custom Categories — matches Stitch screenshot */}
-      <section className="rounded-[16px] border border-[var(--cf-border-default)] bg-[var(--cf-surface-1)] p-5 space-y-4">
+      <section className="cf-glass rounded-[18px] p-5 space-y-4">
         <h2 className="text-[16px] font-semibold text-foreground">Custom Categories</h2>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">

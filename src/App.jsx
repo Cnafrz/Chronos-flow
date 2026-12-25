@@ -16,7 +16,6 @@ import NotesView from "./pages/NotesView";
 import AnalyticsView from "./pages/AnalyticsView";
 import SettingsView from "./pages/SettingsView";
 import AccountBillingView from "./pages/AccountBillingView";
-import PricingSurveyView from "./pages/PricingSurveyView";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -59,14 +58,13 @@ const AuthenticatedApp = () => {
     );
   }
 
-  // Not authenticated → show auth screens (plus public legal & pricing survey pages)
+  // Not authenticated → show auth screens (plus public legal pages)
   if (!isAuthenticated) {
     return (
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/pricing-survey" element={<PricingSurveyView />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<TermsOfService />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
@@ -87,7 +85,6 @@ const AuthenticatedApp = () => {
   // Authenticated → show main app
   return (
     <Routes>
-      <Route path="/pricing-survey" element={<PricingSurveyView />} />
       <Route path="/privacy" element={<PrivacyPolicy />} />
       <Route path="/terms" element={<TermsOfService />} />
       <Route element={<Layout />}>
